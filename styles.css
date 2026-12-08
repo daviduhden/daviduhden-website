@@ -132,7 +132,7 @@ html, body, p, li, h1, h2, h3, h4, h5, h6 {
   hyphens: auto;
 }
 
-/* Protect code and pre from forced breaks */
+/* Disable automatic hyphenation in monospace content. */
 code, pre, kbd, samp {
   overflow-wrap: normal;
   word-break: normal;
@@ -450,6 +450,9 @@ th, td {
 }
 
 pre {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   background: var(--panel-2);
   border: thin solid var(--border);
   border-radius: calc(var(--radius-soft, 0.66em) * 0.9);
@@ -473,6 +476,7 @@ pre {
 
 code {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   padding: 0.2em 0.35em;
   border-radius: 0.35em;
   background: var(--nav-bg, transparent);
@@ -489,6 +493,8 @@ code {
 
 /* Inline-code styling must not add vertical space inside code blocks. */
 pre code {
+  white-space: inherit;
+  overflow-wrap: inherit;
   padding: 0;
   background: transparent;
   border-radius: 0;
@@ -666,14 +672,6 @@ img {
   border-radius: calc(var(--radius) * 1.1);
   border: thin solid var(--border);
   box-shadow: var(--shadow-img);
-}
-
-/*
- * Optional: avoid overflow in code blocks if you have them
- */
-pre,
-code {
-  max-width: 100%;
 }
 
 /* Quotation styles */

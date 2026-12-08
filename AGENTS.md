@@ -107,6 +107,8 @@ contain the reproducible procedures.
   centered headings above their tables; `figcaption` elements are centered,
   italic subheadings below their images. Keep these styles on the elements
   rather than adding presentational markup to page HTML.
+- Let inline code wrap long tokens. Keep preformatted lines intact and confine
+  horizontal scrolling to the code block within the main content panel.
 - Preserve copyright and license notices. Site pages use
   `© 2024-2026 David Uhden Collado` in footers and license pages; scripts,
   styles, and `redirect.js` carry ISC-like notices with `Copyright (c)`. Do not
