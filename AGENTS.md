@@ -90,6 +90,8 @@ contain the reproducible procedures.
   with the operator, when applicable. Link to the project's usage guide.
   List Monero I2P peer and restricted wallet RPC destinations separately.
   Verify each address against its configured i2pd tunnel and local port.
+  Verify Monero clearnet port reachability by address family from outside
+  the hosting network before advertising IPv4 or IPv6 support.
 - Keep public SimpleX endpoints in sync between `services.html` and
   `servicios.html`. Check the protocol ports and fingerprints against the
   live server configuration. Link the client instructions to the upstream

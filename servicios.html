@@ -71,6 +71,8 @@
       dirección P2P (<code>18080</code>) para conectar con este nodo como
       par.</p>
 
+      <p>En red clara, usa IPv6 para el RPC del nodo y para LWS.</p>
+
       <table>
         <caption>
           Servicios públicos expuestos
@@ -88,10 +90,18 @@
         <tbody>
           <tr>
             <td>Red clara</td>
-            <td>Nodo Monero</td>
+            <td>Nodo Monero (P2P)</td>
             <td><code>uhden.dev</code>
             </td>
-            <td>18080/tcp, 18081/tcp</td>
+            <td>18080/tcp</td>
+          </tr>
+
+          <tr>
+            <td>Red clara</td>
+            <td>Nodo Monero (RPC restringido)</td>
+            <td><code>uhden.dev</code>
+            </td>
+            <td>18081/tcp</td>
           </tr>
 
           <tr>

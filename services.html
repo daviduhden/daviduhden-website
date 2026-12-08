@@ -70,6 +70,8 @@
       your own <code>monerod</code>, use the P2P address (<code>18080</code>)
       to connect to this node as a peer.</p>
 
+      <p>On clearnet, use IPv6 for node RPC and LWS.</p>
+
       <table>
         <caption>
           Exposed public services
@@ -87,10 +89,18 @@
         <tbody>
           <tr>
             <td>Clearnet</td>
-            <td>Monero node</td>
+            <td>Monero node (P2P)</td>
             <td><code>uhden.dev</code>
             </td>
-            <td>18080/tcp, 18081/tcp</td>
+            <td>18080/tcp</td>
+          </tr>
+
+          <tr>
+            <td>Clearnet</td>
+            <td>Monero node (restricted RPC)</td>
+            <td><code>uhden.dev</code>
+            </td>
+            <td>18081/tcp</td>
           </tr>
 
           <tr>
