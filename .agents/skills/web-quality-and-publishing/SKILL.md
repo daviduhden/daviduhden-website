@@ -111,6 +111,9 @@ silence the warning.
   wire it in without an explicit decision about client-side redirects.
 - Keep local assets under `images/`, `feeds/`, and `styles.css`. Preserve the
   existing `favicon.ico` and PGP/SSH public keys.
+- When updating contact PGP keys, use the same relative links and primary key
+  fingerprints on both home pages. Verify the fingerprints with
+  `gpg --show-keys --with-fingerprint <public-key-file>`.
 - Tor and I2P links intentionally use `http://` and `.onion`/`.i2p` hosts. Do not
   remove them or "upgrade" them to HTTPS.
 - `mailto:`, `bitcoin:`, and `monero:` links are intentional. Link tooling skips
