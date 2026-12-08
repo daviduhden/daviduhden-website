@@ -93,6 +93,8 @@ contain the reproducible procedures.
   live server configuration. Link the client instructions to the upstream
   settings, ICE, and channel guides. Document TURN without credentials and describe
   the relay preview host separately from SimpleX connection links.
+  Explain that WebRTC calls bypass the app's Tor SOCKS proxy and that selecting
+  TURN over TCP or TLS does not enable Tor routing.
 - Keep blog listing dates and order aligned with each article's `<time>` value
   and its feed. `t/integrity.t` enforces this.
 - Start `<pre><code>` blocks with the first code character. Never add a leading
