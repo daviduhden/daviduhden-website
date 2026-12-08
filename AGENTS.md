@@ -68,6 +68,8 @@ contain the reproducible procedures.
 - HTML is formatted with `tidy` at 80 columns, two-space indentation, preserved
   entities, and LF line endings. CSS, JavaScript, and JSON are formatted with
   `dprint` at 80 columns and LF.
+- Use straight ASCII quotation marks and apostrophes in site text. Escape
+  double quotes as `&quot;` inside double-quoted HTML attributes.
 - Use UTF-8 and a correct `<html lang="en">` or `<html lang="es">`. Keep exactly
   one `<h1>` per page and preserve heading order.
 - Root pages use relative paths such as `./styles.css`; article pages use
