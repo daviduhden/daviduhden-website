@@ -92,6 +92,8 @@ contain the reproducible procedures.
   Verify each address against its configured i2pd tunnel and local port.
   Verify Monero clearnet port reachability by address family from outside
   the hosting network before advertising IPv4 or IPv6 support.
+  Check P2P, restricted RPC, and LWS independently because they can differ.
+  For LWS, verify TLS with the advertised hostname on both address families.
 - Keep public SimpleX endpoints in sync between `services.html` and
   `servicios.html`. Check the protocol ports and fingerprints against the
   live server configuration. Link the client instructions to the upstream
