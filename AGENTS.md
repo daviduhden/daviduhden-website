@@ -83,6 +83,14 @@ contain the reproducible procedures.
   `alt` text. Mark the active root navigation item with
   `aria-current="page"`; the validator accepts tidy 5.8's known false positive
   for that attribute.
+- Keep service usage notes next to the bilingual endpoint tables. Explain which
+  port belongs in the client and which private information the client shares
+  with the operator, when applicable. Link to the project's usage guide.
+- Keep public SimpleX endpoints in sync between `services.html` and
+  `servicios.html`. Check the protocol ports and fingerprints against the
+  live server configuration. Link the client instructions to the upstream
+  settings, ICE, and channel guides. Document TURN without credentials and describe
+  the relay preview host separately from SimpleX connection links.
 - Keep blog listing dates and order aligned with each article's `<time>` value
   and its feed. `t/integrity.t` enforces this.
 - Start `<pre><code>` blocks with the first code character. Never add a leading

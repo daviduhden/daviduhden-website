@@ -49,6 +49,22 @@
     <section>
       <h2>Informe de servicios públicos</h2>
 
+      <p><strong>Nodo Monero.</strong> En Monero GUI, ve a <em>Ajustes → Nodo →
+      Nodo remoto</em> e introduce el host de la tabla y el puerto
+      <code>18081</code>. El puerto <code>18080</code> se usa para la conexión
+      entre nodos. <a href=
+      "https://web.getmonero.org/resources/user-guides/remote_node_gui.html">Guía
+      oficial de Monero GUI</a>.</p>
+
+      <p><strong>Monero LWS.</strong> En un monedero ligero compatible,
+      introduce el host LWS de la tabla con el puerto <code>8443</code>. El
+      servidor usa tu clave privada de visualización para detectar
+      transacciones entrantes, así que elige un operador de confianza. <a href=
+      "https://docs.monerolws.com/">Documentación de LWS</a>.</p>
+
+      <p>Para usar una dirección onion o I2P, configura el cliente para
+      conectarse mediante Tor o I2P, respectivamente.</p>
+
       <table>
         <caption>
           Servicios públicos expuestos
@@ -119,6 +135,82 @@
           </tr>
         </tbody>
       </table>
+    </section>
+
+    <section>
+      <h2 id="simplex-chat">SimpleX Chat</h2>
+
+      <p>En SimpleX Chat, abre <em>Ajustes → Red y servidores → Tus
+      servidores</em>. Añade la dirección SMP para mensajes y la de XFTP para
+      archivos. Para usar las direcciones onion, configura primero Tor en los
+      ajustes de red de la aplicación. <a href=
+      "https://simplex.chat/docs/guide/app-settings.html#network-and-servers">Guía
+      oficial de ajustes de red</a>.</p>
+
+      <p>Cualquiera puede crear colas y subir archivos. Los mensajes pendientes
+      caducan a los 7 días y los archivos almacenados a las 48 horas.</p>
+
+      <h3>Mensajes (SMP)</h3>
+
+      <ul>
+        <li>Red pública
+        <code>smp://QD1YwXzcr_vyNp7Fr-FLE6DCU_KucqF2bCLRWGPfsRU=@smp.uhden.dev:5223</code></li>
+
+        <li>Tor
+        <code>smp://QD1YwXzcr_vyNp7Fr-FLE6DCU_KucqF2bCLRWGPfsRU=@5wbucyghtrame5j3547qeqkgllqpjz5qxu4gyyapa6vmmjwjiz5duzqd.onion:5223</code></li>
+      </ul>
+
+      <p><a href="https://smp.uhden.dev/">Información del servidor</a> ·
+      <a href=
+      "http://5wbucyghtrame5j3547qeqkgllqpjz5qxu4gyyapa6vmmjwjiz5duzqd.onion/">Información
+      por Tor</a></p>
+
+      <h3>Transferencia de archivos (XFTP)</h3>
+
+      <ul>
+        <li>Red pública
+        <code>xftp://8VkQU8Onbc8flqnR4PlIA-FO6qMLzGzdSR789ATqNgg=@xftp.uhden.dev:8443</code></li>
+
+        <li>Tor
+        <code>xftp://8VkQU8Onbc8flqnR4PlIA-FO6qMLzGzdSR789ATqNgg=@llkwfocu5z562i2uomxmgyhxdzudrmck7g5f7chqde5pthcegmnd6mad.onion:8443</code></li>
+      </ul>
+
+      <p><a href="https://xftp.uhden.dev/">Información del servidor</a> ·
+      <a href=
+      "http://llkwfocu5z562i2uomxmgyhxdzudrmck7g5f7chqde5pthcegmnd6mad.onion/">Información
+      por Tor</a></p>
+
+      <h3>Llamadas de audio y vídeo (WebRTC)</h3>
+
+      <p>Abre <em>Ajustes → Red y servidores → Servidores ICE de WebRTC</em>,
+      activa la configuración personalizada e introduce una dirección por
+      línea. STUN facilita las conexiones directas. Añade una dirección TURN si
+      tienes credenciales para retransmitir llamadas. <a href=
+      "https://simplex.chat/docs/webrtc.html#configure-mobile-apps">Guía
+      oficial de configuración de WebRTC</a>.</p>
+
+      <ul>
+        <li><code>stun:webrtc.uhden.dev:3478</code>
+        </li>
+
+        <li><code>turn:webrtc.uhden.dev:3478?transport=udp</code>
+        </li>
+
+        <li><code>turn:webrtc.uhden.dev:3478?transport=tcp</code>
+        </li>
+
+        <li><code>turns:webrtc.uhden.dev:5349?transport=tcp</code>
+        </li>
+      </ul>
+
+      <h3>Chat Relay</h3>
+
+      <p>Para suscribirte, abre el enlace del canal en SimpleX Chat. Si tienes
+      el enlace de conexión de este relay, puedes añadirlo desde los ajustes de
+      relays de tu canal. Las vistas previas públicas se sirven en
+      <code>relay.uhden.dev</code>. <a href=
+      "https://simplex.chat/docs/guide/channels.html">Guía oficial de
+      canales</a>.</p>
     </section>
 
     <section>

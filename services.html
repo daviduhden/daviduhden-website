@@ -49,6 +49,22 @@
     <section>
       <h2>Public services report</h2>
 
+      <p><strong>Monero node.</strong> In Monero GUI, go to <em>Settings → Node
+      → Remote node</em>, then enter the host from the table and port
+      <code>18081</code>. Port <code>18080</code> is for connections between
+      nodes. <a href=
+      "https://web.getmonero.org/resources/user-guides/remote_node_gui.html">Official
+      Monero GUI guide</a>.</p>
+
+      <p><strong>Monero LWS.</strong> In a compatible light wallet, enter the
+      LWS host from the table with port <code>8443</code>. The server scans for
+      incoming transactions using your private view key, so choose an operator
+      you trust. <a href="https://docs.monerolws.com/">LWS
+      documentation</a>.</p>
+
+      <p>To use an onion or I2P address, configure your client to connect
+      through Tor or I2P, respectively.</p>
+
       <table>
         <caption>
           Exposed public services
@@ -119,6 +135,79 @@
           </tr>
         </tbody>
       </table>
+    </section>
+
+    <section>
+      <h2 id="simplex-chat">SimpleX Chat</h2>
+
+      <p>In SimpleX Chat, open <em>Settings → Network &amp; servers → Your
+      servers</em>. Add the SMP address for messages and the XFTP address for
+      files. To use the onion addresses, first set up Tor in the app’s network
+      settings. <a href=
+      "https://simplex.chat/docs/guide/app-settings.html#network-and-servers">Official
+      network settings guide</a>.</p>
+
+      <p>Anyone can create message queues and upload files. Undelivered
+      messages expire after 7 days and stored files after 48 hours.</p>
+
+      <h3>Messages (SMP)</h3>
+
+      <ul>
+        <li>Public network
+        <code>smp://QD1YwXzcr_vyNp7Fr-FLE6DCU_KucqF2bCLRWGPfsRU=@smp.uhden.dev:5223</code></li>
+
+        <li>Tor
+        <code>smp://QD1YwXzcr_vyNp7Fr-FLE6DCU_KucqF2bCLRWGPfsRU=@5wbucyghtrame5j3547qeqkgllqpjz5qxu4gyyapa6vmmjwjiz5duzqd.onion:5223</code></li>
+      </ul>
+
+      <p><a href="https://smp.uhden.dev/">Server information</a> · <a href=
+      "http://5wbucyghtrame5j3547qeqkgllqpjz5qxu4gyyapa6vmmjwjiz5duzqd.onion/">Information
+      via Tor</a></p>
+
+      <h3>File transfers (XFTP)</h3>
+
+      <ul>
+        <li>Public network
+        <code>xftp://8VkQU8Onbc8flqnR4PlIA-FO6qMLzGzdSR789ATqNgg=@xftp.uhden.dev:8443</code></li>
+
+        <li>Tor
+        <code>xftp://8VkQU8Onbc8flqnR4PlIA-FO6qMLzGzdSR789ATqNgg=@llkwfocu5z562i2uomxmgyhxdzudrmck7g5f7chqde5pthcegmnd6mad.onion:8443</code></li>
+      </ul>
+
+      <p><a href="https://xftp.uhden.dev/">Server information</a> · <a href=
+      "http://llkwfocu5z562i2uomxmgyhxdzudrmck7g5f7chqde5pthcegmnd6mad.onion/">Information
+      via Tor</a></p>
+
+      <h3>Audio and video calls (WebRTC)</h3>
+
+      <p>Open <em>Settings → Network &amp; servers → WebRTC ICE servers</em>,
+      enable custom ICE servers, and enter one address per line. STUN helps
+      establish direct connections. Add a TURN address if you have credentials
+      for relaying calls. <a href=
+      "https://simplex.chat/docs/webrtc.html#configure-mobile-apps">Official
+      WebRTC setup guide</a>.</p>
+
+      <ul>
+        <li><code>stun:webrtc.uhden.dev:3478</code>
+        </li>
+
+        <li><code>turn:webrtc.uhden.dev:3478?transport=udp</code>
+        </li>
+
+        <li><code>turn:webrtc.uhden.dev:3478?transport=tcp</code>
+        </li>
+
+        <li><code>turns:webrtc.uhden.dev:5349?transport=tcp</code>
+        </li>
+      </ul>
+
+      <h3>Chat Relay</h3>
+
+      <p>To subscribe, open the channel link in SimpleX Chat. If you have this
+      relay’s connection link, you can add it from your channel’s relay
+      settings. Public previews are served at <code>relay.uhden.dev</code>.
+      <a href="https://simplex.chat/docs/guide/channels.html">Official channels
+      guide</a>.</p>
     </section>
 
     <section>
