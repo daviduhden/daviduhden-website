@@ -65,6 +65,11 @@
       <p>To use an onion or I2P address, configure your client to connect
       through Tor or I2P, respectively.</p>
 
+      <p><strong>Monero over I2P.</strong> To connect a wallet to a remote
+      node, use the restricted RPC address (<code>18081</code>). If you run
+      your own <code>monerod</code>, use the P2P address (<code>18080</code>)
+      to connect to this node as a peer.</p>
+
       <table>
         <caption>
           Exposed public services
@@ -99,13 +104,20 @@
 
           <tr>
             <td>I2P</td>
-            <td>Monero node</td>
+            <td>Monero node (P2P)</td>
             <td>
-            <code>wbjp4sngc4d3y5yf7ty464z7xyghisrcpkjbxr5ly3c64e7bpjjq.b32.i2p</code><br>
+            <code>fvpgmgljmcbvaqxofj5dxxpzu2vmk4x3q63i5gkyjfv3g4asoweq.b32.i2p</code>
+            </td>
+            <td>18080/tcp</td>
+          </tr>
 
+          <tr>
+            <td>I2P</td>
+            <td>Monero node (restricted RPC)</td>
+            <td>
             <code>wodpx62tsejzh4ewd6kk2waoyggcb7jppenhfydudmf7f2cx2g7q.b32.i2p</code>
             </td>
-            <td>18080/tcp, 18081/tcp</td>
+            <td>18081/tcp</td>
           </tr>
 
           <tr>

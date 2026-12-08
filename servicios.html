@@ -65,6 +65,12 @@
       <p>Para usar una dirección onion o I2P, configura el cliente para
       conectarse mediante Tor o I2P, respectivamente.</p>
 
+      <p><strong>Monero por I2P.</strong> Para conectar un monedero como
+      cliente de un nodo remoto, usa la dirección RPC restringida
+      (<code>18081</code>). Si ejecutas tu propio <code>monerod</code>, usa la
+      dirección P2P (<code>18080</code>) para conectar con este nodo como
+      par.</p>
+
       <table>
         <caption>
           Servicios públicos expuestos
@@ -99,13 +105,20 @@
 
           <tr>
             <td>Red I2P</td>
-            <td>Nodo Monero</td>
+            <td>Nodo Monero (P2P)</td>
             <td>
-            <code>wbjp4sngc4d3y5yf7ty464z7xyghisrcpkjbxr5ly3c64e7bpjjq.b32.i2p</code><br>
+            <code>fvpgmgljmcbvaqxofj5dxxpzu2vmk4x3q63i5gkyjfv3g4asoweq.b32.i2p</code>
+            </td>
+            <td>18080/tcp</td>
+          </tr>
 
+          <tr>
+            <td>Red I2P</td>
+            <td>Nodo Monero (RPC restringido)</td>
+            <td>
             <code>wodpx62tsejzh4ewd6kk2waoyggcb7jppenhfydudmf7f2cx2g7q.b32.i2p</code>
             </td>
-            <td>18080/tcp, 18081/tcp</td>
+            <td>18081/tcp</td>
           </tr>
 
           <tr>
