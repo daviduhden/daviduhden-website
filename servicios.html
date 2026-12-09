@@ -68,27 +68,25 @@
     <section id="monero">
       <h2>Monero</h2>
 
-      <p><strong>Nodo Monero.</strong> En Monero GUI, ve a <em>Ajustes → Nodo →
-      Nodo remoto</em> e introduce el host de la tabla y el puerto
-      <code>18081</code>. El puerto <code>18080</code> se usa para la conexión
-      entre nodos. <a href=
+      <p>Elige en la tabla la dirección de la red que uses. Configura tu
+      cliente para conectarse por Tor a las direcciones onion o por I2P a las
+      direcciones de esa red.</p>
+
+      <p><strong>Nodo remoto (RPC).</strong> En Monero GUI, abre <em>Ajustes →
+      Nodo → Nodo remoto</em> e introduce el host de RPC restringido y el
+      puerto <code>18081</code>. <a href=
       "https://web.getmonero.org/resources/user-guides/remote_node_gui.html">Guía
       oficial de Monero GUI</a>.</p>
 
-      <p><strong>Monero LWS.</strong> En un monedero ligero compatible,
-      introduce el host LWS de la tabla con el puerto <code>8443</code>. El
-      servidor usa tu clave privada de visualización para detectar
-      transacciones entrantes, así que elige un operador de confianza. <a href=
+      <p><strong>Conexión entre nodos (P2P).</strong> Si ejecutas tu propio
+      <code>monerod</code>, usa el host P2P y el puerto <code>18080</code> para
+      conectar con este nodo como par.</p>
+
+      <p><strong>Monedero ligero (LWS).</strong> En un monedero compatible, usa
+      el host LWS y el puerto <code>8443</code>. Elige un operador de confianza
+      porque el servidor usa tu clave privada de visualización para detectar
+      transacciones entrantes. <a href=
       "https://docs.monerolws.com/">Documentación de LWS</a>.</p>
-
-      <p>Para usar una dirección onion o I2P, configura el cliente para
-      conectarse mediante Tor o I2P, respectivamente.</p>
-
-      <p><strong>Monero por I2P.</strong> Para conectar un monedero como
-      cliente de un nodo remoto, usa la dirección RPC restringida
-      (<code>18081</code>). Si ejecutas tu propio <code>monerod</code>, usa la
-      dirección P2P (<code>18080</code>) para conectar con este nodo como
-      par.</p>
 
       <table>
         <caption>

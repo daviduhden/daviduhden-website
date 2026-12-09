@@ -67,26 +67,24 @@
     <section id="monero">
       <h2>Monero</h2>
 
-      <p><strong>Monero node.</strong> In Monero GUI, go to <em>Settings → Node
-      → Remote node</em>, then enter the host from the table and port
-      <code>18081</code>. Port <code>18080</code> is for connections between
-      nodes. <a href=
+      <p>Choose an endpoint from the table for the network you use. Configure
+      your client to connect through Tor for onion addresses or through I2P for
+      I2P addresses.</p>
+
+      <p><strong>Remote node (RPC).</strong> In Monero GUI, open <em>Settings →
+      Node → Remote node</em> and enter the restricted RPC host and port
+      <code>18081</code>. <a href=
       "https://web.getmonero.org/resources/user-guides/remote_node_gui.html">Official
       Monero GUI guide</a>.</p>
 
-      <p><strong>Monero LWS.</strong> In a compatible light wallet, enter the
-      LWS host from the table with port <code>8443</code>. The server scans for
-      incoming transactions using your private view key, so choose an operator
-      you trust. <a href="https://docs.monerolws.com/">LWS
-      documentation</a>.</p>
+      <p><strong>Node peering (P2P).</strong> If you run your own
+      <code>monerod</code>, use the P2P host and port <code>18080</code> to
+      connect to this node as a peer.</p>
 
-      <p>To use an onion or I2P address, configure your client to connect
-      through Tor or I2P, respectively.</p>
-
-      <p><strong>Monero over I2P.</strong> To connect a wallet to a remote
-      node, use the restricted RPC address (<code>18081</code>). If you run
-      your own <code>monerod</code>, use the P2P address (<code>18080</code>)
-      to connect to this node as a peer.</p>
+      <p><strong>Light wallet (LWS).</strong> In a compatible wallet, use the
+      LWS host and port <code>8443</code>. Choose an operator you trust because
+      the server uses your private view key to find incoming transactions.
+      <a href="https://docs.monerolws.com/">LWS documentation</a>.</p>
 
       <table>
         <caption>

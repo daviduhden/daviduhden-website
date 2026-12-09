@@ -93,7 +93,8 @@ contain the reproducible procedures.
 - Keep the public service sections linkable at `#monero` and `#simplex-chat`
   on both language versions. Use the blog articles' `nav.toc` and ordered
   list for the services contents index.
-- Keep service usage notes next to the bilingual endpoint tables. Explain which
+- Keep shared network setup above the service-specific instructions in both
+  languages. Keep usage notes next to the endpoint tables. Explain which
   port belongs in the client and which private information the client shares
   with the operator, when applicable. Link to the project's usage guide.
   List Monero I2P peer and restricted wallet RPC destinations separately.
