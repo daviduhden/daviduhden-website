@@ -179,20 +179,22 @@
       <h2>SimpleX Chat</h2>
 
       <p>En SimpleX Chat, abre <em>Ajustes → Red y servidores → Tus
-      servidores</em>. Añade la dirección SMP para mensajes y la de XFTP para
-      archivos. Para usar las direcciones onion, configura primero Tor en los
-      ajustes de red de la aplicación. <a href=
+      servidores</em> y añade cada dirección de abajo como un único servidor.
+      Cada dirección incluye un host público y uno onion, de modo que tus
+      contactos pueden usar el mismo servicio con o sin Tor.</p>
+
+      <p>Para usar los hosts onion, configura un proxy de Tor en los ajustes de
+      red de la aplicación. Si tu cliente debe usar siempre hosts onion,
+      márcalos como obligatorios. <a href=
       "https://simplex.chat/docs/guide/app-settings.html#network-and-servers">Guía
       oficial de ajustes de red</a>.</p>
 
-      <p>Cualquiera puede crear colas y subir archivos. Los mensajes pendientes
-      caducan a los 7 días y los archivos almacenados a las 48 horas.</p>
-
       <h3>Mensajes (SMP)</h3>
 
-      <p>En los ajustes de servidores de SimpleX Chat, añade la dirección
-      completa como un único servidor SMP. Si quieres conectarte siempre por
-      Tor, configura el proxy Tor y exige direcciones onion en el cliente.</p>
+      <p>Cualquiera puede crear colas de mensajes en este servidor. Los
+      mensajes pendientes caducan a los 7 días. Si una cola solo anuncia un
+      host onion, quien envíe el mensaje necesita Tor o un relé SMP que pueda
+      reenviarlo a ese host.</p>
 
       <p>
       <code>smp://QD1YwXzcr_vyNp7Fr-FLE6DCU_KucqF2bCLRWGPfsRU=@smp.uhden.dev,5wbucyghtrame5j3547qeqkgllqpjz5qxu4gyyapa6vmmjwjiz5duzqd.onion:5223</code>
@@ -205,10 +207,9 @@
 
       <h3>Transferencia de archivos (XFTP)</h3>
 
-      <p>Añade esta dirección como un único servidor XFTP. Así los
-      destinatarios pueden descargar con o sin Tor. Si necesitas usar siempre
-      Tor, configura el proxy de Tor y exige el uso de direcciones onion en tu
-      cliente.</p>
+      <p>Cualquiera puede subir archivos a este servidor. Los archivos
+      almacenados caducan a las 48 horas. Si el enlace de un archivo solo
+      anuncia un host onion, quien lo reciba necesita Tor para descargarlo.</p>
 
       <p>
       <code>xftp://8VkQU8Onbc8flqnR4PlIA-FO6qMLzGzdSR789ATqNgg=@xftp.uhden.dev,llkwfocu5z562i2uomxmgyhxdzudrmck7g5f7chqde5pthcegmnd6mad.onion:8443</code>
@@ -242,20 +243,17 @@
         </li>
       </ul>
 
-      <p><strong>Llamadas y Tor.</strong> El proxy SOCKS de SimpleX Chat
-      permite enviar mensajes y archivos por Tor, pero las llamadas WebRTC
-      omiten ese proxy. Tor solo transporta TCP. Elegir TURN sobre TCP o TLS no
-      hace que la llamada pase por Tor. Este servicio TURN usa el dominio
-      público y su operador puede ver la dirección IP que se conecta al
-      servidor. Consulta la <a href=
-      "https://simplex.chat/docs/guide/privacy-security.html#using-tor">guía de
+      <p>Las llamadas WebRTC omiten el proxy SOCKS de Tor de la aplicación.
+      Aunque elijas TURN sobre TCP o TLS, el cliente se conecta al dominio
+      público y el operador puede ver la dirección IP de la conexión. <a href=
+      "https://simplex.chat/docs/guide/privacy-security.html#using-tor">Guía de
       Tor de SimpleX Chat</a>.</p>
 
       <h3>Chat Relay</h3>
 
-      <p>Para suscribirte, abre el enlace del canal en SimpleX Chat. Si tienes
-      el enlace de conexión de este relay, puedes añadirlo desde los ajustes de
-      relays de tu canal. Las vistas previas públicas se sirven en
+      <p>Para suscribirte a un canal, abre su enlace en SimpleX Chat. Para usar
+      este relay en tu propio canal, añade su enlace de conexión en los ajustes
+      de relays del canal. Las vistas previas públicas están en
       <code>relay.uhden.dev</code>. <a href=
       "https://simplex.chat/docs/guide/channels.html">Guía oficial de
       canales</a>.</p>
