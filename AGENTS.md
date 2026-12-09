@@ -102,6 +102,8 @@ contain the reproducible procedures.
   the hosting network before advertising IPv4 or IPv6 support.
   Check P2P, restricted RPC, and LWS independently because they can differ.
   For LWS, verify TLS with the advertised hostname on both address families.
+- List the public and onion XFTP hosts in one server address when they share
+  a fingerprint and port. Keep the Tor-only client instructions next to it.
 - Keep public SimpleX endpoints in sync between `services.html` and
   `servicios.html`. Check the protocol ports and fingerprints against the
   live server configuration. Link the client instructions to the upstream
