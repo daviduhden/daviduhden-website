@@ -85,6 +85,11 @@ contain the reproducible procedures.
   `alt` text. Mark the active root navigation item with
   `aria-current="page"`; the validator accepts tidy 5.8's known false positive
   for that attribute.
+- Keep the public-service terms in `services.html` and `servicios.html`
+  brief and aligned. When updating the service catalog or restrictions,
+  review the scope, permitted use, data minimization, and reporting rules in
+  both languages. Avoid promising that a service collects zero data without
+  verifying its configuration.
 - Keep the public service sections linkable at `#monero` and `#simplex-chat`
   on both language versions.
 - Keep service usage notes next to the bilingual endpoint tables. Explain which
