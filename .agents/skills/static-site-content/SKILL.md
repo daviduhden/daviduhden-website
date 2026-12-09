@@ -21,6 +21,10 @@ Use `bilingual-page-consistency` as well whenever a page has an English/Spanish
 counterpart. Use `feeds-and-sitemaps` for the generation step, and
 `web-quality-and-publishing` for validation or publishing questions.
 
+For the Chat Relay on the services pages, preserve the complete public connection
+link, including its fragment, in both languages. Escape ampersands in HTML
+and verify the copied text matches the operator-provided address.
+
 ## Before editing
 
 1. Read `AGENTS.md`.
