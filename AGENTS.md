@@ -85,6 +85,8 @@ contain the reproducible procedures.
   `alt` text. Mark the active root navigation item with
   `aria-current="page"`; the validator accepts tidy 5.8's known false positive
   for that attribute.
+- Keep the public service sections linkable at `#monero` and `#simplex-chat`
+  on both language versions.
 - Keep service usage notes next to the bilingual endpoint tables. Explain which
   port belongs in the client and which private information the client shares
   with the operator, when applicable. Link to the project's usage guide.
