@@ -114,6 +114,12 @@ contain the reproducible procedures.
   the relay preview host separately from SimpleX connection links.
   Explain that WebRTC calls bypass the app's Tor SOCKS proxy and that selecting
   TURN over TCP or TLS does not enable Tor routing.
+- Keep SimpleX Chat group invite links complete in `href` attributes on both
+  `index.html` and `index-es.html`. Escape ampersands as `&amp;`, preserve the
+  full `simplex:/contact#/` payload and `data` fragment, and keep the quoted URL
+  value on one physical line when tidy wraps the surrounding tag. Do not replace
+  the public SMP/XFTP server addresses or the Chat Relay connection link with a
+  group invite link; those serve different purposes.
 - Keep blog listing dates and order aligned with each article's `<time>` value
   and its feed. `t/integrity.t` enforces this.
 - Start `<pre><code>` blocks with the first code character. Never add a leading

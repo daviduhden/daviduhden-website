@@ -25,6 +25,14 @@ For the Chat Relay on the services pages, preserve the complete public connectio
 link, including its fragment, in both languages. Escape ampersands in HTML
 and verify the copied text matches the operator-provided address.
 
+SimpleX Chat group invite links on the home pages use the full
+`simplex:/contact#/` form with percent-encoded `smp` and `data` payloads. Keep
+the complete value in both language pages, escape `&` as `&amp;`, and verify the
+URL itself contains no line break even when tidy places the quoted attribute on
+its own indented line. Do not confuse an invite link with the `smp://`/`xftp://`
+server addresses or the `https://smp.uhden.dev/r#...` Chat Relay link documented
+on the services pages.
+
 ## Before editing
 
 1. Read `AGENTS.md`.
