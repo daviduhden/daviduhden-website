@@ -120,6 +120,9 @@ contain the reproducible procedures.
   value on one physical line when tidy wraps the surrounding tag. Do not replace
   the public SMP/XFTP server addresses or the Chat Relay connection link with a
   group invite link; those serve different purposes.
+  Both home-page links lead to the Cypherpunk Handbook group. When the
+  Handbook invitation is updated in both sites, compare their HTML-decoded
+  URLs against the operator-provided link.
 - Keep blog listing dates and order aligned with each article's `<time>` value
   and its feed. `t/integrity.t` enforces this.
 - Start `<pre><code>` blocks with the first code character. Never add a leading
