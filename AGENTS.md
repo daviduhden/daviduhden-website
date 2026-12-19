@@ -221,6 +221,11 @@ the file it names. Do not "fix" content outside the requested scope.
 | `feeds-and-sitemaps` | Adding or updating an article, or changing feeds, dates, metadata, or `sitemap.xml` |
 | `web-quality-and-publishing` | Running validation/lint, reviewing accessibility or web security, or answering CI/archive/publishing questions |
 
+## Security maintenance
+
+Keep the private report link in `.github/SECURITY.md` and the issue chooser
+aligned. Verify private reporting in GitHub before changing either link.
+
 ## Continuous Agent & Skills Maintenance
 
 Every repository change MUST trigger an Agent & Skills Maintenance Review.
