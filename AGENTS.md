@@ -57,7 +57,7 @@ contain the reproducible procedures.
 | `styles.css`, `ddgnoai/styles.css` | Site styles; ISC-like headers |
 | `scripts/*.pl`, `scripts/*.sh` | Perl generators/validator and shell helpers |
 | `t/*.t`, `t/lib/TestSite.pm` | TAP tests and fixture helpers |
-| `.github/workflows/archive.yml` | Daily archive and signing workflow |
+| `.github/workflows/archive.yml` | Manual archive and signing workflow |
 | `.github/workflows/agent-knowledge-validation.yml` | Manual agent/skills gate |
 | `archive/`, `files/*.img` | Git LFS objects; do not edit by hand |
 | `dprint.json`, `.perlcriticrc`, `.stylelintrc.json`, `.htmltest.yml` | Tool configuration |
@@ -229,6 +229,10 @@ Review weekly Actions updates in `.github/dependabot.yml` against upstream
 release tags and keep each full SHA and version comment in sync.
 Keep the manual validation job within its 15-minute budget. Repeated
 dispatches at the same commit supersede earlier validation runs.
+Run `.github/workflows/shell-analysis.yml` manually after shell changes.
+Keep its file list aligned with the media conversion helpers.
+Verify the ShellCheck archive checksum when updating the tool. Only the
+analysis job needs security event write access for SARIF uploads.
 
 ## Continuous Agent & Skills Maintenance
 
