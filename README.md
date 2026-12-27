@@ -10,7 +10,7 @@ This repository contains the hand-authored static website of David Uhden Collado
 - `images/`, `files/`, `feeds/`, `data/`, and `templates/` hold public assets, a downloadable disk image, generated feeds, article metadata, and reference templates.
 - `scripts/` contains Perl and shell tools for updating feeds, rebuilding the sitemap, converting assets, and validating the site.
 - `redirect.js` is a standalone optional browser script; published pages do not load it automatically.
-- `.github/`, root Markdown documentation, agent instructions, `docs/`, test files, and development configuration are repository-only and are omitted from site archives and server synchronization.
+- `.github/`, Markdown documentation (`*.md`), agent instructions, `docs/`, test files, and development configuration are repository-only and are omitted from site archives and server synchronization.
 
 ## Technologies and requirements
 
@@ -30,7 +30,7 @@ Run the existing tests with `prove -lr t` from the repository root. Consult `AGE
 
 ## Archive and deployment
 
-The scheduled or manually dispatched GitHub Actions workflow creates and signs a source archive; it does not build or deploy the site. It excludes repository documentation, VCS metadata, agent instructions, development tooling, tests, caches, generated archive output, and the large `files/*.img` download. The separate [`scripts` repository](https://github.com/daviduhden/scripts/blob/main/debian/sync-website.bash) contains the Debian synchronization script used for server updates. It deploys website files from GitHub while preserving public site assets such as the disk image; its repository settings and operational steps are documented there. Do not copy a Git checkout or `.git` metadata into a public document root.
+The scheduled or manually dispatched GitHub Actions workflow creates and signs a source archive; it does not build or deploy the site. It excludes repository documentation (all Markdown files), VCS metadata, agent instructions, development tooling, tests, caches, generated archive output, and the large `files/*.img` download. The separate [`scripts` repository](https://github.com/daviduhden/scripts/blob/main/debian/sync-website.bash) contains the Debian synchronization script used for server updates. It deploys website files from GitHub while preserving public site assets such as the disk image; its repository settings and operational steps are documented there. Do not copy a Git checkout or `.git` metadata into a public document root.
 
 ## License
 

@@ -159,10 +159,10 @@ replace it with a moving `@v4` or `@v7` tag.
   group uses `cancel-in-progress: true` so a stale archive run cannot overlap
   the next one. Do not hoist the write permission back to the workflow level.
 - It stops when the last commit is already an `Archive website...` bot commit.
-- It creates a pax/gzip tar excluding GitHub and maintainer documentation, VCS
-  metadata, agent instructions, development configuration, tests and caches,
-  archive output, and known editor backups. It retains the established
-  `files/*.img` archive omission.
+- It creates a pax/gzip tar excluding all Markdown files (`*.md`), GitHub and
+  maintainer documentation, VCS metadata, agent instructions, development
+  configuration, tests and caches, archive output, and known editor backups. It
+  retains the established `files/*.img` archive omission.
 - It signs the `.sha256` checksum, not the tar. The private key is written to a
   temporary file with mode `0600` and removed with `shred -u`.
 - It tracks `archive/*.tar.gz` with Git LFS, runs
@@ -175,8 +175,9 @@ reproduce its force-push or history rewrite locally. If asked to change it,
 preserve SHA pinning, least privilege, secret isolation, and the no-PR-trigger
 property. If archive membership is explicitly requested, preserve all triggers
 and signing/history steps, keep repository documentation versioned in GitHub,
-and align internal-path exclusions with the Debian sync filter. Do not exclude
-all Markdown or hidden files, because site resources may use those names.
+and exclude Markdown documentation with `*.md`. Align other internal-path
+exclusions with the Debian sync filter, but do not exclude hidden files broadly,
+because site resources may use those names.
 
 `archive/` is workflow-owned. Read-only verification is safe when the tools are
 available:

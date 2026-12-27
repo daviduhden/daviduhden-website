@@ -105,13 +105,13 @@ deployment, CSP, or response-header configuration. The agent-knowledge
 workflow is the only PR validation workflow; the archive workflow is not part
 of local validation.
 
-The archive excludes GitHub and maintainer documentation, repository metadata,
-agent instructions, development tooling, tests, caches, and archive output. It
-also retains the established exclusion for the large `files/*.img` download.
-These paths remain tracked in GitHub. The Debian sync uses a full source tree
-and preserves public assets, including the downloadable image, while applying
-the internal-file exclusions to both staged source and the existing document
-root.
+The archive excludes GitHub and maintainer documentation (all Markdown files),
+repository metadata, agent instructions, development tooling, tests, caches,
+and archive output. It also retains the established exclusion for the large
+`files/*.img` download. These paths remain tracked in GitHub. The Debian sync
+uses a full source tree and preserves public assets, including the downloadable
+image, while applying its documented internal-file exclusions to both staged
+source and the existing document root.
 
 ## Maintenance boundaries
 

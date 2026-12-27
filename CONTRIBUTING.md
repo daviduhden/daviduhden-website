@@ -33,4 +33,4 @@ Run relevant existing checks listed in `AGENTS.md`; the Perl test suite is `prov
 
 ## Repository-only files
 
-`README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, agent instructions, `docs/`, tests, and development settings are for repository contributors and are not public page content. Do not link them from site navigation or add them to article metadata. The archive and server synchronization filters omit known internal paths while leaving them tracked in Git. Do not broadly exclude Markdown or hidden files; some files that look internal may be required by the website.
+`README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, agent instructions, `docs/`, tests, and development settings are for repository contributors and are not public page content. Do not link them from site navigation or add them to article metadata. The archive workflow excludes all Markdown files (`*.md`) and other known internal paths while leaving them tracked in Git; server synchronization uses its own documented path filters. Do not broadly exclude hidden files; some files that look internal may be required by the website.

@@ -36,7 +36,7 @@ contain the reproducible procedures.
   `.github/workflows/agent-knowledge-validation.yml` runs the shared validator
   contract and worktree check on manual dispatch. Both workflows are
   manual-only and pin `actions/checkout` v7.0.1 by commit SHA. The archive tar
-  excludes repository documentation, VCS metadata,
+  excludes repository documentation (all `*.md` files), VCS metadata,
   agent guidance, development settings, tests, caches, and the large disk
   image. Keep these files tracked in GitHub and out of public page content.
 - **Publishing is not defined in this repository.** Do not assume GitHub Pages,

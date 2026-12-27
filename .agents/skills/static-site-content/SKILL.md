@@ -88,9 +88,11 @@ Rules that the repository already follows:
 - Keep assets local. Do not add CDN scripts, remote fonts, trackers, or
   third-party embeds.
 - Keep maintainer Markdown, agent instructions, tests, and development settings
-  at repository scope rather than linking them as site content. Archive and
-  Debian sync filters omit known internal paths but leave documentation tracked
-  in GitHub; do not hide these files with `.gitignore` rules.
+  at repository scope rather than linking them as site content. The archive
+  workflow excludes all Markdown files (`*.md`) and other known internal paths,
+  while the Debian sync filters omit their own documented internal paths; leave
+  documentation tracked in GitHub and do not hide these files with `.gitignore`
+  rules.
 - Keep images fluid. Rely on the existing `max-width: 100%`, `height: auto`, and
   `.home-portrait` `clamp()` rules. Do not add fixed `width`/`height` attributes
   or fixed pixel widths; the image must scale with the viewport.
