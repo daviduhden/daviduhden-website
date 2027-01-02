@@ -5,9 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>D.U.C. - PAGE TITLE</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="Articles RSS" href=
   "./../feeds/blog.xml">
+  <meta name="description" content="Article summary">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:published_time" content="2025-01-01">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Skip to main content</a>
@@ -31,8 +38,8 @@
         </li>
 
         <li>
-          <a class="lang-switch" href="./../index-es.html" rel="alternate"
-          hreflang="es">Español</a>
+          <a class="lang-switch" href="./articles-es.html" rel="alternate"
+          hreflang="es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -45,7 +52,7 @@
 
         <h1>Article Title</h1>
 
-        <p class="meta">By AUTHOR - Updated <time datetime=
+        <p class="meta">By AUTHOR - Published <time datetime=
         "2025-01-01">DATE</time></p>
 
         <p class="lede">One or two sentences that set expectations and explain
@@ -96,7 +103,8 @@
         paragraphs and practical steps.</p>
 
         <p>Here is an inline citation example with a footnote
-        reference<sup><a href="#fn-1" id="ref-1">[1]</a></sup>.</p>
+        reference<sup><a href="#fn-1" id="ref-1" aria-label=
+        "[1] Footnote 1">[1]</a></sup>.</p>
 
         <ul>
           <li>Key point one</li>
@@ -104,13 +112,14 @@
           <li>Key point two</li>
         </ul>
 
-        <pre><code>// Example code block
+        <pre tabindex="0"><code>// Example code block
 console.log("Hello world");
 </code></pre>
         <blockquote>
-          <p>"Simplicity is prerequisite for reliability."</p>
-          <cite>- Edsger W. Dijkstra</cite>
+          <p>"Quoted passage from the source."</p>
         </blockquote>
+
+        <p>Author, <cite>Title of the work</cite>, page number.</p>
       </section>
 
       <section>
@@ -145,7 +154,7 @@ console.log("Hello world");
     <p><strong><a href="./../license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

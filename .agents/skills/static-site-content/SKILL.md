@@ -56,6 +56,10 @@ All public pages are hand-written. The shared skeleton is:
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>...</title>
   <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any"
+        media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./favicon-dark.svg" type="image/svg+xml" sizes="any"
+        media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./styles.css">
   <!-- optional RSS link, description, canonical, hreflang, Open Graph -->
 </head>
@@ -81,7 +85,8 @@ Rules that the repository already follows:
 - `og:url` must equal the canonical. `og:type` is `article` for articles and
   `website` for other pages.
 - Head `hreflang` alternates are absolute. The visible language switch is
-  relative and uses `class="lang-switch" rel="alternate" hreflang="..."`.
+  relative and uses `class="lang-switch" rel="alternate"` with matching
+  `hreflang` and `lang` for the target language.
 - Keep the skip link, `<main id="site-main" tabindex="-1">`, localized
   navigation labels, table `<caption>` and `scope` attributes, form labels,
   `<time datetime>`, and meaningful image `alt` text.
@@ -96,6 +101,10 @@ Rules that the repository already follows:
 - Keep images fluid. Rely on the existing `max-width: 100%`, `height: auto`, and
   `.home-portrait` `clamp()` rules. Do not add fixed `width`/`height` attributes
   or fixed pixel widths; the image must scale with the viewport.
+- Keep both home pages' WebP `srcset` candidates in sync. The original
+  `images/me.png` remains the fallback and the source for the two exports.
+  Use the `cwebp` commands in `docs/ARCHITECTURE.md` and translate the
+  alternative text on the `img`.
 
 Title separators and RSS link titles vary by page type in the existing site.
 Follow the nearest page instead of normalizing the whole site.
@@ -125,8 +134,9 @@ An article uses the same outer page skeleton plus this inner structure:
     <header id="article-header">
       <p class="kicker">Category</p>
       <h1>Article title</h1>
-      <p class="meta">By David Uhden Collado - Updated
-        <time datetime="2026-08-28">August 28, 2026</time></p>
+      <p class="meta">By David Uhden Collado<br>
+        Edition of <time datetime="2026-08-28">August 28, 2026</time> ·
+        Revised <time datetime="2027-01-02">January 2, 2027</time></p>
       <p class="lede">One-sentence summary.</p>
     </header>
     <nav class="toc" aria-label="Table of contents">...</nav>
@@ -142,12 +152,21 @@ The feed generator depends on these markers:
 
 - `<html lang="...">` selects the feed language.
 - The first `<h1>` inside `<header id="article-header">` becomes the feed title.
-- The first `<time datetime="...">` becomes the feed date. Do not omit it; the
-  generator otherwise falls back to the file modification time, which is not
-  reproducible.
+- The first `<time datetime="...">` is required. Preserve the existing
+  edition date and its counterpart in the blog. Keep the documented original
+  publication in `article:published_time`. On revision, update the second
+  visible date and `article:modified_time` in both languages.
 - `<meta name="description">` is the preferred feed summary. If it is absent,
   the generator falls back to `.lede` and then the first paragraph.
 - The filename without `.html` becomes the slug.
+- The first diagram provides a local PNG preview for `og:image` and RSS.
+  Follow the export procedure in `docs/ARCHITECTURE.md`. Reference SVGs in
+  HTML via `<figure>` with `<img class="diagram" loading="lazy">`, useful
+  localized `alt` and a `<figcaption>`. Reserve space with the 4:3 CSS ratio.
+
+Use `tabindex="0"` on scrolling `pre` blocks. Keep a wide table inside
+`div.table-scroll` with `role="region"`, `tabindex="0"` and
+`aria-labelledby` pointing to its caption. Keep the table's native display.
 
 Keep the TOC links and section `id` values in sync. Spanish pages use localized
 ids; do not copy English anchors into a Spanish page.
@@ -229,7 +248,8 @@ description, date, filename, or language, regenerate and re-run
   you must still add the human-readable title and link manually.
 - **Hand-edited generated files.** Editing `feeds/*.xml` or `sitemap.xml` makes
   `t/reproducible.t` fail.
-- **Missing `<time>`.** Without it, feed dates fall back to file mtimes.
+- **Missing `<time>`.** The generator stops. Recover the existing date from
+  the feed or history before rebuilding.
 - **Meta description extraction.** The generator accepts mixed quote styles and
   attribute order, including apostrophes inside the description. Keep the
   regression coverage in `t/rebuild-feeds.t` if you change the parser.

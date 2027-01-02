@@ -5,9 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>D.U.C. - TÍTULO DE LA PÁGINA</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="RSS de Artículos"
   href="./../feeds/blog-es.xml">
+  <meta name="description" content="Resumen del artículo">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:published_time" content="2025-01-01">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Saltar al contenido principal</a>
@@ -31,8 +38,8 @@
         </li>
 
         <li>
-          <a class="lang-switch" href="./../index.html" rel="alternate"
-          hreflang="en">English</a>
+          <a class="lang-switch" href="./articles.html" rel="alternate"
+          hreflang="en" lang="en">English</a>
         </li>
       </ul>
     </nav>
@@ -45,7 +52,7 @@
 
         <h1>Título del artículo</h1>
 
-        <p class="meta">Por AUTOR - Actualizado <time datetime=
+        <p class="meta">Por AUTOR - Publicado el <time datetime=
         "2025-01-01">FECHA</time></p>
 
         <p class="lede">Una o dos frases que expliquen el valor del artículo y
@@ -96,7 +103,8 @@
         breves y pasos prácticos.</p>
 
         <p>Aquí hay un ejemplo de cita en línea con referencia a nota al
-        pie<sup><a href="#fn-1" id="ref-1">[1]</a></sup>.</p>
+        pie<sup><a href="#fn-1" id="ref-1" aria-label=
+        "[1] Nota 1">[1]</a></sup>.</p>
 
         <ul>
           <li>Punto clave uno</li>
@@ -104,13 +112,14 @@
           <li>Punto clave dos</li>
         </ul>
 
-        <pre><code>// Ejemplo de bloque de código
+        <pre tabindex="0"><code>// Ejemplo de bloque de código
 console.log("Hola mundo");
 </code></pre>
         <blockquote>
-          <p>"La simplicidad es la máxima sofisticación".</p>
-          <cite>- Leonardo da Vinci</cite>
+          <p>"Fragmento citado de la fuente".</p>
         </blockquote>
+
+        <p>Autor, <cite>Título de la obra</cite>, número de página.</p>
       </section>
 
       <section>
@@ -118,11 +127,11 @@ console.log("Hola mundo");
 
         <ul>
           <li>
-            <a href="https://ejemplo.com/">Fuente uno</a>
+            <a href="https://example.com/">Fuente uno</a>
           </li>
 
           <li>
-            <a href="https://ejemplo.com/">Fuente dos</a>
+            <a href="https://example.com/">Fuente dos</a>
           </li>
         </ul>
       </section>
@@ -145,7 +154,7 @@ console.log("Hola mundo");
     <p><strong><a href="./../licencia.html" rel="license">LICENCIA</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

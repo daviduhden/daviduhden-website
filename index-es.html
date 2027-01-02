@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>David Uhden Collado - Sitio personal</title>
   <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" media=
+  "(prefers-color-scheme: light)">
+  <link rel="icon" href="./favicon-dark.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./styles.css">
   <meta name="description" content=
   "Sitio personal de David Uhden Collado sobre software libre, privacidad, seguridad, programación y proyectos técnicos independientes.">
@@ -14,6 +18,12 @@
   <meta property="og:description" content=
   "Sitio personal de David Uhden Collado sobre software libre, privacidad, seguridad, programación y proyectos técnicos independientes.">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://uhden.dev/images/logo.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1000">
+  <meta property="og:image:height" content="1000">
+  <meta property="og:image:alt" content=
+  "Iniciales de David Uhden Collado en el logotipo del sitio">
   <meta property="og:url" content="https://uhden.dev/index-es.html">
   <script type="application/ld+json">
   {
@@ -53,7 +63,7 @@
 
         <li>
           <a class="lang-switch" href="./index.html" rel="alternate" hreflang=
-          "en">English</a>
+          "en" lang="en">English</a>
         </li>
       </ul>
     </nav>
@@ -62,8 +72,10 @@
   <main id="site-main" tabindex="-1">
     <section id="bio">
       <h1>Sobre mí</h1>
-      <img src="./images/me.png" alt="Retrato de David Uhden Collado" class=
-      "home-portrait">
+      <picture><source type="image/webp" srcset=
+      "./images/me-627.webp 1x, ./images/me.webp 2x"> <img src=
+      "./images/me.png" alt="Retrato de David Uhden Collado" class=
+      "home-portrait"></picture>
       <p>Soy un tecnólogo autodidacta. Mi objetivo a corto plazo es trabajar
       como programador y, a medio plazo, evolucionar hacia la ingeniería.</p>
 
@@ -85,10 +97,10 @@
         </li>
 
         <li>
-          <a href="https://handbook.uhden.dev/">The Cypherpunk Handbook</a> (
-          <a href=
+          <a href="https://handbook.uhden.dev/" lang="en">The Cypherpunk
+          Handbook</a> ( <a href=
           "http://qrxg5kyvvwdn7fdbhoa5nj55oh7yvmh77fyy3xfbvs5hoktdhmmct3qd.onion/">
-          TOR</a> - <a href=
+          Tor</a> - <a href=
           "http://poy7mv4bgjnjgxq73hck72x5lnspvev4pnsiea2gdyegt7xpeg3q.b32.i2p/">
           I2P</a>)
         </li>
@@ -126,11 +138,11 @@
         </p>
 
         <p class="icon-label icon-gnupg">Clave PGP pública (RSA4096): <a href=
-        "./pgp_public_key_rsa4096.asc">1BCF104C8C6527E449743E4C1A47E8A7D51FB3DA</a></p>
+        "./pgp_public_key_rsa4096.asc"><code>1BCF104C8C6527E449743E4C1A47E8A7D51FB3DA</code></a></p>
 
         <p class="icon-label icon-gnupg">Clave PGP pública (KY1024-CV448):
         <a href=
-        "./pgp_public_key_ky1024_cv448.asc">CE46424B26BC676CDD44707B62590D2116BAED3C</a></p>
+        "./pgp_public_key_ky1024_cv448.asc"><code>CE46424B26BC676CDD44707B62590D2116BAED3C</code></a></p>
 
         <ul>
           <li>
@@ -202,7 +214,7 @@
 
         <dd>
           <a href=
-          "bitcoin:bc1qeyyk9cn4rm44qhrdwsvhx50t46lejmysgj3jp5">bc1qeyyk9cn4rm44qhrdwsvhx50t46lejmysgj3jp5</a>
+          "bitcoin:bc1qeyyk9cn4rm44qhrdwsvhx50t46lejmysgj3jp5"><code>bc1qeyyk9cn4rm44qhrdwsvhx50t46lejmysgj3jp5</code></a>
         </dd>
 
         <dt><strong class="icon-label icon-monero">Monero (XMR)</strong>
@@ -211,7 +223,7 @@
         <dd>
           <a href=
           "monero:4AscQ2Y5aaz8huxvEj6a8Q2ucAszYgMfMeHjeH2bBYZijn71LgXJnDodgRZbdpuMnM1DEK9DESBXNM1WgX1YwSzc3QHki7X">
-          4AscQ2Y5aaz8huxvEj6a8Q2ucAszYgMfMeHjeH2bBYZijn71LgXJnDodgRZbdpuMnM1DEK9DESBXNM1WgX1YwSzc3QHki7X</a>
+          <code>4AscQ2Y5aaz8huxvEj6a8Q2ucAszYgMfMeHjeH2bBYZijn71LgXJnDodgRZbdpuMnM1DEK9DESBXNM1WgX1YwSzc3QHki7X</code></a>
         </dd>
       </dl>
     </section>
@@ -229,7 +241,7 @@
     <p><strong><a href="./licencia.html" rel="license">LICENCIA</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

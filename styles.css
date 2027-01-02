@@ -33,8 +33,8 @@
   --text: #1f2937;
   --muted: #4b5563;
   --heading: #0f172a;
-  --link: #0ea5e9;
-  --link-hover: #0891b2;
+  --link: #075e96;
+  --link-hover: #075266;
 
   --border: #e5e7eb;
   --border-hover: #d1d5db;
@@ -52,11 +52,55 @@
   --max-width: 76ch;
   --gutter: 1.25em;
 
-  /* page padding (matches cypherpunk site) */
   --pad-y: 2em;
   --pad-x: 1.25em;
 
-  --focus-ring: 0 0 0 0.2em #0ea5e959;
+  --focus-ring: 0 0 0 0.2em #075e9633;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #0d1521;
+    --panel: #152234;
+    --panel-2: #1c2e43;
+    --text: #e0e9f1;
+    --muted: #bccbda;
+    --heading: #f6f9fc;
+    --link: #8ed3ff;
+    --link-hover: #9deedf;
+    --border: #42566f;
+    --border-hover: #87a6c5;
+    --nav-bg-hover: #263d57;
+    --focus-ring: 0 0 0 0.2em #8ed3ff33;
+  }
+
+  /* Keep the alpha edges. Only monochrome marks need a full inversion. */
+  .icon-email::before,
+  .icon-github::before,
+  footer p.motto::before,
+  footer p.motto::after {
+    filter: brightness(0) invert(1);
+  }
+
+  .icon-bitcoin::before,
+  .icon-feed::before,
+  .icon-gnupg::before,
+  .icon-monero::before,
+  .icon-signal::before {
+    filter: brightness(1.6);
+  }
+
+  /* Lift the navy stroke while keeping it distinct from the cyan one. */
+  .icon-simplex::before {
+    filter: contrast(0.6) brightness(1.75);
+  }
+
+  .icon-i2p::before,
+  .icon-tor::before {
+    filter: brightness(2) saturate(0.7);
+  }
 }
 
 /*
@@ -76,7 +120,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  font-size: clamp(16px, 0.3vw + 15px, 18px);
+  font-size: clamp(1rem, 0.3vw + 0.9375rem, 1.125rem);
 }
 
 /*
@@ -143,6 +187,7 @@ code, pre, kbd, samp {
  * Layout containers for header, main, and footer
  * Centers content and sets a max width.
  */
+body > #site-nav,
 header,
 main,
 footer {
@@ -155,7 +200,7 @@ footer {
  * Adds padding and centers the header text.
  */
 header {
-  padding: 2em 0 1.25em;
+  padding: 0.5em 0 0;
   text-align: center;
 }
 
@@ -181,25 +226,31 @@ header .site-title {
  * Navigation link styles
  * Styles the main navigation links.
  */
-nav * {
+#site-nav * {
   vertical-align: middle;
 }
 
-nav ul {
+#site-nav ul {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75em;
-  padding: 0;
-  margin: 0 0 1.5em;
+  padding: 0 0 2em;
+  margin: 0;
   justify-content: center;
 }
 
-nav a {
+#site-nav li {
+  margin: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+#site-nav a {
   display: inline-block;
+  max-inline-size: 100%;
   padding: 0.45em 0.8em;
-  margin: 0 0.35em;
   border: thin solid var(--border);
   border-radius: var(--radius-pill);
   background: var(--nav-bg, transparent);
@@ -208,9 +259,15 @@ nav a {
   font-weight: 600;
 }
 
-nav a:hover {
+#site-nav a:hover,
+#site-nav a[aria-current="page"] {
   background: var(--nav-bg-hover, #f3f4f6);
   border-color: var(--border-hover);
+}
+
+#site-nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /*
@@ -218,8 +275,10 @@ nav a:hover {
  * Makes keyboard navigation clearly visible without changing layout.
  */
 a:focus-visible,
-button:focus-visible {
-  outline: none;
+button:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 0.15em solid var(--link);
+  outline-offset: 0.16em;
   box-shadow: var(--focus-ring);
   border-radius: 0.4em;
 }
@@ -232,30 +291,9 @@ button:focus-visible {
   text-decoration-skip-ink: auto;
 }
 
-/*
- * Language switch button styles
- * Adds border, padding, and icon alignment for language switcher.
- */
-.lang-switch {
+#site-nav .lang-switch {
   display: inline-flex;
   align-items: center;
-  gap: 0.2em;
-  padding: 0.25em 0.5em;
-  margin-left: 0.35em;
-  border: thin solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--nav-bg, transparent);
-  color: var(--heading);
-  text-decoration: none;
-  font-weight: 600;
-  line-height: 1;
-  font-size: inherit;
-  height: auto;
-}
-
-.lang-switch:hover {
-  background: var(--nav-bg-hover, #f3f4f6);
-  border-color: var(--border-hover);
 }
 
 /* Decorative icons enhance labels that are complete without CSS. */
@@ -265,6 +303,7 @@ footer p.motto::before,
 footer p.motto::after {
   content: "";
   display: inline-block;
+  flex: none;
   inline-size: 1.25em;
   block-size: 1.25em;
   margin-right: 0.4em;
@@ -344,7 +383,8 @@ main {
  * Article header spacing
  */
 article header {
-  margin-bottom: 1.1em;
+  padding: 0;
+  margin-bottom: 1.5em;
   text-align: start;
 }
 
@@ -389,14 +429,34 @@ section h3 {
 }
 
 main p {
-  text-align: justify;
+  text-align: start;
   margin: 0.45em 0 0.95em;
 }
 
-/* Keep utility/meta paragraphs un-justified */
-.kicker,
-.meta {
-  text-align: start;
+main > section[id^="article-"] + section {
+  border-top: thin solid var(--border);
+  padding-top: 1.5em;
+}
+
+main > section[id^="article-"] time {
+  color: var(--muted);
+  font-size: 0.95em;
+}
+
+/* Preserve the native table structure inside a focusable scroll area. */
+.table-scroll {
+  overflow-x: auto;
+  margin-block: 1em;
+}
+
+/* Keep a network prefix and its origin readable as a pair on narrow screens. */
+article .table-scroll {
+  --table-minimum: 25em;
+}
+
+.table-scroll table {
+  min-inline-size: var(--table-minimum, 34em);
+  margin: 0;
 }
 
 /* Tables */
@@ -407,11 +467,7 @@ table {
   font-size: 0.98em;
   background: var(--panel);
   border: thin solid var(--border);
-  border-radius: var(--radius-soft);
-  overflow: hidden;
-  overflow-x: auto;
-  display: block;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 caption {
@@ -447,6 +503,7 @@ tbody tr:hover {
 
 th, td {
   vertical-align: top;
+  text-align: start;
 }
 
 pre {
@@ -475,9 +532,9 @@ pre {
 }
 
 code {
-  white-space: pre-wrap;
+  white-space: normal;
   overflow-wrap: anywhere;
-  padding: 0.2em 0.35em;
+  padding: 0;
   border-radius: 0.35em;
   background: var(--nav-bg, transparent);
   font-family:
@@ -528,14 +585,22 @@ ul ul, ol ol, ul ol, ol ul {
 }
 
 .toc h2 {
-  margin-bottom: 0.45em;
+  margin: 0 0 0.45em;
+  color: var(--heading);
+  font-size: 1.2em;
+}
+
+.toc a {
+  padding-block: 0.18em;
+  line-height: 1.4;
+  text-underline-offset: 0.18em;
 }
 
 .toc ol {
   margin: 0.2em 0 0;
   padding-left: 0;
   list-style: none;
-  column-count: 2;
+  column-width: 17em;
   column-gap: 1.5em;
   counter-reset: toc-level-2;
 }
@@ -575,6 +640,7 @@ ul ul, ol ol, ul ol, ol ul {
 .toc .toc-level-4 {
   margin-left: 2.7em;
   counter-increment: toc-level-4;
+  counter-reset: none;
   font-size: 0.9em;
   font-weight: 400;
 }
@@ -584,14 +650,40 @@ ul ul, ol ol, ul ol, ol ul {
     counter(toc-level-4);
 }
 
-@media (max-width: 60em) {
-  /* Keep long outlines readable when two columns become too narrow. */
-  .toc ol {
-    column-count: 1;
+@media (max-width: 35em) {
+  :root {
+    --pad-x: 0.45em;
+    --pad-y: 0.75em;
+    --gutter: 0.5em;
   }
 
-  table {
-    white-space: normal;
+  main, pre, .toc {
+    padding: 0.75em;
+  }
+
+  #site-header {
+    padding-block: 0.75em 0;
+  }
+
+  #site-nav ul {
+    gap: 0.5em;
+    padding-bottom: 1.25em;
+  }
+
+  #site-nav a {
+    padding-inline: 0.6em;
+  }
+
+  thead th, tbody td, tbody th {
+    padding: 0.45em 0.32em;
+  }
+
+  .toc .toc-level-3 {
+    margin-left: 0.5em;
+  }
+
+  .toc .toc-level-4 {
+    margin-left: 1em;
   }
 }
 
@@ -603,50 +695,8 @@ a {
 }
 
 a:hover {
+  color: var(--link-hover);
   text-decoration-thickness: 0.1em;
-}
-
-nav a,
-.lang-switch {
-  text-decoration: none;
-}
-
-/*
- * Responsive image styles for articles
- * Ensures images scale well and look good at different sizes.
- */
-.article-content img {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin: 1.5em auto;
-  border-radius: calc(var(--radius) * 0.66);
-  box-shadow: var(--shadow-img);
-}
-
-/* Small images (e.g., icons, inline)
-   Add .img-small class to images in articles for small presentation
-   Uses character measures + viewport rather than fixed pixel equivalents. */
-.article-content img.img-small {
-  max-width: clamp(16ch, 30vw, 28ch);
-  margin: 1em auto;
-  box-shadow: none;
-}
-
-/* Medium images (e.g., half-width)
-   Add .img-medium class to images in articles for medium presentation
-   Uses character measures + viewport rather than fixed pixel equivalents. */
-.article-content img.img-medium {
-  max-width: clamp(32ch, 70vw, 56ch);
-}
-
-/* Large images (e.g., full-width banners)
-   Add .img-large class to images in articles for large presentation */
-.article-content img.img-large {
-  max-width: 100%;
-  width: 100%;
-  margin-left: 0;
-  margin-right: 0;
 }
 
 /*
@@ -655,15 +705,13 @@ nav a,
  */
 .home-portrait {
   inline-size: min(100%, clamp(18ch, 35vw, 34ch));
+  aspect-ratio: 1;
   block-size: auto;
   object-fit: contain;
   image-rendering: auto;
 }
 
-/*
- * Generic image styling (outside article content)
- * Match cypherpunk-handbook visual treatment for images.
- */
+/* Keep local images fluid within the reading column. */
 img {
   max-width: 100%;
   height: auto;
@@ -672,6 +720,15 @@ img {
   border-radius: calc(var(--radius) * 1.1);
   border: thin solid var(--border);
   box-shadow: var(--shadow-img);
+}
+
+/* The diagrams share a 560 by 420 viewBox. Reserve space before lazy loading. */
+img.diagram {
+  inline-size: min(100%, 28rem);
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  border-radius: var(--radius-soft);
+  box-shadow: none;
 }
 
 /* Quotation styles */
@@ -687,6 +744,10 @@ blockquote {
 
 blockquote p {
   margin: 0;
+}
+
+blockquote p + p {
+  margin-block-start: 0.8em;
 }
 
 blockquote cite {
@@ -720,6 +781,17 @@ blockquote cite {
 
 #footnotes li {
   text-align: start;
+  margin-block: 0.75em;
+}
+
+:target {
+  scroll-margin-block: 1.5em;
+}
+
+#footnotes li:target,
+sup a:target {
+  outline: 0.12em solid var(--link);
+  outline-offset: 0.15em;
 }
 
 /* Footer styling */
@@ -761,6 +833,7 @@ address {
 /* Footer motto */
 footer .motto {
   display: inline-flex;
+  max-inline-size: 100%;
   align-items: center;
   gap: 0.4em;
   margin: 0.35em 0;
@@ -1071,8 +1144,8 @@ output {
 }
 
 ::selection {
-  background: var(--panel-2);
-  color: var(--text);
+  background: var(--link);
+  color: var(--panel);
 }
 
 ::marker {
@@ -1111,11 +1184,11 @@ a:visited {
   color: var(--link);
 }
 
-nav a:visited {
+#site-nav a:visited {
   color: var(--heading);
 }
 
-nav a:visited:hover {
+#site-nav a:visited:hover {
   color: var(--heading);
 }
 
@@ -1140,6 +1213,13 @@ a:active {
 }
 
 @media print, (forced-colors: active) {
+  .icon-label::before,
+  .lang-switch::before,
+  footer p.motto::before,
+  footer p.motto::after {
+    content: none;
+  }
+
   body {
     background: #fff;
     color: #000;
@@ -1158,15 +1238,15 @@ a:active {
     box-shadow: none;
   }
 
-  nav ul {
+  #site-nav ul {
     display: block;
   }
 
-  nav li {
+  #site-nav li {
     margin: 0.25em 0;
   }
 
-  nav a {
+  #site-nav a {
     display: inline;
     border: none;
     padding: 0;
@@ -1182,5 +1262,46 @@ a:active {
   a:visited {
     color: LinkText;
     text-decoration: underline;
+  }
+}
+
+@media print {
+  body, main, #site-header {
+    padding: 0;
+  }
+
+  #site-nav, .skip-link, #rss {
+    display: none;
+  }
+
+  header, main, footer, #footnotes, #links-footer {
+    width: 100%;
+    border: 0;
+  }
+
+  h1, h2, h3, h4, caption {
+    break-after: avoid;
+  }
+
+  figure, tr {
+    break-inside: avoid;
+  }
+
+  img.diagram {
+    inline-size: min(100%, 23rem);
+  }
+
+  pre, .table-scroll {
+    overflow: visible;
+  }
+
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.83em;
+  }
+
+  .table-scroll table {
+    min-inline-size: 0;
   }
 }
