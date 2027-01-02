@@ -6,20 +6,36 @@
   <title>Reinventando los sistemas operativos: lecciones de OpenBSD y más allá
   | David Uhden Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="RSS de Artículos"
   href="./../feeds/blog-es.xml">
   <meta name="description" content=
-  "Los sistemas empresariales preservan contratos de compatibilidad; OpenBSD y Apple aceptan rupturas deliberadas cuando las interfaces antiguas obstaculizan la seguridad, la simplicidad o la arquitectura.">
+  "Windows, OpenBSD, macOS y Linux ponen distintos límites a la retrocompatibilidad. ¿Quién mantiene las interfaces antiguas y qué se gana al retirarlas?">
   <link rel="canonical" href="https://uhden.dev/articles/sistemas.html">
   <link rel="alternate" hreflang="en" href=
   "https://uhden.dev/articles/systems.html">
   <meta property="og:title" content=
   "Reinventando los sistemas operativos: lecciones de OpenBSD y más allá | David Uhden Collado">
   <meta property="og:description" content=
-  "Los sistemas empresariales preservan contratos de compatibilidad; OpenBSD y Apple aceptan rupturas deliberadas cuando las interfaces antiguas obstaculizan la seguridad, la simplicidad o la arquitectura.">
+  "Windows, OpenBSD, macOS y Linux ponen distintos límites a la retrocompatibilidad. ¿Quién mantiene las interfaces antiguas y qué se gana al retirarlas?">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uhden.dev/articles/sistemas.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Sistemas operativos">
+  <meta property="article:published_time" content="2025-03-04">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content="https://uhden.dev/images/windows-abi.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "En Windows para x64, la aplicación de 32 bits puede ejecutar el código de su DLL de 32 bits. La de 64 bits no puede cargar ese código en su proceso.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Saltar al contenido principal</a>
@@ -44,7 +60,7 @@
 
         <li>
           <a class="lang-switch" href="./systems.html" rel="alternate"
-          hreflang="en">English</a>
+          hreflang="en" lang="en">English</a>
         </li>
       </ul>
     </nav>
@@ -58,13 +74,14 @@
         <h1>Reinventando los sistemas operativos: lecciones de OpenBSD y más
         allá</h1>
 
-        <p class="meta">Por David Uhden Collado - Actualizado <time datetime=
-        "2026-08-16">16 de agosto de 2026</time></p>
+        <p class="meta">Por David Uhden Collado<br>
+        Edición del <time datetime="2026-08-16">16 de agosto de 2026</time> ·
+        Revisado el <time datetime="2027-01-02">2 de enero de 2027</time></p>
 
-        <p class="lede">Los sistemas empresariales preservan contratos de
-        compatibilidad; OpenBSD y Apple aceptan rupturas deliberadas cuando las
-        interfaces antiguas obstaculizan la seguridad, la simplicidad o la
-        arquitectura.</p>
+        <p class="lede">Si un sistema operativo intenta reproducir todas las
+        peculiaridades de sus predecesores, deja que programas abandonados
+        condicionen su diseño. Sin embargo, retirar una sola interfaz puede
+        dejar a alguien sin acceso a años de trabajo.</p>
       </header>
 
       <nav class="toc" aria-label="Índice">
@@ -72,158 +89,242 @@
 
         <ol>
           <li>
-            <a href="#sistemas-empresarial">El paradigma empresarial y su
-            Legado</a>
+            <a href="#sistemas-empresarial">Qué necesita conservar una
+            organización</a>
           </li>
 
           <li>
-            <a href="#sistemas-compatibilidad">Las consecuencias de la
-            Retrocompatibilidad</a>
+            <a href="#sistemas-compatibilidad">Los límites de la compatibilidad
+            en Windows</a>
           </li>
 
           <li>
-            <a href="#sistemas-enfoque">Un enfoque renovado: la filosofía de
-            OpenBSD y Apple</a>
+            <a href="#sistemas-enfoque">¿Qué interfaces pueden cambiar?</a>
           </li>
 
           <li class="toc-level-3">
-            <a href="#sistemas-openbsd">OpenBSD: simplicidad y seguridad ante
-            todo</a>
+            <a href="#sistemas-openbsd">OpenBSD y el sistema base</a>
           </li>
 
           <li class="toc-level-3">
-            <a href="#sistemas-apple">Apple: transiciones controladas de
-            plataforma</a>
+            <a href="#sistemas-apple">Dos decisiones en macOS Catalina</a>
+          </li>
+
+          <li class="toc-level-3">
+            <a href="#sistemas-linux">Linux y sus controladores</a>
           </li>
 
           <li>
-            <a href="#sistemas-innovacion">Impacto en la innovación y el futuro
-            de la computación</a>
+            <a href="#sistemas-innovacion">Una salida para el archivo
+            municipal</a>
           </li>
 
           <li>
-            <a href="#sistemas-conclusiones">Conclusiones</a>
+            <a href="#sistemas-conclusiones">Cuándo retirar una interfaz</a>
           </li>
         </ol>
       </nav>
 
-      <p>Los proveedores de sistemas operativos deciden qué contratos antiguos
-      conservan y cuáles retiran. Windows invierte intensamente en
-      retrocompatibilidad; OpenBSD exige actualizaciones coordinadas de su
-      sistema base; Apple combina las retiradas de interfaces con transiciones
-      controladas de hardware y software. Esas políticas determinan cuánto
-      comportamiento heredado sigue expuesto y quién asume el coste de
-      migración.</p>
+      <p>Imaginemos un archivo municipal que utiliza una aplicación de Windows
+      de 32 bits para consultar planos antiguos. Un complemento lee un formato
+      que el proveedor del programa ha abandonado. El archivo actualiza Windows
+      y sigue pudiendo abrir todos los planos. Después instala la edición de 64
+      bits de la misma aplicación. El personal puede buscar en el catálogo como
+      antes, pero ya no puede consultar los planos. ¿Qué actualización ha roto
+      la compatibilidad?</p>
 
       <section>
-        <h2 id="sistemas-empresarial">El paradigma empresarial y su Legado</h2>
+        <h2 id="sistemas-empresarial">Qué necesita conservar una
+        organización</h2>
 
-        <p>Las organizaciones invierten en aplicaciones, formación, despliegue
-        y procesos de soporte que duran más que una versión del sistema
-        operativo. Romper una interfaz binaria puede convertir una
-        actualización de seguridad en una interrupción del negocio. Microsoft
-        conserva por ello comportamientos de compatibilidad, <a href=
+        <p>Se entiende que las organizaciones presionen a los fabricantes de
+        sistemas operativos para que conserven las interfaces antiguas. El
+        archivo ya ha pagado la digitalización y la catalogación de los planos,
+        además de la formación del personal. Perder el acceso puede salirle
+        mucho más caro que el propio programa. Si conserva el visor al
+        actualizar el sistema operativo, podrá instalar los parches de
+        seguridad sin esperar a que alguien sustituya el complemento.</p>
+
+        <p>El visor y el complemento deben compartir una <strong>interfaz
+        binaria de aplicación</strong> (ABI)<sup><a href="#fn-1" id="ref-1"
+        aria-label="[1] Nota 1">[1]</a></sup>. La ABI establece las reglas que
+        sigue el código compilado para pasar argumentos y distribuir los datos
+        en memoria. La <strong>interfaz de programación de
+        aplicaciones</strong> (API)<sup><a href="#fn-2" id="ref-2" aria-label=
+        "[2] Nota 2">[2]</a></sup> describe las operaciones de las que dispone
+        el programador y qué hace cada una. El mismo código fuente puede
+        compilarse para x86 de 32 bits y para x64 de 64 bits con esa API y dar
+        lugar a binarios incompatibles.</p>
+      </section>
+
+      <section>
+        <h2 id="sistemas-compatibilidad">Los límites de la compatibilidad en
+        Windows</h2>
+
+        <p>En Windows para x64, <a href=
+        "https://learn.microsoft.com/en-us/windows/win32/winprog64/running-32-bit-applications">
+        WOW64 permite ejecutar aplicaciones x86 de 32 bits</a>. Supongamos que
+        el complemento es una biblioteca de enlace dinámico (DLL) nativa de 32
+        bits. El visor original, también de 32 bits, puede cargarla. El nuevo
+        visor de 64 bits no puede cargar esa DLL para ejecutar su código en el
+        mismo proceso. En los dos casos de la figura, tanto el sistema
+        operativo como el complemento son idénticos.</p>
+
+        <figure>
+          <img class="diagram" loading="lazy" src="./../images/windows-abi.svg"
+          alt=
+          "En Windows para x64, la aplicación de 32 bits puede ejecutar el código de su DLL de 32 bits. La de 64 bits no puede cargar ese código en su proceso.">
+          <figcaption>
+            Figura 1. Basta cambiar el visor para que deje de funcionar el
+            complemento.
+          </figcaption>
+        </figure>
+
+        <p>Si dispone del código fuente, quizá el desarrollador pueda adaptar
+        el complemento. Otra opción es mantener la DLL en un proceso
+        independiente de 32 bits. Microsoft explica cómo <a href=
+        "https://learn.microsoft.com/en-us/windows/win32/winprog64/process-interoperability">
+        pueden comunicarse procesos de 32 y 64 bits</a>. Un programa auxiliar
+        podría recibir un fichero y devolver una imagen. Ahora alguien tendrá
+        que definir el formato de la imagen, decidir cómo comunicar que un
+        plano está dañado y prever qué hacer si el proceso termina a mitad de
+        la conversión. Como al <a href=
+        "./unix-es.html#unix-es-malentendidos">convertir un filtro de UNIX en
+        un servicio</a>, cada nueva interfaz exige un trabajo de diseño.</p>
+
+        <p>Windows también conserva comportamientos que nada tienen que ver con
+        el tamaño de palabra del procesador. Los <a href=
         "https://learn.microsoft.com/en-us/windows/compatibility/application-executable-manifest">
-        manifiestos de aplicación</a> y herramientas de migración para que las
-        aplicaciones antiguas sigan funcionando mientras las nuevas solicitan
-        el comportamiento actual.</p>
-
-        <p>Una interfaz binaria de aplicación (ABI)<sup><a href="#fn-1" id=
-        "ref-1">[1]</a></sup> es un contrato, no simple lastre histórico.
-        Conservarla protege el software desplegado y reduce el riesgo inmediato
-        de migración. El coste aparece cuando analizadores, protocolos,
-        privilegios o comportamientos no documentados deben seguir accesibles
-        después de desaparecer la arquitectura que los justificaba.</p>
+        manifiestos de aplicación de Microsoft</a> permiten declarar para qué
+        versiones de Windows se ha diseñado un programa. El sistema puede así
+        cambiar el comportamiento predeterminado para las aplicaciones nuevas y
+        conservar el que esperan las antiguas. El coste está en tener que
+        entender y comprobar ambos comportamientos cada vez que cambia la
+        implementación.</p>
       </section>
 
       <section>
-        <h2 id="sistemas-compatibilidad">Las consecuencias de la
-        Retrocompatibilidad</h2>
+        <h2 id="sistemas-enfoque">¿Qué interfaces pueden cambiar?</h2>
 
-        <p>Las APIs<sup><a href="#fn-2" id="ref-2">[2]</a></sup> y ABIs
-        antiguas no aumentan la superficie de ataque por el mero hecho de
-        existir. La aumentan cuando obligan a mantener código adicional
-        accesible, conservar una semántica insegura o sostener varias
-        implementaciones de una misma operación. Una capa de compatibilidad
-        estrecha y probada puede resultar más barata y segura que obligar a
-        cada aplicación a repetir la migración.</p>
+        <p>Conservar el nombre de una función puede añadir muy poco riesgo si
+        esta se limita a llamar a otra que recibe el mantenimiento adecuado.
+        Pensemos ahora en un programa antiguo que se ejecuta con amplios
+        privilegios y analiza documentos enviados por desconocidos. Para
+        valorar el coste en seguridad, conviene preguntarse quién puede
+        suministrar datos al programa y qué permisos tiene este al
+        procesarlos.</p>
 
-        <p>Windows muestra las dos caras. Microsoft documenta manifiestos de
-        aplicación que conservan comportamientos específicos de cada versión y
-        afirma que dedica grandes esfuerzos a mantener la compatibilidad. El
-        mecanismo protege aplicaciones desplegadas, pero cada comportamiento
-        conservado añade un contrato que los cambios de seguridad y plataforma
-        deben respetar. La pregunta correcta no es si la compatibilidad es
-        mala, sino si cada ruta conservada sigue justificando su mantenimiento
-        y exposición.</p>
+        <h3 id="sistemas-openbsd">OpenBSD y el sistema base</h3>
+
+        <p>OpenBSD desarrolla su <a href=
+        "./openbsd-es.html#openbsd-es-base">sistema base</a> como un conjunto y
+        publica una versión <a href=
+        "https://www.openbsd.org/faq/faq1.html">cada seis meses
+        aproximadamente</a>. Dentro de una misma versión, la <a href=
+        "https://www.openbsd.org/stable.html">rama estable</a> recibe
+        correcciones sin que se añadan ni modifiquen las API. Pasar a la
+        versión siguiente exige actualizar conjuntamente el núcleo y los
+        programas de usuario, revisar los cambios de configuración y actualizar
+        los paquetes por separado.</p>
+
+        <p>La <a href="https://www.openbsd.org/faq/upgrade78.html">guía de
+        actualización de la versión 7.7 a la 7.8</a> ilustra por qué importa el
+        orden. Las versiones nuevas de <code>tar</code>, <code>gzip</code> y
+        <code>reboot</code> no funcionarían con el núcleo antiguo. Por eso,
+        para la actualización manual la guía indica que se guarde una copia del
+        antiguo <code>reboot</code> y se extraiga en último lugar el contenido
+        de <code>base78.tgz</code>. El proyecto recomienda la actualización
+        desatendida o interactiva por la facilidad con que se cometen errores
+        en la manual. Solo admite el paso de una versión a la inmediatamente
+        posterior.</p>
+
+        <p>A veces, simplificar el sistema base obliga al administrador a tomar
+        una decisión. <a href="https://www.openbsd.org/58.html">OpenBSD 5.8
+        sustituyó <code>sudo</code> por <code>doas</code></a> en el sistema
+        base y ofreció <code>sudo</code> como paquete. Las <a href=
+        "https://www.openbsd.org/faq/upgrade58.html">notas de actualización</a>
+        advertían de que la orden anterior podía dejar de funcionar antes de
+        que se configurase la nueva. Quien dependiese exclusivamente de
+        <code>sudo</code> podía quedarse sin acceso administrativo.</p>
+
+        <h3 id="sistemas-apple">Dos decisiones en macOS Catalina</h3>
+
+        <p>En 2018, Apple avisó a los desarrolladores de que macOS Mojave 10.14
+        sería la última versión capaz de ejecutar aplicaciones de 32 bits.
+        <a href="https://support.apple.com/es-es/103076">Catalina 10.15 dejó de
+        admitirlas</a>. El usuario de Mac que dependía de un visor de 32 bits
+        abandonado perdió la posibilidad de ejecutarlo directamente al
+        actualizar, incluso en el mismo equipo.</p>
+
+        <p>Catalina también introdujo las <a href=
+        "https://support.apple.com/es-es/guide/deployment/depa5fb8376f/web">extensiones
+        del sistema en el espacio de usuario</a>. Con <a href=
+        "https://developer.apple.com/documentation/driverkit">DriverKit</a>,
+        los desarrolladores podían sacar del núcleo los controladores de
+        ciertos periféricos USB. Un controlador defectuoso pasaba a ejecutarse
+        con los privilegios concedidos a su extensión, lo que limitaba los
+        daños que podía ocasionar. Que una aplicación utilice punteros de 64
+        bits, en cambio, nada nos dice sobre la seguridad con la que procesa un
+        fichero.</p>
+
+        <h3 id="sistemas-linux">Linux y sus controladores</h3>
+
+        <p>La <a href=
+        "https://docs.kernel.org/process/stable-api-nonsense.html">política del
+        núcleo Linux sobre controladores</a> establece una distinción útil. Las
+        aplicaciones pueden contar, por lo general, con la estabilidad de las
+        llamadas al sistema, mientras que las interfaces internas de los
+        controladores pueden cambiar. Quien modifica una interfaz puede adaptar
+        a la vez los controladores incluidos en el mismo árbol de fuentes.
+        Quien mantenga uno fuera de ese árbol tendrá que seguir los cambios por
+        su cuenta.</p>
       </section>
 
       <section>
-        <h2 id="sistemas-enfoque">Un enfoque renovado: la filosofía de OpenBSD
-        y Apple</h2>
+        <h2 id="sistemas-innovacion">Una salida para el archivo municipal</h2>
 
-        <p>OpenBSD y Apple aceptan formas distintas de incompatibilidad
-        planificada. OpenBSD desarrolla el núcleo, las bibliotecas, las
-        utilidades, los demonios y la documentación como un solo sistema base y
-        los actualiza de manera coordinada. Apple controla la transición de la
-        plataforma, publica obsolescencias y puede exigir a los desarrolladores
-        que adopten un sustituto dentro de un calendario definido.</p>
+        <p>Mientras el visor original funcione en un sistema con soporte, el
+        archivo puede conservarlo para hacer las conversiones. Si en algún
+        momento requiere un sistema operativo anterior, una máquina virtual
+        puede ejecutarlo como invitado. Un <a href=
+        "https://doi.org/10.6028/NIST.SP.800-190">contenedor de aplicaciones
+        convencional comparte el núcleo con el anfitrión</a> (NIST SP 800-190,
+        apartado 2, PDF). Puede aportar bibliotecas antiguas, pero por sí solo
+        no recupera una interfaz que el núcleo haya dejado de ofrecer. Ninguna
+        de las dos soluciones corrige los fallos del lector de ficheros ni
+        devuelve las actualizaciones de seguridad a un sistema sin soporte.</p>
 
-        <h3 id="sistemas-openbsd">OpenBSD: simplicidad y seguridad ante
-        todo</h3>
+        <p>La imagen que devuelve el programa auxiliar puede tener un aspecto
+        impecable aunque se hayan fundido todas las capas del plano en una y se
+        hayan perdido las coordenadas. El archivero puede guiarse por esos
+        posibles fallos para decidir cuándo retirar el visor antiguo.</p>
 
-        <p>OpenBSD no promete que los binarios de una versión definan la
-        arquitectura de las siguientes. Sus versiones semestrales desplazan el
-        sistema base como una unidad coherente, mientras las <a href=
-        "https://www.openbsd.org/stable.html">ramas estables con soporte</a>
-        reciben correcciones de seguridad y fiabilidad sin APIs nuevas. Esta
-        política permite retirar código obsoleto y cambiar interfaces internas,
-        pero exige que usuarios y responsables de paquetes sigan
-        actualizaciones completas y ordenadas.</p>
+        <ol>
+          <li>Conservar los ficheros originales. Seleccionar planos con
+          anotaciones, varias capas y coordenadas conocidas para averiguar qué
+          podría perderse en la conversión.</li>
 
-        <h3 id="sistemas-apple">Apple: transiciones controladas de
-        plataforma</h3>
+          <li>Exportar copias en un formato documentado y abrirlas con un
+          lector independiente. Comprobar la escala, las coordenadas y las
+          anotaciones además de la imagen visible.</li>
 
-        <p>Apple combina avisos de obsolescencia, herramientas de desarrollo y
-        fechas firmes de retirada. <a href=
-        "https://support.apple.com/es-es/103076">macOS Catalina dejó de
-        ejecutar aplicaciones de 32 bits</a> después de que Mojave sirviera
-        como última versión de transición. Apple también trasladó clases
-        compatibles de controladores de terceros desde extensiones del núcleo
-        hacia <a href=
-        "https://developer.apple.com/system-extensions/">DriverKit y
-        extensiones del sistema</a> en espacio de usuario. Estos cambios
-        eliminan compatibilidad y superficie de ataque en el núcleo a costa de
-        romper el software que no haya migrado.</p>
+          <li>Limitar el acceso del visor antiguo a los ficheros y a la red,
+          designar a un responsable de las actualizaciones y anotar qué planos
+          siguen necesitándolo. Retirarlo del uso diario en cuanto se pueda
+          consultar el último plano por otros medios.</li>
+        </ol>
       </section>
 
       <section>
-        <h2 id="sistemas-innovacion">Impacto en la innovación y el futuro de la
-        Computación</h2>
+        <h2 id="sistemas-conclusiones">Cuándo retirar una interfaz</h2>
 
-        <p>La compatibilidad y la modernización asignan el coste a partes
-        distintas. Conservar una interfaz obliga a la plataforma a mantenerla;
-        retirarla obliga a migrar a los propietarios de las aplicaciones. La
-        seguridad solo mejora cuando una transición elimina una debilidad
-        accesible o habilita una defensa concreta, no cada vez que un proveedor
-        declara obsoleta una API.</p>
-
-        <p>Las máquinas virtuales, los contenedores, los procesos de
-        compatibilidad y las versiones con soporte prolongado pueden aislar
-        aplicaciones heredadas mientras avanza el anfitrión. No eliminan el
-        riesgo antiguo: el entorno de compatibilidad sigue necesitando parches,
-        entradas restringidas y un plan explícito de retirada.</p>
-      </section>
-
-      <section>
-        <h2 id="sistemas-conclusiones">Conclusiones</h2>
-
-        <p>La compatibilidad debe ser un contrato explícito y acotado. Conviene
-        conservar una interfaz antigua cuando sus usuarios y su coste de
-        migración justifican el código, y retirarla cuando la exposición
-        bloquea una mejora documentada de seguridad o arquitectura. Windows,
-        OpenBSD y Apple trazan límites distintos, y cada elección transfiere
-        trabajo de mantenimiento y riesgo mensurables.</p>
+        <p>Merece la pena defender la retrocompatibilidad cuando permite
+        actualizar un sistema sin perder el trabajo realizado. Se convierte en
+        un lastre cuando mantener un componente obsoleto indefinidamente impide
+        una mejora concreta, como sacar un controlador del núcleo. Para el
+        archivo, quizá la forma más duradera de compatibilidad sea poder
+        consultar los planos cuando ya no quede una sola copia del visor
+        original.</p>
       </section>
     </article>
   </main>
@@ -232,20 +333,21 @@
     <h2 id="footnotes-heading">Notas</h2>
 
     <ol>
-      <li id="fn-1">
-        <strong>ABI:</strong> Una Interfaz Binaria de Aplicación (ABI) define
-        la interfaz de bajo nivel entre una aplicación y el sistema operativo,
-        incluyendo detalles como tipos de datos, tamaños y alineación,
-        convenciones de llamada y números de llamadas al sistema. <a href=
-        "#ref-1">Volver a la referencia 1</a>
+      <li id="fn-1">En el <a href=
+      "https://learn.microsoft.com/en-us/windows/win32/winprog64/abstract-data-models">
+        modelo de datos de Windows de 64 bits</a>, un puntero ocupa 64 bits,
+        mientras que un <code>long</code> de C sigue ocupando 32. Por eso, una
+        estructura que contiene un puntero puede cambiar de tamaño aunque su
+        declaración siga siendo la misma. <a href="#ref-1">Volver a la
+        referencia 1</a>
       </li>
 
-      <li id="fn-2">
-        <strong>API:</strong> Una Interfaz de Programación de Aplicaciones
-        (API) es un conjunto de reglas y protocolos para construir e
-        interactuar con aplicaciones de software, definiendo los métodos y
-        estructuras de datos que los desarrolladores pueden usar para
-        interactuar con el sistema u otros componentes de software. <a href=
+      <li id="fn-2">Un ejemplo de API cuyo comportamiento depende del
+      manifiesto es <a href=
+      "https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getversion">
+        la función <code>GetVersion</code> de Windows</a>. En Windows 8.1, una
+        aplicación que no declare su compatibilidad con esa versión puede
+        recibir el número de versión de Windows 8 (6.2). <a href=
         "#ref-2">Volver a la referencia 2</a>
       </li>
     </ol>
@@ -257,7 +359,7 @@
     <p><strong><a href="./../licencia.html" rel="license">LICENCIA</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

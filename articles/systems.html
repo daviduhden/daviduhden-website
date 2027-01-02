@@ -6,20 +6,36 @@
   <title>Reinventing Operating Systems: Lessons from OpenBSD and Beyond | David
   Uhden Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="Articles RSS" href=
   "./../feeds/blog.xml">
   <meta name="description" content=
-  "Enterprise operating systems preserve compatibility contracts; OpenBSD and Apple accept deliberate breaks when old interfaces obstruct security, simplicity, or architectural change.">
+  "Windows, OpenBSD, macOS, and Linux set different limits on backward compatibility. Who maintains the old interfaces, and what does retiring them achieve?">
   <link rel="canonical" href="https://uhden.dev/articles/systems.html">
   <link rel="alternate" hreflang="es" href=
   "https://uhden.dev/articles/sistemas.html">
   <meta property="og:title" content=
   "Reinventing Operating Systems: Lessons from OpenBSD and Beyond | David Uhden Collado">
   <meta property="og:description" content=
-  "Enterprise operating systems preserve compatibility contracts; OpenBSD and Apple accept deliberate breaks when old interfaces obstruct security, simplicity, or architectural change.">
+  "Windows, OpenBSD, macOS, and Linux set different limits on backward compatibility. Who maintains the old interfaces, and what does retiring them achieve?">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uhden.dev/articles/systems.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Operating Systems">
+  <meta property="article:published_time" content="2025-03-04">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content="https://uhden.dev/images/windows-abi.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "On x64 Windows, the 32-bit application can run the code in its 32-bit DLL. The 64-bit application cannot load that code into its process.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Skip to main content</a>
@@ -44,7 +60,7 @@
 
         <li>
           <a class="lang-switch" href="./sistemas.html" rel="alternate"
-          hreflang="es">Español</a>
+          hreflang="es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -57,12 +73,14 @@
 
         <h1>Reinventing Operating Systems: Lessons from OpenBSD and Beyond</h1>
 
-        <p class="meta">By David Uhden Collado - Updated <time datetime=
-        "2026-08-16">August 16, 2026</time></p>
+        <p class="meta">By David Uhden Collado<br>
+        Edition of <time datetime="2026-08-16">August 16, 2026</time> · Revised
+        <time datetime="2027-01-02">January 2, 2027</time></p>
 
-        <p class="lede">Enterprise operating systems preserve compatibility
-        contracts; OpenBSD and Apple accept deliberate breaks when old
-        interfaces obstruct security, simplicity, or architectural change.</p>
+        <p class="lede">An operating system that tries to reproduce every quirk
+        of its predecessors lets abandoned software dictate part of its design.
+        Yet dropping a single interface can leave someone with years of work
+        they can no longer read.</p>
       </header>
 
       <nav class="toc" aria-label="Table of contents">
@@ -70,148 +88,223 @@
 
         <ol>
           <li>
-            <a href="#systems-enterprise">The Enterprise Paradigm and Its
-            Legacy</a>
+            <a href="#systems-enterprise">What an Organization Needs to
+            Preserve</a>
           </li>
 
           <li>
-            <a href="#systems-compatibility">The Consequences of Backward
+            <a href="#systems-compatibility">The Limits of Windows
             Compatibility</a>
           </li>
 
           <li>
-            <a href="#systems-renewed">A Renewed Approach: The Philosophy of
-            OpenBSD and Apple</a>
+            <a href="#systems-renewed">Which Interfaces Can Change?</a>
           </li>
 
           <li class="toc-level-3">
-            <a href="#systems-openbsd">OpenBSD: Simplicity and Security Above
-            All</a>
+            <a href="#systems-openbsd">OpenBSD and the Base System</a>
           </li>
 
           <li class="toc-level-3">
-            <a href="#systems-apple">Apple: Managed Platform Transitions</a>
+            <a href="#systems-apple">Two Decisions in macOS Catalina</a>
+          </li>
+
+          <li class="toc-level-3">
+            <a href="#systems-linux">Linux and Its Drivers</a>
           </li>
 
           <li>
-            <a href="#systems-innovation">Impact on Innovation and the Future
-            of Computing</a>
+            <a href="#systems-innovation">A Way Out for the Archive</a>
           </li>
 
           <li>
-            <a href="#systems-conclusions">Conclusions</a>
+            <a href="#systems-conclusions">When to Retire an Interface</a>
           </li>
         </ol>
       </nav>
 
-      <p>Operating-system vendors choose which old contracts to preserve and
-      which to retire. Windows invests heavily in application compatibility;
-      OpenBSD expects coordinated upgrades of its base system; Apple couples
-      deprecation with controlled hardware and software transitions. Those
-      policies determine how much legacy behavior remains exposed and who pays
-      the migration cost.</p>
+      <p>Imagine a municipal archive that uses a 32-bit Windows application to
+      view old maps. A plug-in reads a format the software vendor has
+      abandoned. The archive upgrades Windows and can still open every map.
+      Then it installs the 64-bit edition of the same application. Staff can
+      search the catalog as before, but the maps have become inaccessible.
+      Which upgrade broke compatibility?</p>
 
       <section>
-        <h2 id="systems-enterprise">The Enterprise Paradigm and Its Legacy</h2>
+        <h2 id="systems-enterprise">What an Organization Needs to Preserve</h2>
 
-        <p>Organizations invest in applications, training, deployment, and
-        support processes that outlive one operating-system release. Breaking a
-        binary interface can turn a security upgrade into a business outage.
-        Microsoft therefore maintains compatibility behavior, <a href=
+        <p>The pressure on operating system vendors to preserve old interfaces
+        makes sense here. The archive has already paid to digitize the maps,
+        index them, and train staff. The cost of losing access may dwarf the
+        cost of the software. If the archive can keep its existing viewer while
+        it updates the operating system, it can install security fixes without
+        waiting for a replacement plug-in.</p>
+
+        <p>The viewer and its plug-in must agree on an <strong>application
+        binary interface</strong> (ABI)<sup><a href="#fn-1" id="ref-1"
+        aria-label="[1] Footnote 1">[1]</a></sup>. It specifies how the
+        compiled programs pass arguments and arrange data in memory. An
+        <strong>application programming interface</strong> (API)<sup><a href=
+        "#fn-2" id="ref-2" aria-label="[2] Footnote 2">[2]</a></sup> describes
+        the operations available to the programmer and what they do. The same
+        source code may compile for 32-bit x86 and 64-bit x64 using that API,
+        yet produce incompatible binaries.</p>
+      </section>
+
+      <section>
+        <h2 id="systems-compatibility">The Limits of Windows Compatibility</h2>
+
+        <p>On x64 Windows, <a href=
+        "https://learn.microsoft.com/en-us/windows/win32/winprog64/running-32-bit-applications">
+        WOW64 can run a 32-bit x86 application</a>. Suppose the plug-in is a
+        native 32-bit dynamic-link library (DLL). The original 32-bit viewer
+        can load it. The new 64-bit viewer cannot load that DLL to execute its
+        code in the same process. In the two cases below, the operating system
+        and the plug-in are identical.</p>
+
+        <figure>
+          <img class="diagram" loading="lazy" src="./../images/windows-abi.svg"
+          alt=
+          "On x64 Windows, the 32-bit application can run the code in its 32-bit DLL. The 64-bit application cannot load that code into its process.">
+          <figcaption>
+            Figure 1. Changing the viewer alone breaks the link with the
+            plug-in.
+          </figcaption>
+        </figure>
+
+        <p>If the source is available, the developer may be able to port the
+        plug-in. Another option is to keep the DLL in a separate 32-bit
+        process. Microsoft documents how <a href=
+        "https://learn.microsoft.com/en-us/windows/win32/winprog64/process-interoperability">
+        32-bit and 64-bit processes can communicate</a>. A helper could receive
+        a file and return an image. Someone now has to define the image format,
+        decide how to report a corrupt map, and handle the helper exiting
+        mid-conversion. As with <a href=
+        "./unix.html#unix-misunderstandings">moving a UNIX filter into a
+        service</a>, each new interface requires design work.</p>
+
+        <p>Windows also preserves behavior that has nothing to do with word
+        size. Microsoft's <a href=
         "https://learn.microsoft.com/en-us/windows/compatibility/application-executable-manifest">
-        application manifests</a>, and migration tooling so older Windows
-        applications continue to run while newer applications can request
-        current behavior.</p>
-
-        <p>An Application Binary Interface (ABI)<sup><a href="#fn-1" id=
-        "ref-1">[1]</a></sup> is a contract, not mere historical clutter.
-        Preserving it protects deployed software and reduces immediate
-        migration risk. The cost appears when old parsers, protocols,
-        privileges, or undocumented behavior must remain reachable after the
-        architecture that justified them has changed.</p>
+        application manifests</a> let programs declare which Windows versions
+        they target. A system can then change a default for new applications
+        while preserving what older ones expect. The real expense is having to
+        understand and test both behaviors each time the implementation
+        changes.</p>
       </section>
 
       <section>
-        <h2 id="systems-compatibility">The Consequences of Backward
-        Compatibility</h2>
+        <h2 id="systems-renewed">Which Interfaces Can Change?</h2>
 
-        <p>Old APIs<sup><a href="#fn-2" id="ref-2">[2]</a></sup> and ABIs do
-        not increase attack surface merely by existing. They increase it when
-        the system must keep additional code reachable, preserve unsafe
-        semantics, or maintain multiple implementations of the same operation.
-        A compatibility shim with a narrow, tested boundary can be cheaper and
-        safer than forcing every application to reimplement a migration.</p>
+        <p>Preserving a function name may add little risk if it simply calls a
+        well-maintained replacement. Now consider an old file parser with broad
+        privileges that processes documents submitted by strangers. To assess
+        the security cost, ask who can supply input to the old code and what
+        that code can do.</p>
 
-        <p>Windows illustrates both sides. Microsoft documents application
-        manifests that preserve version-specific behavior and states that it
-        goes to great lengths to maintain compatibility. The mechanism protects
-        deployed applications, but every retained behavior becomes another
-        contract that security and platform changes must respect. The correct
-        question is not whether compatibility is bad; it is whether each
-        retained path still justifies its maintenance and exposure.</p>
+        <h3 id="systems-openbsd">OpenBSD and the Base System</h3>
+
+        <p>OpenBSD develops its <a href="./openbsd.html#openbsd-base">base
+        system</a> as a unit and publishes a release <a href=
+        "https://www.openbsd.org/faq/faq1.html">about every six months</a>.
+        Within a release, the <a href=
+        "https://www.openbsd.org/stable.html">stable branch</a> receives fixes
+        without adding or changing APIs. Moving to the next release entails
+        upgrading the kernel and user programs together, reviewing
+        configuration changes, and updating packages separately.</p>
+
+        <p>The <a href="https://www.openbsd.org/faq/upgrade78.html">7.7 to 7.8
+        upgrade guide</a> illustrates why the sequence matters. The new
+        versions of <code>tar</code>, <code>gzip</code>, and
+        <code>reboot</code> would fail with the old kernel. For a manual
+        upgrade, the guide therefore calls for saving a copy of the old
+        <code>reboot</code> and unpacking <code>base78.tgz</code> last. The
+        project recommends an unattended or interactive upgrade because the
+        manual procedure is prone to errors. It supports upgrades one release
+        at a time.</p>
+
+        <p>Sometimes a simpler base shifts a decision to the administrator.
+        <a href="https://www.openbsd.org/58.html">OpenBSD 5.8 replaced
+        <code>sudo</code> with <code>doas</code></a> in the base system and
+        offered <code>sudo</code> as a package. The <a href=
+        "https://www.openbsd.org/faq/upgrade58.html">upgrade notes</a> warned
+        that the old command might stop working before the new one had been
+        configured. An administrator relying entirely on <code>sudo</code>
+        could lose administrative access.</p>
+
+        <h3 id="systems-apple">Two Decisions in macOS Catalina</h3>
+
+        <p>In 2018 Apple told developers that macOS Mojave 10.14 would be the
+        last release to run 32-bit applications. <a href=
+        "https://support.apple.com/en-us/103076">Catalina 10.15 ended that
+        support</a>. A Mac user dependent on an abandoned 32-bit viewer lost
+        the option of running it directly after upgrading, even on the same
+        hardware.</p>
+
+        <p>Catalina also introduced <a href=
+        "https://support.apple.com/guide/deployment/depa5fb8376f/web">system
+        extensions in user space</a>. With <a href=
+        "https://developer.apple.com/documentation/driverkit">DriverKit</a>,
+        developers could move drivers for certain USB peripherals out of the
+        kernel. A faulty driver would now run with the privileges granted to
+        its extension, limiting the damage it could do. The mere fact that an
+        application uses 64-bit pointers tells us nothing about how safely it
+        processes a file.</p>
+
+        <h3 id="systems-linux">Linux and Its Drivers</h3>
+
+        <p>The <a href=
+        "https://docs.kernel.org/process/stable-api-nonsense.html">Linux
+        kernel's driver policy</a> draws a useful distinction. Applications can
+        generally count on stable system calls, while internal driver
+        interfaces can change. Developers who change an interface can adapt
+        drivers in the same source tree at the same time. Anyone maintaining a
+        driver outside that tree must follow those changes independently.</p>
       </section>
 
       <section>
-        <h2 id="systems-renewed">A Renewed Approach: The Philosophy of OpenBSD
-        and Apple</h2>
+        <h2 id="systems-innovation">A Way Out for the Archive</h2>
 
-        <p>OpenBSD and Apple accept different forms of planned incompatibility.
-        OpenBSD develops the kernel, libraries, utilities, daemons, and
-        documentation as one base system and upgrades them together. Apple
-        controls the platform transition, publishes deprecations, and can
-        require developers to adopt a replacement on a defined schedule.</p>
+        <p>As long as the original viewer runs on a supported system, the
+        archive can keep it for conversions. If it eventually requires an older
+        operating system, a virtual machine can run that system as a guest. A
+        conventional <a href=
+        "https://doi.org/10.6028/NIST.SP.800-190">application container shares
+        a kernel with its host</a> (NIST SP 800-190, section 2, PDF). It can
+        supply older libraries but cannot by itself restore a missing kernel
+        interface. Neither arrangement fixes the old parser or restores
+        security updates for an unsupported system.</p>
 
-        <h3 id="systems-openbsd">OpenBSD: Simplicity and Security Above
-        All</h3>
+        <p>The image returned by the helper may look perfect even after the
+        map's layers have been flattened and its coordinates lost. The
+        archivist can use those failure cases to decide when the old viewer can
+        be retired.</p>
 
-        <p>OpenBSD does not promise that binaries from one release will define
-        the architecture of later releases. Its six-month releases move the
-        base system as a coherent unit, while the <a href=
-        "https://www.openbsd.org/stable.html">supported stable branches</a>
-        receive security and reliability fixes without new APIs. That policy
-        lets developers remove obsolete code and change internal interfaces,
-        but it requires users and package maintainers to follow complete,
-        ordered upgrades.</p>
+        <ol>
+          <li>Keep the original files. Select maps with annotations, multiple
+          layers, and known coordinates to find out what a conversion might
+          lose.</li>
 
-        <h3 id="systems-apple">Apple: Managed Platform Transitions</h3>
+          <li>Export copies to a documented format and open them with an
+          independent reader. Check scale, coordinates, and annotations as well
+          as the visible image.</li>
 
-        <p>Apple combines deprecation notices, developer tooling, and firm
-        cutoffs. <a href="https://support.apple.com/en-us/103076">macOS
-        Catalina stopped running 32-bit applications</a> after Mojave served as
-        the final transition release. Apple also moved supported classes of
-        third-party drivers from kernel extensions to <a href=
-        "https://developer.apple.com/system-extensions/">DriverKit and system
-        extensions</a> in user space. These changes remove compatibility and
-        kernel attack surface at the cost of breaking software that has not
-        migrated.</p>
+          <li>Restrict the old viewer's access to files and networks, assign
+          responsibility for updates, and track which maps still require it.
+          Retire it from daily use once the last map can be read
+          independently.</li>
+        </ol>
       </section>
 
       <section>
-        <h2 id="systems-innovation">Impact on Innovation and the Future of
-        Computing</h2>
+        <h2 id="systems-conclusions">When to Retire an Interface</h2>
 
-        <p>Compatibility and modernization assign cost to different parties.
-        Preserving an interface makes the platform maintain it; removing the
-        interface makes application owners migrate. Security improves only when
-        a transition removes a reachable weakness or enables a concrete
-        defense, not whenever a vendor declares an API obsolete.</p>
-
-        <p>Virtual machines, containers, compatibility processes, and long-term
-        support releases can isolate legacy applications while the host moves
-        forward. They do not erase the legacy risk: the compatibility
-        environment still needs patching, restricted inputs, and an explicit
-        retirement plan.</p>
-      </section>
-
-      <section>
-        <h2 id="systems-conclusions">Conclusions</h2>
-
-        <p>Compatibility should be an explicit, bounded contract. Preserve an
-        old interface when its users and migration cost justify the code;
-        retire it when continued exposure blocks a documented security or
-        architectural improvement. Windows, OpenBSD, and Apple choose different
-        boundaries, and each choice transfers measurable maintenance work and
-        risk.</p>
+        <p>Backward compatibility is worth defending when it lets people update
+        a system without losing their work. It becomes a liability when
+        maintaining an obsolete component indefinitely prevents a concrete
+        improvement, such as taking a driver out of the kernel. In the archive,
+        the most durable form of compatibility may be the ability to read the
+        maps after the last copy of the original viewer has disappeared.</p>
       </section>
     </article>
   </main>
@@ -220,20 +313,21 @@
     <h2 id="footnotes-heading">Notes</h2>
 
     <ol>
-      <li id="fn-1">
-        <strong>ABI:</strong> An Application Binary Interface (ABI) defines the
-        low-level interface between an application and the operating system,
-        including details such as data types, sizes, and alignment, calling
-        conventions, and system call numbers. <a href="#ref-1">Back to
-        reference 1</a>
+      <li id="fn-1">In the <a href=
+      "https://learn.microsoft.com/en-us/windows/win32/winprog64/abstract-data-models">
+        64-bit Windows data model</a>, a pointer occupies 64 bits, while a C
+        <code>long</code> still occupies 32. A structure containing a pointer
+        can therefore change size even when its declaration stays the same.
+        <a href="#ref-1">Back to reference 1</a>
       </li>
 
-      <li id="fn-2">
-        <strong>API:</strong> An Application Programming Interface (API) is a
-        set of rules and protocols for building and interacting with software
-        applications, defining the methods and data structures that developers
-        can use to interact with the system or other software components.
-        <a href="#ref-2">Back to reference 2</a>
+      <li id="fn-2">One example of an API whose behavior depends on a manifest
+      is <a href=
+      "https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getversion">
+        the Windows function <code>GetVersion</code></a>. On Windows 8.1, an
+        application that does not declare support for that release can receive
+        the version number for Windows 8 (6.2). <a href="#ref-2">Back to
+        reference 2</a>
       </li>
     </ol>
   </aside>
@@ -244,7 +338,7 @@
     <p><strong><a href="./../license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

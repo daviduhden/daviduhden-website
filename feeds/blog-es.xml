@@ -43,9 +43,10 @@
     <item>
       <title>Reinventando los sistemas operativos: lecciones de OpenBSD y más allá</title>
       <link>https://uhden.dev/articles/sistemas.html</link>
-      <description>Los sistemas empresariales preservan contratos de compatibilidad; OpenBSD y Apple aceptan rupturas deliberadas cuando las interfaces antiguas obstaculizan la seguridad, la simplicidad o la arquitectura.</description>
+      <description>Windows, OpenBSD, macOS y Linux ponen distintos límites a la retrocompatibilidad. ¿Quién mantiene las interfaces antiguas y qué se gana al retirarlas?</description>
       <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-16T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/windows-abi.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/sistemas.html</guid>
     </item>
     <item>
