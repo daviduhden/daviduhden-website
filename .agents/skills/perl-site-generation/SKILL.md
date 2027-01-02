@@ -155,13 +155,25 @@ skips `.git`, `archive`, `files`, `images`, and `t` by default.
 ## Shell scripts
 
 `html2ogg.sh` uses `pandoc`, `espeak-ng`, and `ffmpeg`, asks for a language on
-stdin, writes `<input>.ogg` next to the input, and overwrites an existing output.
+stdin and uses core Perl modules to replace an ordinary `<input>.ogg`
+file only after conversion finishes. Test failures and links with stubs.
 `svg2png.sh` uses `rsvg-convert`, defaults to the current directory, writes
 500px-wide PNGs next to each SVG, and skips existing PNGs. Both are tested with
 stub binaries; the tests do not perform real media conversion.
 
 Do not run either script as a validation step. They create files next to their
 inputs.
+
+## External link policy
+
+Use `--check-links-external` only with explicit permission for direct
+network access. The checker ignores curl configuration files and refuses
+proxy environment variables. Keep onion and I2P addresses out of DNS.
+`scripts/SiteLinks.pm` checks every hop, pins public DNS answers and
+allows only HTTPS redirects. Treat blocked requests as unverified.
+Only HTTPS upgrades and trailing slashes derived from the source can
+be applied automatically. Review all other proposals, including archive
+snapshots, before editing a page. Keep `t/external-links.t` offline.
 
 ## Frequent problems
 

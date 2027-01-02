@@ -52,6 +52,10 @@ use warnings;
 
 use File::Basename qw(basename dirname);
 use File::Spec;
+use FindBin qw($RealBin);
+use lib $RealBin;
+use SiteLinks ();
+use JSON::PP qw(decode_json);
 use File::Find;
 use Cwd          qw(abs_path);
 use Getopt::Long qw(GetOptions);
@@ -99,8 +103,9 @@ Options:
   --check-links   Check internal links, write a temporary report
                   and (in --apply) try to auto-fix them.
   --check-links-external
-                  Also contact remote URLs. Off by default so the
-                  checks stay offline and deterministic.
+                  Check public URLs using direct connections only.
+                  Implies --check-links. Off by default. Review
+                  redirects and archive suggestions in the report.
   --check-all     Run every available check: formatting and
                   validation, internal link checking, the t/
                   regression suite (prove), and optional
@@ -121,7 +126,7 @@ Dependencies (compiled binaries):
   xmllint         XML/SVG formatting + validation
   dprint          CSS/JS formatting + parse/check
   curl            External link checking/fixing when
-                  --check-links is used
+                  --check-links-external is used
   hunspell        Spell checking when --check-spelling is used;
                   each configured dictionary is required
   Optional for --check-all: prove, vnu, stylelint, shellcheck,
@@ -508,101 +513,55 @@ my %external_status_cache;
 
 sub check_external_link {
     my ($url) = @_;
-    if ( exists $external_status_cache{$url} ) {
-        return $external_status_cache{$url};
-    }
-
-    my ( $rc, $out, $err ) = run_capture(
-        'curl',                              '-L',
-        '-sS',                               '--connect-timeout',
-        '8',                                 '--max-time',
-        '20',                                '-A',
-        'validate-website-link-checker/1.0', '-o',
-        '/dev/null',                         '-w',
-        '%{http_code}\t%{url_effective}',    $url
-    );
-
-    my ( $code, $effective ) = ( "000", $url );
-    if ( defined $out && $out =~ /^(\d{3})\t(.*)$/s ) {
-        $code      = $1;
-        $effective = trim($2);
-    }
-    my $ok =
-      ( $rc == 0 && $code =~ /^(?:[23]\d\d|401|403|405|418|429)$/ ) ? 1 : 0;
-    my $status = {
-        ok        => $ok,
-        code      => $code,
-        effective => $effective,
-        err       => ( $err // "" ),
-    };
-    $external_status_cache{$url} = $status;
-    return $status;
+    return $external_status_cache{$url} //= SiteLinks::check( $url, \&run_capture );
 }
 
 sub find_wayback_url {
     my ($url) = @_;
+    # Never send query strings, fragments or failed policy checks to an archive.
+    return if $url =~ /[?#]/;
     my $api =
-      "https://archive.org/wayback/available?url=" . url_percent_encode($url);
-    my ( $rc, $out, $err ) =
-      run_capture( 'curl', '-L', '-sS', '--connect-timeout', '8',
-        '--max-time', '20', $api );
-    return
-      if $rc != 0 || !defined($out) || $out eq "";
-
-    if ( $out =~ /"available"\s*:\s*true.*?"url"\s*:\s*"([^"]+)"/s ) {
-        my $wb = $1;
-        $wb               =~ s{\\\/}{/}g;
-        $wb               =~ s/\\"/"/g;
-        return $wb if $wb =~ m{^https?://};
-    }
-
-    return;
+      'https://archive.org/wayback/available?url=' . url_percent_encode($url);
+    my @args = SiteLinks::curl_args( $api, \&SiteLinks::addresses );
+    return unless @args;
+    my ( $rc, $out ) = run_capture(
+        @args, '--fail', '--max-filesize', '1048576', '--url', $api
+    );
+    return if $rc || !defined $out;
+    my $snapshot = eval { decode_json($out)->{archived_snapshots}{closest} };
+    return unless ref($snapshot) eq 'HASH' && $snapshot->{available};
+    my $wb = $snapshot->{url};
+    return unless defined $wb && !ref($wb) &&
+      $wb =~ m{\Ahttps?://web\.archive\.org/web/[^\x00-\x20\x7f<>"'\\]+\z}i;
+    $wb =~ s{\Ahttp:}{https:}i;
+    return $wb;
 }
 
 sub propose_external_fix {
     my ($url) = @_;
     my $status = check_external_link($url);
-    if (   $status->{ok}
-        && $status->{effective} eq $url )
-    {
-        return ( undef, "ok" );
-    }
-
-    if ( $status->{ok} && $status->{effective} ne $url ) {
-        return ( $status->{effective}, "redirect-final" );
-    }
+    return if $status->{blocked};
+    return ( $status->{effective}, 'redirect-final' ) if $status->{ok};
 
     my @candidates;
-    if ( $url =~ m{^http://}i ) {
-        ( my $https = $url ) =~ s{^http://}{https://}i;
-        push @candidates, $https;
-    }
-    if ( $url =~ m{^https://}i ) {
-        ( my $http = $url ) =~ s{^https://}{http://}i;
-        push @candidates, $http;
-    }
-    if ( $url =~ m{^https?://www\.}i ) {
-        ( my $no_www = $url ) =~ s{^(https?://)www\.}{$1}i;
+    ( my $https = $url ) =~ s{\Ahttp://}{https://}i;
+    push @candidates, $https if $https ne $url;
+    if ( $https =~ m{\Ahttps://www\.}i ) {
+        ( my $no_www = $https ) =~ s{\Ahttps://www\.}{https://}i;
         push @candidates, $no_www;
     }
-    elsif ( $url =~ m{^https?://[^/]+}i ) {
-        ( my $with_www = $url ) =~ s{^(https?://)}{$1www.}i;
+    elsif ( $https =~ m{\Ahttps://[a-z]}i ) {
+        ( my $with_www = $https ) =~ s{\Ahttps://}{https://www.}i;
         push @candidates, $with_www;
     }
-
-    my %seen;
     for my $cand (@candidates) {
-        next if $seen{$cand}++;
-        my $cand_status = check_external_link($cand);
-        if ( $cand_status->{ok} ) {
-            return ( $cand_status->{effective}, "official-candidate" );
-        }
+        my $candidate = check_external_link($cand);
+        return ( $candidate->{effective}, 'https-candidate' ) if $candidate->{ok};
     }
 
     my $wayback = find_wayback_url($url);
-    return ( $wayback, "wayback" ) if defined $wayback;
-
-    return ( undef, "unresolved" );
+    return ( $wayback, 'wayback' ) if defined $wayback;
+    return;
 }
 
 # -------------------------
@@ -689,7 +648,7 @@ require_cmd( $xmllint, "XML/SVG formatting/validation" ) if ( @xml || @svg );
 require_cmd( $dprint,  "CSS/JS/JSON formatting/validation" )
   if ( ( @css || @js || @json ) && !$is_openbsd );
 require_cmd( 'jq',   "JSON formatting/validation (jq)" ) if @json;
-require_cmd( 'curl', "link checking/fixing (--check-links)" )
+require_cmd( 'curl', "link checking (--check-links-external)" )
   if $external_links;
 require_cmd( 'hunspell', "spell checking (--check-spelling)" )
   if $check_spelling;
@@ -793,6 +752,19 @@ sub apply_link_replacements {
         my $changed = 0;
         for my $pair (@pairs) {
             my ( $old, $new ) = @{$pair};
+            if ( is_external_link($old) ) {
+                # Change only a complete attribute or CSS url(), never a
+                # substring of another URL or an unrelated text occurrence.
+                next unless SiteLinks::automatic_edit( $old, $new );
+                my $count = $content =~
+                  s{(\b(?i:href|src)\s*=\s*)(["'])\Q$old\E\2}{$1$2$new$2}g;
+                if ( $file =~ /\.css\z/i ) {
+                    $count += $content =~
+                      s{(\b(?i:url)\(\s*)(["']?)\Q$old\E\2(\s*\))}{$1$2$new$2$3}g;
+                }
+                $changed += $count;
+                next;
+            }
             my $pattern = qr{(?<![\w./-])\Q$old\E(?![\w./-])};
             my $count   = ( $content =~ s{$pattern}{$new}g );
             $changed += $count;
@@ -844,21 +816,18 @@ sub run_link_checks {
                     reason   => "",
                 };
 
-                if (  !$status->{ok}
-                    || $status->{effective} ne $link )
-                {
+                my $automatic = 0;
+                if ( !$status->{ok} || $status->{effective} ne $link ) {
                     my ( $fix, $reason ) = propose_external_fix($link);
                     if ( defined $fix && $fix ne $link ) {
                         $row->{proposed} = $fix;
                         $row->{reason}   = $reason;
-                        register_link_replacement( $file, $link, $fix )
-                          if $mode_apply;
+                        $automatic = $mode_apply && $reason ne 'wayback' &&
+                          SiteLinks::automatic_edit( $link, $fix );
+                        register_link_replacement( $file, $link, $fix ) if $automatic;
                     }
                 }
-
-                if ( !$status->{ok} && !$row->{proposed} ) {
-                    mark_validate_failed($file);
-                }
+                mark_validate_failed($file) if !$status->{ok} && !$automatic;
                 push @external_rows, $row;
                 next;
             }

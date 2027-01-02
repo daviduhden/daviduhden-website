@@ -62,7 +62,7 @@ sub fixture {
     my $sdir = File::Spec->catdir( repo_root(), 'scripts' );
     opendir my $dh, $sdir or croak "opendir $sdir: $!";
     for my $f ( readdir $dh ) {
-        next unless $f =~ /\.(?:pl|sh)$/;
+        next unless $f =~ /\.(?:pl|pm|sh)$/;
         my $src = File::Spec->catfile( $sdir, $f );
         next unless -f $src;
         copy( $src, "$dir/scripts/$f" ) or croak "copy $f: $!";
