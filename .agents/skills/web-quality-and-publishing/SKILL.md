@@ -140,13 +140,13 @@ replace it with a moving `@v4` or `@v7` tag.
 
 - The archive workflow runs only on manual dispatch. It
   does not run on `push` or `pull_request`.
-- It checks out with full history and LFS, installs `clang`, `libbsd-dev`, and
-  the pinned `git-filter-repo==2.47.0`, and builds `signify` from the pinned
+- It checks out with full history and LFS, installs `clang` and `libbsd-dev`,
+  and builds `signify` from the pinned
   `v33` tag (`133c411404447c761b167be4118fc0dad01d30d4`). `clone_signify`
   verifies the checkout's `HEAD` against that commit and fails the attempt on a
   mismatch, then the workflow tries the clearnet clone, the Tor SOCKS proxy, and
   finally the `signify-openbsd` package.
-- Both pins are there for supply-chain integrity; do not restore unversioned
+- Preserve the version and commit pins. Do not restore unversioned
   installs or "latest tag" discovery. A dependency-pin update is a reviewed
   change: resolve the release tag and peeled commit from upstream with
   `git ls-remote --tags https://codeberg.org/aperezdc/signify.git` and the
@@ -165,16 +165,16 @@ replace it with a moving `@v4` or `@v7` tag.
   retains the established `files/*.img` archive omission.
 - It signs the `.sha256` checksum, not the tar. The private key is written to a
   temporary file with mode `0600` and removed with `shred -u`.
-- It tracks `archive/*.tar.gz` with Git LFS, runs
-  `git filter-repo --invert-paths` to remove the previous tar from history, and
-  force-pushes `main` with the repository token.
+- It tracks `archive/*.tar.gz` with Git LFS and pushes a direct child
+  of the selected `main` revision. The credential helper is scoped to
+  the final push and leaves the remote URL unchanged.
 - The third-party `actions/checkout` action is pinned by a full commit SHA.
 
 Do not run, dispatch, or edit this workflow as part of content work. Do not
-reproduce its force-push or history rewrite locally. If asked to change it,
+rewrite published history. If asked to change it,
 preserve SHA pinning, least privilege, secret isolation, and the no-PR-trigger
 property. If archive membership is explicitly requested, preserve all triggers
-and signing/history steps, keep repository documentation versioned in GitHub,
+and signing and fast-forward checks, keep repository documentation versioned in GitHub,
 and exclude Markdown documentation with `*.md`. Align other internal-path
 exclusions with the Debian sync filter, but do not exclude hidden files broadly,
 because site resources may use those names.
@@ -262,6 +262,7 @@ relevance, and a task is incomplete until synchronization is validated.
 Check the dispatch SHA against remote main after checkout and immediately
 before publication. The committed tree must retain every input outside the
 tar, checksum and signature. A stale run must be dispatched anew from the
-current main revision. Coordinate a quiet publication window because the
-last read and the push are separate operations. Verify the guard offline
+current main revision. Only a direct child of the dispatch revision
+can pass the guard. Use an ordinary push so Git rejects any competing
+update after the last check. Verify the guard offline
 with `prove t/archive-source.t`, without running the archive workflow.

@@ -31,8 +31,8 @@ contain the reproducible procedures.
   Write tests use temporary fixtures and do not modify tracked site files.
 - **CI has two roles: archival and the manual knowledge gate.**
   `.github/workflows/archive.yml` creates a signed source snapshot, stores it
-  with Git LFS, rewrites history to drop the previous tar, and force-pushes
-  `main`; it does not lint, test, build, or deploy.
+  with Git LFS and pushes a direct child of the selected `main` revision.
+  Preserve branch history and require a new dispatch if publication fails.
   `.github/workflows/agent-knowledge-validation.yml` runs the shared validator
   contract and worktree check on manual dispatch. Both workflows are
   manual-only and pin `actions/checkout` v7.0.1 by commit SHA. The archive tar

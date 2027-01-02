@@ -96,7 +96,7 @@ cannot be inferred from these sources.
 | `scripts/openbsd-tools.txt` | Informational mapping from validator/conversion tools to OpenBSD ports; scripts do not parse it. |
 | `ddgnoai/opensearch.xml` | Declares the search and suggestions endpoints used by browser search integration. |
 | `.github/workflows/agent-knowledge-validation.yml` | Read-only manual agent-knowledge worktree gate; see `docs/agent-knowledge-validation.md`. |
-| `.github/workflows/archive.yml` | Runs only on manual dispatch. It creates and signs a source archive, removes older tarball history, and force-pushes the archival update. It is not a site test, build, or publishing workflow. Its triggers and write permissions are operationally significant. |
+| `.github/workflows/archive.yml` | Runs only on manual dispatch. It creates and signs a source archive, retains previous LFS pointers and pushes a direct child of the selected `main` revision. It is not a site test, build, or publishing workflow. Its triggers and write permissions are operationally significant. |
 
 The workflow installs tools and accesses `SIGNIFY_KEY` only in its GitHub
 Actions environment. It attempts source retrieval through clearnet, then Tor,
@@ -130,5 +130,5 @@ source and the existing document root.
 - `t/00-syntax.t` parses maintenance scripts; `t/integrity.t` checks live
   content relationships; generator tests use temporary fixtures; and
   `t/reproducible.t` verifies generated outputs in a temporary repository copy.
-- The archive workflow changes Git history and force-pushes `main`; the files
+- The workflow requires a fast-forward update to `main`. The files
   under `archive/` are generated signed artifacts and must not be edited by hand.
