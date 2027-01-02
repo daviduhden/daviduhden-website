@@ -27,9 +27,10 @@
     <item>
       <title>La GPL: paradojas en el software libre</title>
       <link>https://uhden.dev/articles/gpl-es.html</link>
-      <description>La GPL nació para proteger la libertad del software, pero sus cláusulas recíprocas pueden frenar la colaboración y generar fricciones con los modelos permisivos.</description>
+      <description>¿Puede una biblioteca BSD incorporar código de un programa bajo la GPL que la utiliza? Un ejemplo con copias de seguridad ilustra el coste del copyleft.</description>
       <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-16T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/gpl-distribution-es.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/gpl-es.html</guid>
     </item>
     <item>

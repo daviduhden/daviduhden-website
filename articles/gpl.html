@@ -5,20 +5,37 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>The GPL: Paradoxes in Free Software | David Uhden Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="Articles RSS" href=
   "./../feeds/blog.xml">
   <meta name="description" content=
-  "The GPL was meant to protect software freedom, but its reciprocal restrictions can limit collaboration and create tension between copyleft and permissive models.">
+  "Why can a GPL program use a BSD library while the library may need permission to reuse an improvement? A backup program illustrates the cost of copyleft.">
   <link rel="canonical" href="https://uhden.dev/articles/gpl.html">
   <link rel="alternate" hreflang="es" href=
   "https://uhden.dev/articles/gpl-es.html">
   <meta property="og:title" content=
   "The GPL: Paradoxes in Free Software | David Uhden Collado">
   <meta property="og:description" content=
-  "The GPL was meant to protect software freedom, but its reciprocal restrictions can limit collaboration and create tension between copyleft and permissive models.">
+  "Why can a GPL program use a BSD library while the library may need permission to reuse an improvement? A backup program illustrates the cost of copyleft.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uhden.dev/articles/gpl.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Licensing">
+  <meta property="article:published_time" content="2025-03-08">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content=
+  "https://uhden.dev/images/gpl-distribution.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "The supplier offers the buyer the executable and its source. The buyer can keep the program or redistribute it under GPLv3.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Skip to main content</a>
@@ -43,7 +60,7 @@
 
         <li>
           <a class="lang-switch" href="./gpl-es.html" rel="alternate" hreflang=
-          "es">Español</a>
+          "es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -56,12 +73,13 @@
 
         <h1>The GPL: Paradoxes in Free Software</h1>
 
-        <p class="meta">By David Uhden Collado - Updated <time datetime=
-        "2026-08-16">August 16, 2026</time></p>
+        <p class="meta">By David Uhden Collado<br>
+        Edition of <time datetime="2026-08-16">August 16, 2026</time> · Revised
+        <time datetime="2027-01-02">January 2, 2027</time></p>
 
-        <p class="lede">The GPL was meant to protect software freedom, but its
-        reciprocal restrictions can limit collaboration and create tension
-        between copyleft and permissive models.</p>
+        <p class="lede">I value the protection the GPL gives buyers. I still
+        prefer permissive licenses for libraries that several projects maintain
+        together.</p>
       </header>
 
       <nav class="toc" aria-label="Table of contents">
@@ -69,129 +87,219 @@
 
         <ol>
           <li>
-            <a href="#gpl-restrictions">A Design with Contradictory
-            Restrictions</a>
+            <a href="#gpl-restrictions">Who Gets the Source Code?</a>
           </li>
 
           <li>
-            <a href="#gpl-dichotomy">The Dichotomy Between Philosophy and
-            Practice</a>
+            <a href="#gpl-dichotomy">Why Code Can Travel in One Direction</a>
           </li>
 
           <li>
-            <a href="#gpl-impact">The Impact on Collaboration and Business
-            Development</a>
+            <a href="#gpl-impact">What Counts as One Program?</a>
           </li>
 
           <li>
-            <a href="#gpl-ethic">Toward an Ethic of Sharing Without
-            Coercion</a>
+            <a href="#gpl-ethic">The Case for Voluntary Cooperation</a>
           </li>
 
           <li>
-            <a href="#gpl-conclusions">Conclusions</a>
+            <a href="#gpl-conclusions">Whose Freedom Comes First?</a>
           </li>
         </ol>
       </nav>
 
-      <p>The GNU General Public License (GPL) uses copyright to guarantee the
-      freedom to run, study, share, and modify covered software. Its reciprocal
-      conditions are deliberate: anyone who conveys a covered work must
-      preserve the corresponding freedoms for recipients. This article
-      questions the integration costs of that mechanism without misrepresenting
-      its scope.</p>
+      <p>Consider two free software projects. The first maintains a library for
+      reading and writing compressed archives. The second uses that library in
+      a backup program and adds a reader for a new file format. Both projects
+      publish all their source code. Can the library's maintainers take the new
+      implementation and include it in their next release under the library's
+      original license?</p>
+
+      <p>They may need permission. What I find paradoxical about the GNU
+      General Public License (GPL) is that a provision designed to keep
+      software free can get in the way of cooperation even between developers
+      who have every intention of sharing their work.</p>
 
       <section>
-        <h2 id="gpl-restrictions">A Design with Contradictory Restrictions</h2>
+        <h2 id="gpl-restrictions">Who Gets the Source Code?</h2>
 
-        <p>The GPL prevents a distributor from taking a covered work, conveying
-        a modified or combined version, and withholding the corresponding
-        source under incompatible terms. Merely running GPL software or placing
-        independent programs on the same system does not trigger that result.
-        The obligation attaches to covered derivative or combined works and to
-        distribution, which makes the precise boundary important.</p>
+        <p>To see what the GPL achieves, consider the person who buys the
+        backup program. Suppose the supplier has modified a program licensed
+        under GPL version 3 and sells the executable as a download. Under
+        <a href="https://www.gnu.org/licenses/gpl-3.0.en.html#section6">section
+        6(d) of GPLv3</a>, the supplier can offer the corresponding source
+        alongside the executable at no extra charge. The buyer can download
+        either file or both, as Figure 1 illustrates.</p>
 
-        <p>Static versus dynamic linking is not a general escape hatch. The
-        <a href=
-        "https://www.gnu.org/licenses/gpl-faq.en.html#GPLStaticVsDynamic">GNU
-        GPL FAQ</a> treats both forms as combination when GPL-covered code is
-        linked with other modules. Linux adds implementation-specific rules:
-        proprietary modules taint the kernel, and the loader refuses to link
-        them against <code>EXPORT_SYMBOL_GPL()</code> symbols, as documented in
-        the <a href=
+        <p>The word <em>corresponding</em> matters. A link to the original
+        project is of little use if the supplier changed the archive format.
+        The buyer needs the source for that particular version, including the
+        changes and the scripts needed to build and install it. Section 1
+        defines the scope and excludes, among other things, what the license
+        calls system libraries.</p>
+
+        <p>The supplier must also preserve the required notices, identify and
+        date the changes, include a copy of the license, and distribute the
+        modified work as a whole under GPLv3. This is <em>copyleft</em>. The
+        distributor must preserve the buyer's freedom to run, study, modify,
+        and redistribute the program, including the supplier's contributions.
+        The supplier cannot make the sale conditional on a promise never to
+        share a copy.</p>
+
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/gpl-distribution.svg" alt=
+          "The supplier offers the buyer the executable and its source. The buyer can keep the program or redistribute it under GPLv3.">
+          <figcaption>
+            Figure 1. The supplier must make the source available even if it
+            has only one customer.
+          </figcaption>
+        </figure>
+
+        <p>Neither party has to send a patch to the original authors. The buyer
+        can change the program for private use and keep those changes private.
+        If the buyer distributes the modified executable, the next recipient is
+        entitled to the corresponding source in turn. Even distributing an
+        unmodified executable carries obligations.</p>
+
+        <p>Now suppose the supplier runs the backup program on a server. A
+        customer who merely interacts with it over the network receives no copy
+        of that program. Under GPLv3, that interaction alone does not count as
+        conveying a copy. The <a href=
+        "https://spdx.org/licenses/AGPL-3.0-only.html">GNU Affero GPL, version
+        3</a>, goes further. Section 13 requires a modified version that
+        supports such interaction to offer its corresponding source prominently
+        and free of charge to all users who interact with it remotely.</p>
+      </section>
+
+      <section>
+        <h2 id="gpl-dichotomy">Why Code Can Travel in One Direction</h2>
+
+        <p>Back to the archive library. Suppose it uses the <a href=
+        "https://opensource.org/license/bsd-2-clause">two-clause BSD
+        license</a>. A developer can incorporate its code into the GPLv3 backup
+        program while retaining the copyright notice, conditions, and
+        disclaimer as BSD requires. The original library remains available
+        under BSD terms. The <a href="https://opensource.org/license/mit">MIT
+        license</a> also permits this kind of reuse, subject to its own notice
+        requirement.</p>
+
+        <p>Now assume the developer releases the new format reader solely under
+        GPLv3. Anyone can inspect it. The library's maintainers can also
+        distribute a combined work under GPLv3 if they comply with both
+        licenses. They need additional permission to copy that implementation
+        into the library and distribute the whole thing solely under BSD
+        terms.</p>
+
+        <p>The maintainers could ask the copyright holders to offer the reader
+        under BSD terms as well. If they cannot reach an agreement, they could
+        write a reader of their own. Both readers would have to agree on which
+        bytes in a backup give the length of a file. Their code for reading
+        those bytes could be quite different.</p>
+
+        <p>That distinction mattered in <a href=
+        "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62010CJ0406">
+        <cite>SAS Institute v. World Programming</cite></a>. World Programming
+        studied how the SAS program behaved and reproduced its functionality
+        without seeing its source code or decompiling it. In paragraphs 39 to
+        46, the Court of Justice of the European Union held that the copyright
+        in the program itself did not extend to the data file format. An
+        original format might qualify for separate protection, and copying the
+        code that implements it could still infringe copyright.</p>
+
+        <p>Even when the legal position is clear, writing and testing a second
+        reader costs time that a free software project could spend
+        elsewhere.</p>
+
+        <p>The <a href="https://www.openbsd.org/policy.html">OpenBSD copyright
+        policy</a> illustrates the point. The project prefers the ISC license
+        for new code and rules out adding more GPL software to the base system.
+        That policy concerns what the project distributes as part of <a href=
+        "./openbsd.html">OpenBSD itself</a>. Users remain free to install GPL
+        programs.</p>
+      </section>
+
+      <section>
+        <h2 id="gpl-impact">What Counts as One Program?</h2>
+
+        <p>Putting an independent text editor and a backup program on the same
+        installation medium does not make them one program. Under section 5 of
+        GPLv3, the copyleft on one component of such an aggregate leaves the
+        other component's license alone. A library linked into the backup
+        program raises a different question.</p>
+
+        <p>The Free Software Foundation (FSF) <a href=
+        "https://www.gnu.org/licenses/gpl-faq.en.html#GPLStaticVsDynamic">treats
+        both static and dynamic linking</a> with GPL code as creating a
+        combined work. Static linking incorporates code into the executable
+        when it is built. Dynamic linking lets the program load the library
+        separately. The FSF's interpretation is important, but the choice of
+        linker options alone cannot settle whether a particular arrangement
+        requires permission under applicable copyright law.</p>
+
+        <p>Linux illustrates how a technical rule can be more specific. The
+        kernel as a whole uses GPL version 2 only, with an explicit exception
+        for system calls. A user program that makes an ordinary system call is
+        in a different position from a module loaded into the kernel. According
+        to the <a href=
         "https://kernel.org/doc/html/latest/process/license-rules.html">kernel
-        licensing rules</a>. Copyright law still determines whether a
-        particular component is derivative, so the article does not reduce that
-        legal question to one technical linking method.</p>
+        licensing rules</a>, loading a module marked <code>Proprietary</code>
+        sets the kernel's <code>P</code> flag. The loader refuses to link such
+        a module to symbols exported with <code>EXPORT_SYMBOL_GPL()</code>. The
+        module's tag tells the loader how to treat it. To find the actual
+        license, consult the source files.</p>
+
+        <p>Even two free licenses may be incompatible. As the <a href=
+        "https://www.apache.org/licenses/GPL-compatibility.html">Apache
+        Software Foundation</a> explains, the FSF accepts code under the
+        standard Apache License 2.0 in a GPLv3 work. For GPLv2, the FSF sees
+        Apache's patent termination and indemnification provisions as
+        additional restrictions. A single phrase in a license notice can
+        therefore make a difference. <a href=
+        "https://spdx.org/licenses/GPL-2.0-or-later.html"><code>GPL-2.0-or-later</code></a>
+        gives the recipient the option of using GPLv3.
+        <code>GPL-2.0-only</code> does not.</p>
       </section>
 
       <section>
-        <h2 id="gpl-dichotomy">The Dichotomy Between Philosophy and
-        Practice</h2>
+        <h2 id="gpl-ethic">The Case for Voluntary Cooperation</h2>
 
-        <p>The GPL aligns freedom with enforceable reciprocity. That protects
-        downstream recipients, but it also prevents some combinations with code
-        whose terms cannot be satisfied alongside the relevant GPL version. BSD
-        and MIT code can normally enter a GPL-covered combined work; the
-        reverse distribution cannot discard the GPL obligations that already
-        cover the GPL code.</p>
+        <p>There is a practical reason to contribute the format reader to the
+        library. Every time the library changes, the backup program's
+        developers have to reconcile those changes with their own copy. If the
+        library accepts the reader, both projects can share the same tests and
+        fixes. That incentive to cooperate exists under a permissive
+        license.</p>
 
-        <p>The disagreement is therefore about which freedom the license should
-        prioritize. Copyleft protects every recipient's access to source and
-        modification rights. Permissive licensing gives each recipient broader
-        authority to redistribute derivatives under proprietary terms. Neither
-        model is restriction-free; they impose different obligations on the
-        distributor.</p>
-      </section>
-
-      <section>
-        <h2 id="gpl-impact">The Impact on Collaboration and Business
-        Development</h2>
-
-        <p>The GPL does not prohibit commercial use, private modification, or
-        selling copies. Its business constraint appears when a company conveys
-        a covered work and must provide corresponding source under the license.
-        Companies that need proprietary derivatives therefore prefer permissive
-        terms or negotiate a separate license with the copyright holders.</p>
-
-        <p>LLVM demonstrates the alternative clearly. Its <a href=
+        <p>Consider <a href=
         "https://llvm.org/docs/DeveloperPolicy.html#copyright-license-and-patents">
-        Apache 2.0 license with LLVM exceptions</a> permits proprietary
-        derivatives while preserving notices and a patent grant. That policy
-        has supported collaboration among vendors and community contributors
-        without source-release reciprocity. It proves that permissive licensing
-        can sustain a major shared toolchain; it does not prove that every
-        project would receive the same contributions without copyleft.</p>
+        LLVM's licensing policy</a>. The project takes new contributions under
+        the Apache License 2.0 with LLVM exceptions. It allows companies to
+        ship proprietary derivatives and includes a limited patent grant. One
+        exception relaxes certain notice requirements for parts of LLVM that
+        compilation embeds in the resulting object code. The distinction
+        matters to anyone distributing a program built with the compiler.</p>
+
+        <p>The strongest argument for copyleft comes from the buyer. A supplier
+        may decide that keeping its changes private serves its interests better
+        than sharing maintenance costs. If the backup program has a permissive
+        license, the supplier can sell a modified executable without supplying
+        the source for its changes. If the supplier then disappears, who will
+        help the buyer read years of backups in that new format? Access to the
+        actual reader's source could make the difference between hiring someone
+        to maintain it and having to reconstruct it.</p>
       </section>
 
       <section>
-        <h2 id="gpl-ethic">Toward an Ethic of Sharing Without Coercion</h2>
+        <h2 id="gpl-conclusions">Whose Freedom Comes First?</h2>
 
-        <p>My critique favors voluntary reciprocity over mandatory reciprocity.
-        A permissive license allows cooperation across open and proprietary
-        systems and lets each downstream author choose how to license new code.
-        The cost is equally concrete: a recipient can improve the software,
-        distribute the result, and withhold those improvements from the public.
-        Copyleft prevents that outcome.</p>
-
-        <p>The licensing decision should follow the intended guarantee. Choose
-        the GPL when every distributed derivative must preserve source access;
-        choose a permissive license when broad integration and downstream
-        licensing freedom take priority. Clear project governance, review, and
-        contributor relationships matter under either model.</p>
-      </section>
-
-      <section>
-        <h2 id="gpl-conclusions">Conclusions</h2>
-
-        <p>The GPL reliably protects reciprocity when covered works are
-        distributed, and that is its central achievement. The same mechanism
-        rules out integrations whose licensing terms cannot coexist with those
-        obligations. I prefer permissive licensing when collaboration across
-        those boundaries matters more than compelling downstream source
-        release. That conclusion rests on a choice between explicit legal
-        guarantees, not on the false claim that the GPL forbids business or all
-        proprietary software.</p>
+        <p>With the GPL, the buyer can obtain the source from the distributor.
+        I value that guarantee. For a library intended to circulate among
+        projects with different licensing policies, I still prefer voluntary
+        reciprocity. I want the people who contributed the original library to
+        be able to use the next developer's improvements on the same terms. A
+        permissive license leaves that choice open. It takes the developer's
+        willingness to share to make it happen.</p>
       </section>
     </article>
   </main>
@@ -202,7 +310,7 @@
     <p><strong><a href="./../license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

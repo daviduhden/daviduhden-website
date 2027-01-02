@@ -27,9 +27,10 @@
     <item>
       <title>The GPL: Paradoxes in Free Software</title>
       <link>https://uhden.dev/articles/gpl.html</link>
-      <description>The GPL was meant to protect software freedom, but its reciprocal restrictions can limit collaboration and create tension between copyleft and permissive models.</description>
+      <description>Why can a GPL program use a BSD library while the library may need permission to reuse an improvement? A backup program illustrates the cost of copyleft.</description>
       <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-16T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/gpl-distribution.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/gpl.html</guid>
     </item>
     <item>
