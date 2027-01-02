@@ -20,8 +20,8 @@
   "ryf-fsdg": {
     "en": "ryf-fsdg.html",
     "es": "ryf-fsdg-es.html",
-    "title_en": "GNU FSDG and RYF: Freedom, Firmware, and Hardware Reality",
-    "title_es": "FSDG y RYF de GNU: libertad, firmware y realidad del hardware"
+    "title_en": "GNU's FSDG and the FSF's RYF: Freedom, Firmware, and Hardware",
+    "title_es": "Las FSDG de GNU y la certificación RYF de la FSF: libertad, firmware y hardware"
   },
   "unix": {
     "en": "unix.html",

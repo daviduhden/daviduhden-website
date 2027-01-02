@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" xml:lang="es">
+  <title>Dos orígenes del firmware wifi</title>
+  <rect width="560" height="420" fill="#f8fbfe"/>
+  <g font-family="sans-serif" fill="#152f49" text-anchor="middle">
+    <rect x="21" y="17" width="244" height="198" rx="11" fill="#e4f2ff" stroke="#105d96" stroke-width="2"/>
+    <text x="143" y="56" font-size="26" font-weight="bold" fill="#105d96">Ordenador</text>
+    <rect x="36" y="69" width="214" height="54" rx="11" fill="#ffffff"/>
+    <path d="M47 75h23l11 11v31h-34Z" fill="#ffffff" stroke="#105d96" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M69 76v11h11 M55 96h18 M55 105h14" fill="none" stroke="#105d96" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="166" y="105" font-size="24" font-weight="bold" fill="#152f49">Fichero</text>
+    <path d="M143 125v16" fill="none" stroke="#105d96" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M136 139l7 10 7-10Z" fill="#105d96" stroke="#105d96" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="36" y="152" width="214" height="49" rx="11" fill="#105d96"/>
+    <text x="143" y="184" font-size="25" font-weight="bold" fill="#ffffff">Controlador</text>
+    <rect x="21" y="253" width="244" height="149" rx="11" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <text x="143" y="292" font-size="26" font-weight="bold" fill="#00685c">Adaptador A</text>
+    <rect x="37" y="311" width="212" height="71" rx="11" fill="#ffffff" stroke="#00685c" stroke-width="2"/>
+    <rect x="61" y="331" width="40" height="32" rx="4" fill="#ffffff" stroke="#00685c" stroke-width="3"/>
+    <rect x="71" y="340" width="20" height="14" rx="1" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <path d="M69 330v-6 M69 364v6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M81 330v-6 M81 364v6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M93 330v-6 M93 364v6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M60 339h-6 M102 339h6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M60 347h-6 M102 347h6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M60 355h-6 M102 355h6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="170" y="356" font-size="27" font-family="monospace" font-weight="bold" fill="#00685c">CPU</text>
+    <path d="M143 216v26" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M136 240l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="295" y="17" width="244" height="385" rx="11" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <text x="417" y="56" font-size="26" font-weight="bold" fill="#00685c">Adaptador B</text>
+    <rect x="311" y="96" width="212" height="104" rx="11" fill="#ffffff" stroke="#00685c" stroke-width="2"/>
+    <text x="417" y="142" font-size="26" font-weight="bold" fill="#00685c">Memoria</text>
+    <text x="417" y="173" font-size="26" font-weight="bold" fill="#00685c">flash</text>
+    <path d="M417 202v98" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M410 298l7 10 7-10Z" fill="#00685c" stroke="#00685c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="311" y="311" width="212" height="71" rx="11" fill="#ffffff" stroke="#00685c" stroke-width="2"/>
+    <rect x="335" y="331" width="40" height="32" rx="4" fill="#ffffff" stroke="#00685c" stroke-width="3"/>
+    <rect x="345" y="340" width="20" height="14" rx="1" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <path d="M343 330v-6 M343 364v6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M355 330v-6 M355 364v6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M367 330v-6 M367 364v6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M334 339h-6 M376 339h6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M334 347h-6 M376 347h6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M334 355h-6 M376 355h6" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="444" y="356" font-size="27" font-family="monospace" font-weight="bold" fill="#00685c">CPU</text>
+  </g>
+</svg>

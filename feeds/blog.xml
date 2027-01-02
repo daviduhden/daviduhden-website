@@ -34,11 +34,12 @@
       <guid isPermaLink="false">/articles/gpl.html</guid>
     </item>
     <item>
-      <title>GNU FSDG and RYF: Freedom, Firmware, and Hardware Reality</title>
+      <title>GNU's FSDG and the FSF's RYF: Freedom, Firmware, and Hardware</title>
       <link>https://uhden.dev/articles/ryf-fsdg.html</link>
-      <description>GNU's FSDG and the FSF's RYF still shape freedom standards, but they handle firmware poorly, understate modern hardware dependencies, and leave a gap between formal compliance and real user control.</description>
+      <description>Two Wi-Fi adapters illustrate the limits of software freedom. What do the GNU distribution guidelines and the FSF hardware certification tell an owner?</description>
       <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-16T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/firmware-loading.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/ryf-fsdg.html</guid>
     </item>
     <item>

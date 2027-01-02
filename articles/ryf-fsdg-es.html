@@ -3,24 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FSDG y RYF de GNU: libertad, firmware y realidad del hardware | David
-  Uhden Collado</title>
+  <title>Las FSDG de GNU y la certificación RYF de la FSF: libertad, firmware y
+  hardware | David Uhden Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="RSS de Artículos"
   href="./../feeds/blog-es.xml">
   <meta name="description" content=
-  "Las FSDG de GNU y el RYF de la FSF siguen siendo referencias en libertad de software, pero abordan mal el firmware, infravaloran las dependencias del hardware moderno y dejan una brecha entre cumplimiento formal y control real del usuario.">
+  "Dos adaptadores wifi ilustran los límites de la libertad del software. ¿Qué garantizan las pautas de GNU y la certificación de hardware de la FSF?">
   <link rel="canonical" href="https://uhden.dev/articles/ryf-fsdg-es.html">
   <link rel="alternate" hreflang="en" href=
   "https://uhden.dev/articles/ryf-fsdg.html">
   <meta property="og:title" content=
-  "FSDG y RYF de GNU: libertad, firmware y realidad del hardware | David Uhden Collado">
+  "Las FSDG de GNU y la certificación RYF de la FSF: libertad, firmware y hardware | David Uhden Collado">
   <meta property="og:description" content=
-  "Las FSDG de GNU y el RYF de la FSF siguen siendo referencias en libertad de software, pero abordan mal el firmware, infravaloran las dependencias del hardware moderno y dejan una brecha entre cumplimiento formal y control real del usuario.">
+  "Dos adaptadores wifi ilustran los límites de la libertad del software. ¿Qué garantizan las pautas de GNU y la certificación de hardware de la FSF?">
   <meta property="og:type" content="article">
   <meta property="og:url" content=
   "https://uhden.dev/articles/ryf-fsdg-es.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Software libre">
+  <meta property="article:published_time" content="2026-07-01">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content=
+  "https://uhden.dev/images/firmware-loading-es.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "Un adaptador wifi recibe el firmware de un fichero a través del controlador del ordenador. El otro arranca con el firmware que ya guarda en su memoria.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Saltar al contenido principal</a>
@@ -45,7 +62,7 @@
 
         <li>
           <a class="lang-switch" href="./ryf-fsdg.html" rel="alternate"
-          hreflang="en">English</a>
+          hreflang="en" lang="en">English</a>
         </li>
       </ul>
     </nav>
@@ -56,15 +73,17 @@
       <header id="article-header">
         <p class="kicker">Software libre</p>
 
-        <h1>FSDG y RYF de GNU: libertad, firmware y realidad del hardware</h1>
+        <h1>Las FSDG de GNU y la certificación RYF de la FSF: libertad,
+        firmware y hardware</h1>
 
-        <p class="meta">Por David Uhden Collado - Actualizado <time datetime=
-        "2026-08-16">16 de agosto de 2026</time></p>
+        <p class="meta">Por David Uhden Collado<br>
+        Edición del <time datetime="2026-08-16">16 de agosto de 2026</time> ·
+        Revisado el <time datetime="2027-01-02">2 de enero de 2027</time></p>
 
-        <p class="lede">Las FSDG de GNU y el RYF de la FSF siguen siendo
-        referencias en libertad de software, pero abordan mal el firmware,
-        infravaloran las dependencias del hardware moderno y dejan una brecha
-        entre cumplimiento formal y control real del usuario.</p>
+        <p class="lede">Un adaptador wifi puede funcionar en un sistema
+        operativo libre y ejecutar su propio código privativo. Quiero que el
+        sello de certificación me diga qué partes del dispositivo puedo
+        modificar.</p>
       </header>
 
       <nav class="toc" aria-label="Índice">
@@ -72,142 +91,293 @@
 
         <ol>
           <li>
-            <a href="#criterios-diseno">Qué exigen realmente los criterios</a>
+            <a href="#criterios-diseno">¿Qué evalúan GNU y la FSF?</a>
           </li>
 
           <li>
-            <a href="#criterios-firmware">Firmware: donde la teoría choca con
-            los Dispositivos</a>
+            <a href="#criterios-firmware">Dos formas de arrancar un adaptador
+            wifi</a>
           </li>
 
           <li>
-            <a href="#criterios-practica">Presión de adopción y políticas de
-            Distribución</a>
+            <a href="#criterios-practica">Qué cambió en Debian con Bookworm</a>
           </li>
 
           <li>
-            <a href="#criterios-alcance">La crítica de alcance: libertad de
-            software frente a libertad del dispositivo</a>
+            <a href="#criterios-alcance">¿Quién puede reparar el
+            dispositivo?</a>
           </li>
 
           <li>
-            <a href="#criterios-conclusiones">Conclusiones</a>
+            <a href="#criterios-conclusiones">Qué le pediría al fabricante que
+            demostrase</a>
           </li>
         </ol>
       </nav>
 
-      <p>Esta crítica a FSDG y RYF no rechaza la libertad de software. La
-      cuestión central son sus límites de diseño: qué se considera libertad
-      suficiente hoy, cómo se aplican las excepciones y si el modelo actual
-      empuja a fabricantes y comunidades hacia una emancipación técnica real o
-      solo hacia una alineación formal.</p>
+      <p>Imaginemos que instalamos un sistema operativo libre en un portátil.
+      El instalador reconoce el adaptador wifi, pero no consigue conectarse a
+      la red. Falta un fichero. Conectamos un segundo adaptador y funciona a la
+      primera. ¿Cuánta libertad hemos ganado?</p>
+
+      <p>Puede que el segundo adaptador ejecute software libre. También puede
+      que lleve dentro un programa privativo que el fabricante instaló antes de
+      venderlo. El sistema operativo nunca tiene que proporcionárselo. Me
+      preocupa la facilidad con la que esa diferencia puede pasar inadvertida
+      al evaluar la libertad del software.</p>
 
       <section>
-        <h2 id="criterios-diseno">Qué exigen realmente los criterios</h2>
+        <h2 id="criterios-diseno">¿Qué evalúan GNU y la FSF?</h2>
 
-        <p>Las Free System Distribution Guidelines (FSDG) de GNU exigen retirar
-        software no libre, incluidos blobs de firmware no libre, y evitar que
-        la distribución dirija al usuario hacia repositorios o documentación no
-        libre. Es un listón alto, basado en una curación muy estricta del
-        software.</p>
+        <p>El software libre permite al usuario ejecutar un programa,
+        estudiarlo, modificarlo y compartirlo. Para estudiarlo y modificarlo
+        necesita acceso al código fuente. Una distribución reúne programas de
+        muchos proyectos, de modo que sus responsables tienen que examinar las
+        condiciones de cada uno de ellos.</p>
 
-        <p>RYF aplica principios similares al hardware comercial: exige
-        software libre en el producto y capacidad práctica para instalar
-        versiones modificadas. Sin embargo, su texto público incluye una
-        excepción para cierto software en procesadores embebidos secundarios
-        cuando no se prevé instalación tras la compra<sup><a href="#fn-1" id=
-        "ref-1">[1]</a></sup>. Ese punto sigue siendo uno de los más
-        discutidos.</p>
+        <p>Las <a href=
+        "https://www.gnu.org/distros/free-system-distribution-guidelines.es.html">
+        pautas de GNU para distribuciones de sistemas libres</a> (FSDG, por sus
+        siglas en inglés) exigen a las distribuciones avaladas que excluyan
+        todo programa privativo, también cuando se trate de firmware, y que
+        eviten remitir al usuario a repositorios que lo ofrezcan. Así, quien
+        quiera instalar un sistema libre puede hacerlo sin tener que investigar
+        antes cada paquete.</p>
+
+        <p><a href="https://www.fsfla.org/ikiwiki/selibre/linux-libre/">GNU
+        Linux-libre</a> ilustra lo que supone aplicar ese criterio al núcleo.
+        El proyecto retira código privativo y modifica controladores que de
+        otro modo inducirían al usuario a instalar software privativo. Quien
+        mantiene el controlador puede cambiar lo que este solicita. Conseguir
+        que el dispositivo funcione sin el fichero que pedía es otra
+        cuestión.</p>
+
+        <p>La Free Software Foundation (FSF) concede la certificación <a href=
+        "https://ryf.fsf.org/about/criteria" lang="en">Respects Your
+        Freedom</a> (RYF) a productos de hardware concretos<sup><a href="#fn-1"
+        id="ref-1" aria-label="[1] Nota 1">[1]</a></sup>. Los criterios
+        generales abarcan el software que el vendedor suministra, recomienda o
+        induce a instalar. La FSF exige que todo ese software sea libre. El
+        vendedor debe proporcionar el código fuente, la documentación y los
+        medios necesarios para instalar versiones modificadas. El usuario ha de
+        poder compilar el software con herramientas exclusivamente libres en un
+        sistema operativo libre. Todo ello va mucho más allá de comprobar una
+        licencia.</p>
+
+        <p>Hay una excepción importante para el software que se entrega
+        instalado en determinados procesadores auxiliares y matrices de puertas
+        programables (FPGA) cuando no se prevén nuevas instalaciones tras la
+        compra. Puede ser el caso del firmware de un periférico. La excepción
+        no se aplica a la BIOS de un PC porque se ejecuta en el procesador
+        principal. Si aparece una alternativa libre para un componente exento,
+        la FSF espera que el proveedor la adopte en un plazo razonable. Le
+        permite esperar al modelo siguiente si sale a tiempo. Si el proveedor
+        sigue sin adoptarla, la FSF acabará retirando la certificación. Quien
+        ya haya comprado el dispositivo carece de garantías de recibir esa
+        actualización.</p>
       </section>
 
       <section>
-        <h2 id="criterios-firmware">Firmware: donde la teoría choca con los
-        Dispositivos</h2>
+        <h2 id="criterios-firmware">Dos formas de arrancar un adaptador
+        wifi</h2>
 
-        <p>Portátiles, servidores y periféricos modernos dependen de múltiples
-        capas de firmware: chips Wi-Fi, controladoras de almacenamiento, GPU,
-        controladores embebidos y microcódigo de plataforma. En muchos casos,
-        esos componentes son necesarios para la funcionalidad básica y las
-        alternativas libres son inexistentes o todavía inmaduras.</p>
+        <p>El <em>controlador</em> se ejecuta en el ordenador y permite que el
+        sistema operativo se comunique con el adaptador. El <em>firmware</em>
+        de este ejemplo es un programa que se ejecuta en un procesador del
+        propio adaptador. Cada programa puede tener un autor, una licencia y un
+        mecanismo de actualización distintos.</p>
 
-        <p>Los criterios producen un resultado asimétrico. FSDG rechaza el
-        firmware no libre entregado por una distribución avalada, mientras RYF
-        exime el software de ciertos procesadores secundarios cuando no se
-        espera que el usuario instale actualizaciones después de la compra. La
-        política de paquetes recibe una regla absoluta; algunas de las capas de
-        hardware menos auditables reciben una excepción.</p>
+        <p>Sigamos los dos recorridos de la figura 1. En el primer diseño, el
+        controlador obtiene un fichero del ordenador y copia su contenido en la
+        memoria del adaptador al inicializarlo. En el segundo, el adaptador
+        arranca desde su propia memoria no volátil. En ambos casos es el
+        adaptador el que ejecuta el código. Lo que cambia es quién se lo
+        proporciona al arrancar.</p>
 
-        <p>La cuestión técnica clave es dónde reside el firmware. Si el
-        firmware lo carga el sistema operativo, la comunidad al menos puede
-        inspeccionar rutas de carga, comparar binarios y experimentar con
-        sustituciones desde la capa de distribución. Cuando el firmware está
-        embebido en controladores secundarios, esos caminos desaparecen: la
-        ingeniería inversa suele requerir extracción física, trazado de buses,
-        herramientas no documentadas y riesgo legal por normas anti-elusión. Es
-        decir, justo donde auditar es más difícil es donde RYF hoy mantiene una
-        excepción.</p>
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/firmware-loading-es.svg" alt=
+          "Un adaptador wifi recibe el firmware de un fichero a través del controlador del ordenador. El otro arranca con el firmware que ya guarda en su memoria.">
+          <figcaption>
+            Figura 1. La ausencia de un fichero de firmware en el ordenador
+            dice poco sobre la licencia del código que ejecuta el adaptador.
+          </figcaption>
+        </figure>
+
+        <p>Un ejemplo real del primer diseño es un adaptador USB con el chip
+        Qualcomm Atheros AR9271. Tanto el <a href=
+        "https://github.com/qca/open-ath9k-htc-firmware">código fuente de su
+        firmware como las instrucciones para compilarlo</a> son públicos.
+        Debian distribuye el código compilado en el paquete libre <a href=
+        "https://packages.debian.org/bookworm/firmware-ath9k-htc"><code>firmware-ath9k-htc</code></a>.
+        Un fichero binario en el disco puede ser, por tanto, el resultado de
+        compilar software libre.</p>
+
+        <p>Aunque el fichero sea privativo, al menos podemos guardar una copia
+        y compararla con el fichero que recibamos en la próxima actualización.
+        Poder copiar el fichero no significa que el adaptador vaya a aceptar
+        una versión modificada. A la inversa, un adaptador con memoria propia
+        puede disponer de un procedimiento de actualización documentado. La
+        ubicación del código, por sí sola, no determina su licencia ni la
+        capacidad del propietario del dispositivo para modificarlo.</p>
+
+        <p>Entiendo el razonamiento en que se basa la excepción de RYF. Desde
+        el punto de vista del usuario, un programa que se instala una sola vez
+        en fábrica puede comportarse como un circuito diseñado para una función
+        fija.</p>
+
+        <p>Lo que cuestiono es el incentivo que esto crea. Las FSDG impiden
+        incluir un fichero de firmware privativo en la distribución. Sin
+        embargo, ese mismo código, instalado de fábrica en un procesador
+        auxiliar en el que no se prevean nuevas instalaciones, podría acogerse
+        a la excepción de RYF. El dueño del dispositivo no gana ningún derecho
+        y podría perder incluso la posibilidad de saber qué versión se
+        ejecuta.</p>
       </section>
 
       <section>
-        <h2 id="criterios-practica">Presión de adopción y políticas de
-        Distribución</h2>
+        <h2 id="criterios-practica">Qué cambió en Debian con Bookworm</h2>
 
-        <p>La fricción se ve en la gobernanza de distribuciones. La Resolución
-        General de Debian de 2022 sobre firmware no libre y su implementación
-        en Debian 12 priorizaron la instalabilidad en hardware común, con
-        información visible para el usuario y controles explícitos. GNU, en
-        cambio, considera esta dirección incompatible con sus criterios de aval
-        para distribuciones libres y la cita al explicar su no
-        recomendación.</p>
+        <p>En 2022 Debian votó a favor de <a href=
+        "https://www.debian.org/vote/2022/vote_003">modificar su contrato
+        social</a>. La propuesta ganadora, la opción 5, permitió incluir en los
+        medios oficiales firmware que Debian sigue considerando <a href=
+        "https://www.debian.org/social_contract">ajeno al sistema Debian</a>.
+        La distinción importa. El permiso para redistribuir un fichero en una
+        imagen de instalación no concede a quien lo recibe la libertad de
+        modificarlo.</p>
 
-        <p>La objeción de despliegue es clara: una norma que provoca recortes
-        severos de compatibilidad pierde adopción y, con ella, capacidad de
-        presión sobre los fabricantes. Rebajar el requisito tiene el coste
-        opuesto, pues normaliza el bloqueo privativo. Una norma útil debe
-        conservar la presión a favor de firmware sustituible y medir a la vez
-        si los usuarios pueden ejecutar, reparar y actualizar en la práctica el
-        dispositivo certificado.</p>
+        <p>Desde Debian 12 (Bookworm), las imágenes oficiales como
+        <code>netinst</code> pueden incluir paquetes de
+        <code>non-free-firmware</code>. El <a href=
+        "https://www.debian.org/releases/bookworm/amd64/ch02s02.es.html">instalador
+        para amd64</a> busca por defecto el firmware que solicita el
+        controlador. Cuando instala uno de esos paquetes, también configura el
+        gestor de paquetes para que el sistema instalado reciba
+        actualizaciones. Un <a href=
+        "https://www.debian.org/releases/bookworm/amd64/ch06s04.es.html">fichero
+        suelto aportado en una memoria USB</a> carece de ese mecanismo de
+        actualización.</p>
+
+        <p>Arrancar ese instalador con <code>firmware=never</code> desactiva la
+        búsqueda de <em>todo</em> el firmware, <a href=
+        "https://wiki.debian.org/Firmware">incluido el libre</a>. Por eso el
+        primer adaptador de nuestro ejemplo puede quedar inutilizado aunque
+        exista un fichero libre. La opción no afecta al programa que el segundo
+        adaptador ya lleva en su memoria.</p>
+
+        <p>Sin una interfaz de red operativa puede resultar imposible descargar
+        el fichero que hace falta para conectarse. El mismo problema se plantea
+        al <a href="./openbsd-install-fat32-es.html">preparar una imagen de
+        instalación de OpenBSD</a>. En el <a href=
+        "https://wiki.debian.org/GNU">wiki de Debian</a> se defiende que el
+        usuario pueda instalar software libre en el equipo que ya tiene, aunque
+        algún dispositivo requiera firmware privativo. Una distribución que
+        deje al usuario en ese aprieto corre el riesgo de perderlo. Ahora bien,
+        facilitar así la instalación también puede reducir la presión sobre el
+        fabricante para que publique el código fuente. Incluir firmware
+        privativo en la imagen oficial sigue siendo incompatible con las
+        FSDG.</p>
       </section>
 
       <section>
-        <h2 id="criterios-alcance">La crítica de alcance: libertad de Software
-        frente a Libertad del Dispositivo</h2>
+        <h2 id="criterios-alcance">¿Quién puede reparar el dispositivo?</h2>
 
-        <p>También cuestiono su alcance. FSDG y RYF evalúan principalmente
-        licencias y políticas de distribución de software. Cubren en menor
-        medida la reparabilidad, la apertura del diagnóstico, la mantenibilidad
-        del hardware y la presión legal anti-elusión, aunque esas restricciones
-        pueden bloquear la reparación legítima y la ingeniería inversa.</p>
+        <p>Pensemos en un rúter doméstico que se vende con un ejecutable sujeto
+        a la versión 3 de la <a href="./gpl-es.html">GPL de GNU</a>. Si el
+        rúter encaja en la definición de producto de usuario del <a href=
+        "https://www.gnu.org/licenses/gpl-3.0.en.html#section6">apartado 6 de
+        la GPLv3</a> y el vendedor o un tercero conserva la posibilidad de
+        instalar versiones modificadas del programa, la venta debe incluir la
+        información necesaria para instalarlas y ejecutarlas. Esta exigencia se
+        refiere al programa cubierto por la licencia. No da acceso, por sí
+        sola, al código fuente de un firmware independiente que se ejecute en
+        otro chip.</p>
 
-        <p>La autonomía del usuario hoy depende tanto del código como del
-        control del ciclo de vida del dispositivo. El movimiento por el derecho
-        a reparar ha mostrado cómo restricciones legales y técnicas en software
-        embebido vacían de contenido la propiedad material del equipo. Un marco
-        que no mida ese eje sobreestima la libertad práctica.</p>
+        <p>Supongamos ahora que al cambiar la pantalla de un móvil el recambio
+        encaja, pero para que funcione plenamente hay que vincular su número de
+        serie al teléfono. El <a href=
+        "https://eur-lex.europa.eu/eli/reg/2023/1670/2025-06-20/spa">Reglamento
+        (UE) 2023/1670</a> aborda ese problema para los teléfonos inteligentes
+        incluidos en su ámbito de aplicación. Según el anexo II, parte B, punto
+        1.1.7, en el caso de las pantallas serializadas los reparadores
+        profesionales y los usuarios finales deben poder acceder sin
+        discriminación a las herramientas de software o al firmware necesarios,
+        en las condiciones que allí se establecen. El fabricante podría cumplir
+        esa obligación concreta con una herramienta privativa.</p>
 
-        <p>Aquí es donde GPL, FSDG y RYF se separan de forma relevante. El
-        copyleft de la GPL puede proteger reciprocidad de código cuando el
-        código fuente está disponible, y FSDG puede impedir distribuir blobs no
-        libres en distros avaladas. Pero ninguno de esos mecanismos resuelve,
-        por sí solo, el firmware opaco soldado en controladores del
-        dispositivo. RYF/FSDG siguen infravalorando ese límite: puede haber
-        cumplimiento formal de software y, aun así, coexistir con componentes
-        prácticamente no verificables y difíciles de estudiar.</p>
+        <p>En Estados Unidos, la <a href=
+        "https://www.govinfo.gov/content/pkg/FR-2024-10-28/pdf/2024-24563.pdf#page=12">
+        exención de 2024 sobre reparaciones, recogida en 37 CFR
+        201.40(b)(15)</a>, ilustra otro límite. En un dispositivo de consumo
+        adquirido legalmente, como un móvil, puede amparar el acceso al
+        programa que controla su funcionamiento cuando haga falta para
+        diagnosticar una avería, realizar tareas de mantenimiento o repararlo.
+        Queda fuera el acceso que tenga por objeto obtener otras obras
+        protegidas por derechos de autor. Devolver al teléfono las prestaciones
+        originales o las que se hayan autorizado es un objetivo más limitado
+        que dejar a su dueño decidir cómo debe funcionar.</p>
+
+        <p>Contar con una licencia libre, tener acceso a una herramienta de
+        reparación y poder seguir utilizándola cuando desaparezca el fabricante
+        son tres garantías distintas. Antes de comprar el dispositivo quiero
+        saber con cuáles cuento.</p>
       </section>
 
       <section>
-        <h2 id="criterios-conclusiones">Conclusiones</h2>
+        <h2 id="criterios-conclusiones">Qué le pediría al fabricante que
+        demostrase</h2>
 
-        <p>La crítica más fuerte a FSDG y RYF no es que sean demasiado
-        exigentes en teoría, sino que su efecto es desigual: muy rigurosos
-        donde el proyecto controla paquetes y menos transformadores donde se
-        concentra el control real del hardware.</p>
+        <p>Mantendría las exigencias sobre el software que suministra una
+        distribución. Para el hardware, restringiría las excepciones y
+        publicaría las pruebas que justifican cada una, con indicación de la
+        revisión exacta de la placa examinada.</p>
 
-        <p>Una norma revisada mantendría el suelo actual de libertad,
-        endurecería las excepciones y añadiría métricas explícitas de
-        reparación, recuperabilidad, reemplazo de firmware y control
-        verificable por el usuario en toda la pila del dispositivo. Así, la
-        política pasaría de la pureza simbólica a resultados medibles de
+        <table>
+          <caption>
+            Qué buscaría al evaluar un dispositivo
+          </caption>
+
+          <thead>
+            <tr>
+              <th scope="col">Pregunta</th>
+              <th scope="col">Prueba</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th scope="row">¿Qué se ejecuta?</th>
+              <td>Una lista de procesadores, versiones de firmware, licencias y
+              excepciones.</td>
+            </tr>
+
+            <tr>
+              <th scope="row">¿Puedo modificarlo?</th>
+              <td>Pasos documentados para compilar una versión modificada,
+              instalarla y comprobar que se ejecuta.</td>
+            </tr>
+
+            <tr>
+              <th scope="row">¿Puedo recuperarlo?</th>
+              <td>Un método para restaurar una versión funcional tras una
+              actualización interrumpida sin depender del servidor del
+              fabricante.</td>
+            </tr>
+
+            <tr>
+              <th scope="row">¿Puedo repararlo?</th>
+              <td>Instrucciones de reparación, recambios disponibles y
+              constancia de qué funciones se conservan al sustituir una
+              pieza.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>Cuando el segundo adaptador se conecta a la primera, sé que funciona
+        con mi sistema operativo. Quisiera saber si podré seguir manteniéndolo
+        cuando el fabricante deje de hacerlo. Ahí es donde creo que debe
+        ganarse mi confianza una certificación que promete respetar mi
         libertad.</p>
       </section>
     </article>
@@ -217,49 +387,27 @@
     <h2 id="footnotes-heading">Notas</h2>
 
     <ol>
-      <li id="fn-1">Los criterios RYF describen una excepción para software de
-      ciertos procesadores embebidos secundarios cuando no se prevé instalación
-      tras la venta. <a href="#ref-1">Volver a la referencia 1</a>
+      <li id="fn-1">La FSF distingue entre los criterios publicados y las
+      obligaciones contractuales de cada producto certificado, que pueden
+      variar. Los dos adaptadores del ejemplo inicial son hipotéticos.
+        <a href="#ref-1">Volver a la referencia 1</a>
       </li>
     </ol>
   </aside>
 
   <aside id="links-footer" aria-labelledby="useful-links-heading">
-    <h2 id="useful-links-heading">Enlaces útiles</h2>
+    <h2 id="useful-links-heading">Lecturas complementarias</h2>
 
     <ul>
       <li>
-        <a href=
-        "https://www.gnu.org/distros/free-system-distribution-guidelines.html">GNU:
-        Free System Distribution Guidelines</a>
+        <a href="https://www.gnu.org/distros/common-distros.html">Motivos por
+        los que GNU no avala varias distribuciones, entre ellas Debian</a>
       </li>
 
       <li>
-        <a href="https://ryf.fsf.org/about/criteria">FSF: criterios RYF</a>
-      </li>
-
-      <li>
-        <a href="https://www.gnu.org/distros/common-distros.html">GNU: por qué
-        no avalamos otros sistemas</a>
-      </li>
-
-      <li>
-        <a href="https://www.debian.org/vote/2022/vote_003">Debian 2022:
-        Resolución General sobre firmware no libre</a>
-      </li>
-
-      <li>
-        <a href="https://wiki.debian.org/Firmware">Wiki de Debian: firmware</a>
-      </li>
-
-      <li>
-        <a href="https://www.fsfla.org/ikiwiki/selibre/linux-libre/">GNU
-        Linux-libre</a>
-      </li>
-
-      <li>
-        <a href="https://www.eff.org/issues/right-to-repair">EFF: derecho a
-        reparar</a>
+        <a href="https://www.eff.org/issues/right-to-repair">La Electronic
+        Frontier Foundation sobre el derecho a reparar y las restricciones de
+        acceso a los manuales y al software</a>
       </li>
     </ul>
   </aside>
@@ -270,7 +418,7 @@
     <p><strong><a href="./../licencia.html" rel="license">LICENCIA</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

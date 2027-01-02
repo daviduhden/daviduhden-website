@@ -3,23 +3,40 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GNU FSDG and RYF: Freedom, Firmware, and Hardware Reality | David
+  <title>GNU's FSDG and the FSF's RYF: Freedom, Firmware, and Hardware | David
   Uhden Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="Articles RSS" href=
   "./../feeds/blog.xml">
   <meta name="description" content=
-  "GNU's FSDG and the FSF's RYF still shape freedom standards, but they handle firmware poorly, understate modern hardware dependencies, and leave a gap between formal compliance and real user control.">
+  "Two Wi-Fi adapters illustrate the limits of software freedom. What do the GNU distribution guidelines and the FSF hardware certification tell an owner?">
   <link rel="canonical" href="https://uhden.dev/articles/ryf-fsdg.html">
   <link rel="alternate" hreflang="es" href=
   "https://uhden.dev/articles/ryf-fsdg-es.html">
   <meta property="og:title" content=
-  "GNU FSDG and RYF: Freedom, Firmware, and Hardware Reality | David Uhden Collado">
+  "GNU's FSDG and the FSF's RYF: Freedom, Firmware, and Hardware | David Uhden Collado">
   <meta property="og:description" content=
-  "GNU's FSDG and the FSF's RYF still shape freedom standards, but they handle firmware poorly, understate modern hardware dependencies, and leave a gap between formal compliance and real user control.">
+  "Two Wi-Fi adapters illustrate the limits of software freedom. What do the GNU distribution guidelines and the FSF hardware certification tell an owner?">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uhden.dev/articles/ryf-fsdg.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Free Software">
+  <meta property="article:published_time" content="2026-07-01">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content=
+  "https://uhden.dev/images/firmware-loading.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "One Wi-Fi adapter receives firmware from a file through the host driver. The other starts from firmware already in its own memory.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Skip to main content</a>
@@ -44,7 +61,7 @@
 
         <li>
           <a class="lang-switch" href="./ryf-fsdg-es.html" rel="alternate"
-          hreflang="es">Español</a>
+          hreflang="es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -55,15 +72,16 @@
       <header id="article-header">
         <p class="kicker">Free Software</p>
 
-        <h1>GNU FSDG and RYF: Freedom, Firmware, and Hardware Reality</h1>
+        <h1>GNU's FSDG and the FSF's RYF: Freedom, Firmware, and Hardware</h1>
 
-        <p class="meta">By David Uhden Collado - Updated <time datetime=
-        "2026-08-16">August 16, 2026</time></p>
+        <p class="meta">By David Uhden Collado<br>
+        Edition of <time datetime="2026-08-16">August 16, 2026</time> · Revised
+        <time datetime="2027-01-02">January 2, 2027</time></p>
 
-        <p class="lede">GNU's FSDG and the FSF's RYF still shape freedom
-        standards, but they handle firmware poorly, understate modern hardware
-        dependencies, and leave a gap between formal compliance and real user
-        control.</p>
+        <p class="lede">A Wi-Fi adapter can work on a fully free operating
+        system while running proprietary code of its own. I want a
+        certification mark to tell me which parts of the device I can
+        change.</p>
       </header>
 
       <nav class="toc" aria-label="Table of contents">
@@ -71,138 +89,274 @@
 
         <ol>
           <li>
-            <a href="#criteria-design">What the Criteria Actually Require</a>
+            <a href="#criteria-design">What Do GNU and the FSF Evaluate?</a>
           </li>
 
           <li>
-            <a href="#criteria-firmware">Firmware: Where Theory Meets Physical
-            Devices</a>
+            <a href="#criteria-firmware">Two Ways to Start a Wi-Fi Adapter</a>
           </li>
 
           <li>
-            <a href="#criteria-practice">Adoption Pressure and Distribution
-            Policy</a>
+            <a href="#criteria-practice">What Debian Changed in Bookworm</a>
           </li>
 
           <li>
-            <a href="#criteria-scope">The Scope Critique: Software Freedom vs.
-            Device Freedom</a>
+            <a href="#criteria-scope">Who Can Repair the Device?</a>
           </li>
 
           <li>
-            <a href="#criteria-conclusions">Conclusions</a>
+            <a href="#criteria-conclusions">What I Would Ask a Manufacturer to
+            Show</a>
           </li>
         </ol>
       </nav>
 
-      <p>This critique of FSDG and RYF is not a rejection of software freedom.
-      The key issue is their design boundaries: what counts as acceptable
-      freedom today, how exceptions are applied, and whether the current model
-      pushes vendors and communities toward real technical emancipation or only
-      formal alignment.</p>
+      <p>Imagine installing a free operating system on a laptop. The installer
+      recognizes the wireless adapter, but it cannot connect to the network. A
+      file is missing. You plug in a second adapter that works immediately. How
+      much more freedom have you gained?</p>
+
+      <p>The second adapter may run free software. It may also contain a
+      proprietary program that the manufacturer put there before shipping it.
+      The operating system never has to supply that program. What bothers me is
+      how easily an assessment of software freedom can overlook the difference
+      between those two cases.</p>
 
       <section>
-        <h2 id="criteria-design">What the Criteria Actually Require</h2>
+        <h2 id="criteria-design">What Do GNU and the FSF Evaluate?</h2>
 
-        <p>The GNU Free System Distribution Guidelines (FSDG) require endorsed
-        distributions to remove nonfree software, including nonfree firmware
-        blobs, and to avoid directing users to nonfree repositories or
-        documentation. That creates a high bar built around strict software
-        curation.</p>
+        <p>Free software gives users the freedom to run a program, study it,
+        modify it, and share it with others. Users need the source code to
+        study how a program works and change it. A distribution brings together
+        software from many projects, so its maintainers have to check the terms
+        for each program.</p>
 
-        <p>RYF applies similar principles to hardware products, requiring that
-        product software be free and installable in modified form. However, the
-        published criteria include an exception for software running on certain
-        secondary embedded processors where post-purchase installation is not
-        intended<sup><a href="#fn-1" id="ref-1">[1]</a></sup>. That carve-out
-        remains one of the most debated points.</p>
+        <p>GNU's <a href=
+        "https://www.gnu.org/distros/free-system-distribution-guidelines.html">Free
+        System Distribution Guidelines</a> (FSDG) require an endorsed
+        distribution to exclude nonfree software, including nonfree firmware,
+        and to avoid directing users to repositories that offer it. This helps
+        anyone who wants to install a system without having to investigate
+        every package first.</p>
+
+        <p><a href="https://www.fsfla.org/ikiwiki/selibre/linux-libre/">GNU
+        Linux-libre</a> shows what that entails for a kernel. The project
+        removes nonfree code and changes drivers that would otherwise induce
+        users to install nonfree software. A maintainer can change what a
+        driver requests. Getting the device to work without the requested file
+        is another matter.</p>
+
+        <p>The Free Software Foundation (FSF) awards its <a href=
+        "https://ryf.fsf.org/about/criteria">Respects Your Freedom</a> (RYF)
+        certification to specific hardware products.<sup><a href="#fn-1" id=
+        "ref-1" aria-label="[1] Footnote 1">[1]</a></sup> The general criteria
+        cover software the seller supplies, recommends, or steers the user
+        toward installing. The FSF requires all this software to be free.
+        Sellers must provide the source code and the documentation and
+        practical means to install modified versions. Users must be able to
+        build the software entirely with free tools on a free operating system.
+        Those requirements go well beyond checking a license.</p>
+
+        <p>There is an important exception for software embedded in certain
+        auxiliary processors and field-programmable gate arrays (FPGAs) if no
+        further software installation is intended after purchase. That can
+        include firmware in a peripheral. The BIOS of a PC falls outside this
+        exception because it runs on the main processor. If a free replacement
+        becomes available for an exempt component, the FSF expects the vendor
+        to adopt it within a reasonable time. It allows the change to wait for
+        the next model if it comes out soon enough. Otherwise, continued
+        inaction will eventually cost the vendor its certification. A buyer who
+        already owns the device has no guarantee of receiving that update.</p>
       </section>
 
       <section>
-        <h2 id="criteria-firmware">Firmware: Where Theory Meets Physical
-        Devices</h2>
+        <h2 id="criteria-firmware">Two Ways to Start a Wi-Fi Adapter</h2>
 
-        <p>Modern laptops, servers, and peripherals depend on layered firmware:
-        Wi-Fi chips, storage controllers, GPUs, embedded controllers, and
-        platform microcode. In many cases, these components are required for
-        baseline functionality, and alternatives are either unavailable or
-        immature.</p>
+        <p>The <em>driver</em> runs on the computer and lets the operating
+        system communicate with the adapter. The <em>firmware</em> in this
+        example is a program that runs on a processor in the adapter itself.
+        Each program can have a different author, a different license, and a
+        different update mechanism.</p>
 
-        <p>The criteria produce an asymmetric result. FSDG rejects nonfree
-        firmware delivered by an endorsed distribution, while RYF exempts
-        software in certain secondary processors when the user is not expected
-        to install updates after purchase. Package policy receives an absolute
-        rule; some of the least auditable hardware layers receive an
-        exception.</p>
+        <p>Follow the two paths in Figure 1. In the first design, the driver
+        obtains a file from the computer and copies its contents into the
+        adapter's memory during initialization. In the second, the adapter
+        starts from its own nonvolatile memory. In both cases the adapter
+        executes the code. What changes is who supplies it at startup.</p>
 
-        <p>The key technical issue is where firmware lives. If firmware is
-        loaded by the operating system, communities can at least inspect
-        loading paths, compare binaries, and experiment with replacement
-        workflows at the distribution layer. When firmware is embedded inside
-        secondary controllers, those paths disappear: reverse engineering often
-        requires hardware extraction, bus tracing, undocumented tooling, and
-        legal risk around anti-circumvention rules. In other words, the place
-        where auditability is most difficult is exactly where RYF currently
-        allows an exception.</p>
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/firmware-loading.svg" alt=
+          "One Wi-Fi adapter receives firmware from a file through the host driver. The other starts from firmware already in its own memory.">
+          <figcaption>
+            Figure 1. The absence of a firmware file on the computer tells us
+            little about the license of the code running in the adapter.
+          </figcaption>
+        </figure>
+
+        <p>A real example of the first design is a USB adapter based on the
+        Qualcomm Atheros AR9271. Its <a href=
+        "https://github.com/qca/open-ath9k-htc-firmware">firmware source and
+        build instructions</a> are public. Debian supplies the compiled code in
+        the free <a href=
+        "https://packages.debian.org/bookworm/firmware-ath9k-htc"><code>firmware-ath9k-htc</code>
+        package</a>. A binary file on disk can therefore be the result of
+        compiling free software.</p>
+
+        <p>Even with a proprietary file, one can at least keep a copy and
+        compare it with the file supplied in the next update. The ability to
+        copy the file says nothing about whether the adapter will accept a
+        modified version. Conversely, an adapter with its own storage might
+        have a documented update procedure. Location alone settles neither the
+        license nor the owner's ability to make changes.</p>
+
+        <p>I understand the reasoning behind the RYF exception. From the user's
+        point of view, a program installed once at the factory can behave much
+        like a circuit built to perform a fixed function.</p>
+
+        <p>What I question is the incentive this creates. The FSDG rule out
+        shipping a proprietary firmware file in the distribution. Yet the same
+        code, installed at the factory on an auxiliary processor with no
+        further installation intended, could qualify for the RYF exception. The
+        owner gains no new rights and may even lose the ability to tell which
+        version is running.</p>
       </section>
 
       <section>
-        <h2 id="criteria-practice">Adoption Pressure and Distribution
-        Policy</h2>
+        <h2 id="criteria-practice">What Debian Changed in Bookworm</h2>
 
-        <p>This friction is visible in distribution governance. Debian's 2022
-        General Resolution on non-free firmware and the Debian 12 rollout
-        prioritized installability on mainstream hardware, with explicit
-        disclosure and user controls. GNU, by contrast, treats this direction
-        as incompatible with free-distro endorsement standards and cites it
-        when explaining non-endorsement.</p>
+        <p>In 2022, Debian voted to <a href=
+        "https://www.debian.org/vote/2022/vote_003">amend its Social
+        Contract</a>. The winning proposal, option 5, allowed official media to
+        include firmware that Debian still considers <a href=
+        "https://www.debian.org/social_contract">outside the Debian system</a>.
+        The distinction matters. Permission to redistribute a file on an
+        installation image does not give the recipient the freedom to modify
+        it.</p>
 
-        <p>The deployment objection is straightforward: a standard that causes
-        severe hardware regressions loses adoption and therefore loses leverage
-        over vendors. Lowering the requirement carries the opposite cost by
-        normalizing proprietary lock-in. A useful standard must preserve
-        pressure for replaceable firmware while measuring whether users can
-        run, repair, and update the certified device in practice.</p>
+        <p>Starting with Debian 12 (Bookworm), official images such as
+        <code>netinst</code> can carry packages from
+        <code>non-free-firmware</code>. The <a href=
+        "https://www.debian.org/releases/bookworm/amd64/ch02s02.en.html">amd64
+        installer</a> normally looks for the firmware a driver requests. When
+        it installs such a package, it also configures the package manager so
+        the installed system can receive updates. A <a href=
+        "https://www.debian.org/releases/bookworm/amd64/ch06s04.en.html">loose
+        file supplied on a USB drive</a> lacks that update mechanism.</p>
+
+        <p>Booting that installer with <code>firmware=never</code> disables the
+        search for <em>all</em> firmware, <a href=
+        "https://wiki.debian.org/Firmware">including free firmware</a>. It can
+        therefore leave the first adapter in our example unusable even if a
+        free file exists. It has no effect on a program already stored inside
+        the second adapter.</p>
+
+        <p>Without a working network interface, a user can find it impossible
+        to download the very file needed to get online. The same practical
+        problem arises when <a href="./openbsd-install-fat32.html">preparing an
+        OpenBSD installation image</a>. The <a href=
+        "https://wiki.debian.org/GNU">Debian wiki</a> makes the case for
+        letting people install free software on hardware they already own, even
+        if a particular device requires nonfree firmware. A distribution that
+        leaves users stranded at that stage risks losing them. The cost is that
+        making installation easier this way can also reduce pressure on vendors
+        to publish source code. Shipping nonfree firmware on the official image
+        still conflicts with the FSDG.</p>
       </section>
 
       <section>
-        <h2 id="criteria-scope">The Scope Critique: Software Freedom vs. Device
-        Freedom</h2>
+        <h2 id="criteria-scope">Who Can Repair the Device?</h2>
 
-        <p>I also challenge their scope. FSDG and RYF primarily assess software
-        licensing and distribution behavior. They cover repairability,
-        diagnostic openness, hardware serviceability, and anti-circumvention
-        pressure less thoroughly, even though those constraints can block
-        legitimate maintenance and reverse engineering.</p>
+        <p>Consider a home router sold with an executable covered by version 3
+        of <a href="./gpl.html">the GNU GPL</a>. If the router qualifies as a
+        user product under <a href=
+        "https://www.gnu.org/licenses/gpl-3.0.en.html#section6">section 6 of
+        GPLv3</a> and the seller or another party retains the ability to
+        install modified versions of that program, the sale must include the
+        information needed to install and run them. The requirement concerns
+        that covered program. It grants no general right to source code for
+        unrelated firmware in another chip.</p>
 
-        <p>User autonomy now depends on both code and control over the hardware
-        lifecycle. Right-to-repair advocates have shown how legal and technical
-        restrictions around embedded software undermine ownership even when
-        parts of the stack are open. A criteria framework that does not score
-        those constraints overstates practical freedom.</p>
+        <p>Now suppose a replacement phone screen fits, yet full functionality
+        depends on pairing its serial number with the phone. For covered
+        smartphones, <a href=
+        "https://eur-lex.europa.eu/eli/reg/2023/1670/2025-06-20/eng">EU
+        Regulation 2023/1670</a> addresses that very problem in Annex II, part
+        B, point 1.1(7). For a serialized display assembly, professional
+        repairers and end users must have nondiscriminatory access to the
+        necessary software tools or firmware under the conditions laid down
+        there. A vendor could meet that particular obligation with a
+        proprietary tool.</p>
 
-        <p>This is where GPL, FSDG, and RYF diverge in ways that matter. GPL
-        copyleft can protect source-level reciprocity where source is
-        available, and FSDG can block shipping known nonfree blobs in endorsed
-        distributions. But neither mechanism, by itself, solves opaque
-        controller firmware soldered into devices. RYF/FSDG still underweight
-        this boundary: formal software compliance can coexist with components
-        that remain practically unverifiable and hard to study.</p>
+        <p>In the United States, the <a href=
+        "https://www.govinfo.gov/content/pkg/FR-2024-10-28/pdf/2024-24563.pdf#page=12">
+        2024 repair exemption in 37 CFR 201.40(b)(15)</a> illustrates another
+        limit. For a lawfully acquired consumer device such as a phone, it can
+        permit access to the software that controls the device when necessary
+        for diagnosis, maintenance, or repair. It excludes access for the
+        purpose of obtaining other copyrighted works. Restoring the phone to
+        its original or authorized specifications is a narrower goal than
+        letting the owner decide how it should work.</p>
+
+        <p>A free license, access to a repair tool, and the ability to keep
+        using it after the manufacturer goes out of business are three
+        different guarantees. I want to know which of them I have before buying
+        the device.</p>
       </section>
 
       <section>
-        <h2 id="criteria-conclusions">Conclusions</h2>
+        <h2 id="criteria-conclusions">What I Would Ask a Manufacturer to
+        Show</h2>
 
-        <p>The strongest critique of FSDG and RYF is not that they are too
-        strict in principle, but that they are uneven in effect: rigorous where
-        projects can edit package sets, less transformative where control over
-        hardware is actually concentrated.</p>
+        <p>I would keep the strict requirements for the software a distributor
+        supplies. For hardware, I would make the exceptions narrower and
+        publish the evidence for each one, down to the revision of the board
+        that was examined.</p>
 
-        <p>A revised standard would preserve the current freedom floor, tighten
-        exception paths, and add explicit metrics for repair, recoverability,
-        firmware replaceability, and user-verifiable control across the full
-        device stack. That would move policy from symbolic purity toward
-        measurable freedom outcomes.</p>
+        <table>
+          <caption>
+            Evidence I would look for in a hardware review
+          </caption>
+
+          <thead>
+            <tr>
+              <th scope="col">Question</th>
+              <th scope="col">Evidence</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th scope="row">What runs?</th>
+              <td>A list of processors, firmware versions, licenses, and
+              exceptions.</td>
+            </tr>
+
+            <tr>
+              <th scope="row">Can I change it?</th>
+              <td>Documented steps to build a modified version, install it, and
+              confirm that it runs.</td>
+            </tr>
+
+            <tr>
+              <th scope="row">Can I restore it?</th>
+              <td>A way to restore a working version after an interrupted
+              update without relying on the vendor's server.</td>
+            </tr>
+
+            <tr>
+              <th scope="row">Can I repair it?</th>
+              <td>Service instructions, available spare parts, and a record of
+              what still works after a replacement.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>When the second adapter connects on the first try, I know it works
+        with my operating system. I would like to know whether I can still
+        maintain it when the manufacturer no longer does. That is where I think
+        a certification that promises to respect my freedom should earn my
+        trust.</p>
       </section>
     </article>
   </main>
@@ -211,49 +365,27 @@
     <h2 id="footnotes-heading">Notes</h2>
 
     <ol>
-      <li id="fn-1">RYF criteria describe an exception for software in certain
-      secondary embedded processors when post-sale installation is not
-      intended. <a href="#ref-1">Back to reference 1</a>
+      <li id="fn-1">The FSF distinguishes its published criteria from the
+      contractual obligations of each certified product, which may vary. The
+      two adapters in the opening example are hypothetical. <a href=
+      "#ref-1">Back to reference 1</a>
       </li>
     </ol>
   </aside>
 
   <aside id="links-footer" aria-labelledby="useful-links-heading">
-    <h2 id="useful-links-heading">Useful Links</h2>
+    <h2 id="useful-links-heading">Further Reading</h2>
 
     <ul>
       <li>
-        <a href=
-        "https://www.gnu.org/distros/free-system-distribution-guidelines.html">GNU:
-        Free System Distribution Guidelines</a>
+        <a href="https://www.gnu.org/distros/common-distros.html">GNU's reasons
+        for declining to endorse several distributions, including Debian</a>
       </li>
 
       <li>
-        <a href="https://ryf.fsf.org/about/criteria">FSF: RYF Criteria</a>
-      </li>
-
-      <li>
-        <a href="https://www.gnu.org/distros/common-distros.html">GNU: Why We
-        Don't Endorse Other Systems</a>
-      </li>
-
-      <li>
-        <a href="https://www.debian.org/vote/2022/vote_003">Debian 2022 General
-        Resolution: non-free firmware</a>
-      </li>
-
-      <li>
-        <a href="https://wiki.debian.org/Firmware">Debian Wiki: Firmware</a>
-      </li>
-
-      <li>
-        <a href="https://www.fsfla.org/ikiwiki/selibre/linux-libre/">GNU
-        Linux-libre</a>
-      </li>
-
-      <li>
-        <a href="https://www.eff.org/issues/right-to-repair">EFF: Right to
-        Repair</a>
+        <a href="https://www.eff.org/issues/right-to-repair">Electronic
+        Frontier Foundation on the right to repair and restrictions on access
+        to manuals and software</a>
       </li>
     </ul>
   </aside>
@@ -264,7 +396,7 @@
     <p><strong><a href="./../license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

@@ -34,11 +34,12 @@
       <guid isPermaLink="false">/articles/gpl-es.html</guid>
     </item>
     <item>
-      <title>FSDG y RYF de GNU: libertad, firmware y realidad del hardware</title>
+      <title>Las FSDG de GNU y la certificación RYF de la FSF: libertad, firmware y hardware</title>
       <link>https://uhden.dev/articles/ryf-fsdg-es.html</link>
-      <description>Las FSDG de GNU y el RYF de la FSF siguen siendo referencias en libertad de software, pero abordan mal el firmware, infravaloran las dependencias del hardware moderno y dejan una brecha entre cumplimiento formal y control real del usuario.</description>
+      <description>Dos adaptadores wifi ilustran los límites de la libertad del software. ¿Qué garantizan las pautas de GNU y la certificación de hardware de la FSF?</description>
       <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-16T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/firmware-loading-es.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/ryf-fsdg-es.html</guid>
     </item>
     <item>
