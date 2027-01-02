@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- svg2png: skip -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420">
+  <title>OpenBSD 8.0 · amd64 · BIOS + UEFI</title>
+  <rect width="560" height="420" fill="#f8fbfe"/>
+  <g font-family="sans-serif" fill="#152f49" text-anchor="middle">
+    <rect x="24" y="18" width="240" height="54" rx="11" fill="#105d96"/>
+    <text x="144" y="55" font-size="29" font-weight="bold" fill="#ffffff">BIOS</text>
+    <path d="M144 74v17" fill="none" stroke="#105d96" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M137 89l7 10 7-10Z" fill="#105d96" stroke="#105d96" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="24" y="102" width="240" height="112" rx="11" fill="#e4f2ff" stroke="#105d96" stroke-width="2"/>
+    <rect x="296" y="18" width="240" height="54" rx="11" fill="#00685c"/>
+    <text x="416" y="55" font-size="29" font-weight="bold" fill="#ffffff">UEFI</text>
+    <path d="M416 74v17" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M409 89l7 10 7-10Z" fill="#00685c" stroke="#00685c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="296" y="102" width="240" height="112" rx="11" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <text x="144" y="133" font-size="25" font-family="monospace" font-weight="bold" fill="#105d96">MBR</text>
+    <text x="144" y="166" font-size="25" font-family="monospace" font-weight="bold" fill="#105d96">biosboot</text>
+    <text x="144" y="199" font-size="25" font-family="monospace" font-weight="bold" fill="#105d96">/boot</text>
+    <text x="416" y="133" font-size="24" font-family="monospace" font-weight="bold" fill="#00685c">EFI/BOOT/</text>
+    <text x="416" y="166" font-size="24" font-family="monospace" fill="#00685c">BOOTX64.EFI</text>
+    <text x="416" y="199" font-size="24" font-family="monospace" fill="#00685c">BOOTIA32.EFI</text>
+    <path d="M144 216v19H416v-19" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M280 235v12" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M273 245l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="66" y="258" width="428" height="56" rx="11" fill="#e9eef4" stroke="#152f49" stroke-width="2"/>
+    <text x="280" y="294" font-size="27" font-family="monospace" font-weight="bold" fill="#152f49">/etc/boot.conf</text>
+    <path d="M280 317v15" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M273 330l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="66" y="343" width="428" height="59" rx="11" fill="#152f49"/>
+    <text x="280" y="382" font-size="27" font-family="monospace" font-weight="bold" fill="#ffffff">/8.0/amd64/bsd.rd</text>
+  </g>
+</svg>

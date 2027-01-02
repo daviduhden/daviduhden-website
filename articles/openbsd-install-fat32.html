@@ -3,25 +3,42 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Create an OpenBSD Installation Image with a FAT32 ESP and Firmware |
-  David Uhden Collado</title>
+  <title>Create an OpenBSD 8.0 Installation Image with a FAT32 ESP and Firmware
+  | David Uhden Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="Articles RSS" href=
   "./../feeds/blog.xml">
   <meta name="description" content=
-  "Create a custom OpenBSD amd64 installation image with a 260 MiB FAT32 ESP, additional FFS space, and optional firmware without rebuilding the base system.">
+  "Build an OpenBSD 8.0 amd64 USB installer with a FAT32 EFI partition. Check the disk layout, preserve BIOS boot, and add Wi-Fi firmware for offline use.">
   <link rel="canonical" href=
   "https://uhden.dev/articles/openbsd-install-fat32.html">
   <link rel="alternate" hreflang="es" href=
   "https://uhden.dev/articles/openbsd-install-fat32-es.html">
   <meta property="og:title" content=
-  "Create an OpenBSD Installation Image with a FAT32 ESP and Firmware | David Uhden Collado">
+  "Create an OpenBSD 8.0 Installation Image with a FAT32 ESP and Firmware | David Uhden Collado">
   <meta property="og:description" content=
-  "Create a custom OpenBSD amd64 installation image with a 260 MiB FAT32 ESP, additional FFS space, and optional firmware without rebuilding the base system.">
+  "Build an OpenBSD 8.0 amd64 USB installer with a FAT32 EFI partition. Check the disk layout, preserve BIOS boot, and add Wi-Fi firmware for offline use.">
   <meta property="og:type" content="article">
   <meta property="og:url" content=
   "https://uhden.dev/articles/openbsd-install-fat32.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Operating Systems">
+  <meta property="article:published_time" content="2026-08-27">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content=
+  "https://uhden.dev/images/openbsd-disk-layout.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "The ESP starts at sector 64. OpenBSD starts at 532544 and occupies 3145728 sectors. The whole disk has 3678272 sectors.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Skip to main content</a>
@@ -46,7 +63,7 @@
 
         <li>
           <a class="lang-switch" href="./openbsd-install-fat32-es.html" rel=
-          "alternate" hreflang="es">Español</a>
+          "alternate" hreflang="es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -57,15 +74,18 @@
       <header id="article-header">
         <p class="kicker">Operating Systems</p>
 
-        <h1>Create an OpenBSD Installation Image with a FAT32 ESP and
+        <h1>Create an OpenBSD 8.0 Installation Image with a FAT32 ESP and
         Firmware</h1>
 
-        <p class="meta">By David Uhden Collado - Updated <time datetime=
-        "2026-09-04">September 4, 2026</time></p>
+        <p class="meta">By David Uhden Collado<br>
+        Edition of <time datetime="2026-09-04">September 4, 2026</time> ·
+        Revised <time datetime="2027-01-02">January 2, 2027</time></p>
 
-        <p class="lede">Build an OpenBSD amd64 installation image with a 260
-        MiB FAT32 ESP, 1,536 MiB of FFS space, and optional firmware without
-        rebuilding the base system.</p>
+        <p class="lede">If your laptop won't boot from an OpenBSD USB drive,
+        its firmware may be unable to read the EFI partition. If it boots but
+        Wi-Fi is unavailable, the network adapter may need firmware of its own.
+        I'll show how to address both problems on one USB drive without
+        modifying the OpenBSD kernel.</p>
       </header>
 
       <nav class="toc" aria-label="Table of contents">
@@ -73,335 +93,430 @@
 
         <ol>
           <li>
-            <a href="#openbsd-image-download">Prebuilt download</a>
+            <a href="#openbsd-image-download">Start with the Official Image</a>
           </li>
 
           <li>
-            <a href="#openbsd-image-scope">Scope and preparation</a>
+            <a href="#openbsd-image-scope">When FAT32 Helps</a>
           </li>
 
           <li>
-            <a href="#openbsd-image-source">Download and mount the official
-            image</a>
+            <a href="#openbsd-image-source">Verify and Mount the Original</a>
           </li>
 
           <li>
-            <a href="#openbsd-image-target">Create and format the target
-            image</a>
+            <a href="#openbsd-image-target">Size the Disk Before Formatting
+            It</a>
           </li>
 
           <li>
-            <a href="#openbsd-image-content">Copy the installer, boot files,
-            and firmware</a>
+            <a href="#openbsd-image-content">Two Boot Paths to One
+            Installer</a>
           </li>
 
           <li>
-            <a href="#openbsd-image-verify">Unmount and verify the image</a>
+            <a href="#openbsd-image-firmware">Wi-Fi After the First Boot</a>
           </li>
 
           <li>
-            <a href="#openbsd-image-usb">Write it to a USB drive</a>
+            <a href="#openbsd-image-verify">Check the Copy Before Detaching
+            It</a>
+          </li>
+
+          <li>
+            <a href="#openbsd-image-usb">Write the USB Drive</a>
           </li>
         </ol>
       </nav>
 
       <section>
-        <h2 id="openbsd-image-download">Prebuilt Download</h2>
+        <h2 id="openbsd-image-download">Start with the Official Image</h2>
 
-        <p>As an alternative to rebuilding the image manually, <a href=
-        "./../files/install79-fat32.img" download=
-        "install79-fat32.img"><code>install79-fat32.img</code></a> is
-        available. It is a custom, unofficial modification of OpenBSD amd64
-        <code>installNN.img</code> installation image, not an independent
-        OpenBSD distribution or build. Update the filename and checksum
-        together when publishing a new release.</p>
+        <p>This revision covers OpenBSD 8.0 for amd64, released on October 20,
+        2026. For a USB drive, start with <a href=
+        "https://cdn.openbsd.org/pub/OpenBSD/8.0/amd64/"><code>install80.img</code>
+        from the OpenBSD 8.0 amd64 directory</a>. It contains the installer and
+        the file sets, including the base system, so you can install without a
+        network connection. The smaller <code>miniroot80.img</code> needs a
+        separate source for the sets. The ISO image is for optical media.</p>
 
-        <table>
-          <caption>
-            Prebuilt image details
-          </caption>
-
-          <tbody>
-            <tr>
-              <th scope="row">Name</th>
-              <td><code>install79-fat32.img</code>
-              </td>
-            </tr>
-
-            <tr>
-              <th scope="row">Platform and architecture</th>
-              <td>OpenBSD, <code>amd64</code></td>
-            </tr>
-
-            <tr>
-              <th scope="row">Partitioning</th>
-              <td>MBR, following the official installation image</td>
-            </tr>
-
-            <tr>
-              <th scope="row">ESP</th>
-              <td>260 MiB FAT32</td>
-            </tr>
-
-            <tr>
-              <th scope="row">Base content</th>
-              <td>Derived from the official <code>installNN.img</code>
-              image</td>
-            </tr>
-
-            <tr>
-              <th scope="row">Additional firmware</th>
-              <td>None</td>
-            </tr>
-
-            <tr>
-              <th scope="row">SHA256</th>
-              <td>
-              <code>8521010252d97d2d4fe3becc47c58363640c74bff5fcea4b5267fed10f9f6f7f</code>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-
-        <p>The prebuilt image does not include any additional firmware. No
-        proprietary Wi-Fi firmware or other externally distributed firmware has
-        been bundled with it, to avoid potential licensing or redistribution
-        restrictions. Users who require firmware should add it themselves with
-        OpenBSD's official mechanisms, such as <code>fw_update</code>.</p>
+        <p>If the official image boots on your computer and you have all the
+        firmware you need, follow the <a href=
+        "https://cdn.openbsd.org/pub/OpenBSD/8.0/amd64/INSTALL.amd64">amd64
+        installation instructions</a>. The rest of this guide shows how to make
+        your own <code>install80-fat32.img</code> when you need a different EFI
+        filesystem or more space. The new image uses the same kernel and sets
+        as the original.</p>
       </section>
 
       <section>
-        <h2 id="openbsd-image-scope">Scope and Preparation</h2>
+        <h2 id="openbsd-image-scope">When FAT32 Helps</h2>
 
-        <p>Run the whole procedure as <code>root</code>. It starts with the
-        official <code>installNN.img</code> and copies its contents to a larger
-        image; it neither rebuilds OpenBSD nor changes the <code>bsd.rd</code>
-        ramdisk. The result retains Legacy BIOS and UEFI boot support.</p>
+        <p>The EFI System Partition (ESP) holds the programs that UEFI firmware
+        can start. In the <a href=
+        "https://cdn.openbsd.org/pub/OpenBSD/8.0/">8.0 source archive</a>,
+        <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/distrib/amd64/iso/Makefile">
+        <code>distrib/amd64/iso/Makefile</code></a> reserves just 960 sectors
+        (480 KiB) for the ESP on the USB image. At that size the default format
+        is FAT12. The <a href=
+        "https://uefi.org/specs/UEFI/2.11/13_Protocols_Media_Access.html">UEFI
+        specification, section 13.3.4.1</a>, allows FAT12, FAT16, and FAT32 on
+        removable media. I have run into trouble booting from FAT12 on some
+        machines with coreboot and a UEFI payload, including Libreboot and
+        MrChromebox configurations. FAT32 is a workaround for those
+        machines.</p>
 
-        <p>The reason for reformatting the ESP is that the official OpenBSD
-        images use FAT12 for this partition, which causes problems with some
-        UEFI firmware. In my experience, this particularly affects
-        <code>coreboot</code> and derivatives such as Libreboot and
-        MrChromebox.</p>
+        <p>If the machine already shows the OpenBSD <code>boot&gt;</code>
+        prompt, it has found a loader. Look at the kernel path or the error
+        message before changing the ESP. If the installer runs and only the
+        wireless adapter is missing, see <a href="#openbsd-image-firmware">the
+        firmware section</a>. If the files fit, the shorter procedure in the
+        <a href="https://www.openbsd.org/faq/faq4.html#WifiOnly">OpenBSD
+        FAQ</a> lets you add them directly to a copy of the official image.</p>
 
-        <p>Before reusing mount points, leave them and inspect active mounts
-        and <code>vnd</code> devices:</p>
+        <p>The commands assume an OpenBSD 8.0 amd64 host, its own boot files in
+        <code>/usr/mdec</code>, and 512-byte logical sectors. Check the release
+        notes and partition layout again for another version. The device names
+        and disk utilities here are specific to OpenBSD. Do not copy these
+        commands to a Linux or FreeBSD shell.</p>
 
-        <pre><code>cd /
-mount | grep '/mnt/'
-vnconfig -l</code></pre>
-        <p>Unmount only resources from a prior attempt and detach only its
-        <code>vnd</code> devices:</p>
+        <p>Use a single root shell for the disk operations and keep its
+        variables until you finish. Work one block at a time. Stop if a command
+        fails or the devices do not match. Choose a filesystem with at least 3
+        GiB free and use a new private directory so an earlier image or mount
+        cannot be overwritten.</p>
 
-        <pre><code>umount /mnt/dst-efi 2&gt;/dev/null || :
-umount /mnt/dst 2&gt;/dev/null || :
-umount /mnt/src-efi 2&gt;/dev/null || :
-umount /mnt/src 2&gt;/dev/null || :
-vnconfig -u vnd1 2&gt;/dev/null || :
-vnconfig -u vnd0 2&gt;/dev/null || :</code></pre>
-        <p>The last two commands are only examples; do not detach other
-        <code>vnd</code> devices. Create the working directory and mount
-        points, and make sure <code>/home</code> has several GiB free for both
-        the official and custom images:</p>
-
-        <pre><code>mkdir -p /home/openbsd-custom
-cd /home/openbsd-custom
-df -h /home
-mkdir -p /mnt/src /mnt/src-efi /mnt/dst /mnt/dst-efi</code></pre>
-        <p>The proposed layout uses 260 MiB for the FAT32 ESP and 1,536 MiB for
-        FFS, for 1,796 MiB total. At 512-byte sectors, that is 532480 sectors
-        for the ESP, 3145728 for FFS, and 3678208 in total.</p>
+        <pre tabindex="0"><code>df -h /home
+mount
+vnconfig -l
+WORK=$(mktemp -d /home/openbsd.XXXXXXXX)
+cd "${WORK:?}"
+mkdir src src-efi dst dst-efi
+IMAGE=install80.img
+CUSTOM_IMAGE=install80-fat32.img</code></pre>
       </section>
 
       <section>
-        <h2 id="openbsd-image-source">Download and Mount the Official
-        Image</h2>
+        <h2 id="openbsd-image-source">Verify and Mount the Original</h2>
 
-        <p>Before running the commands, set the release in both its published
-        and dotless forms. When OpenBSD is updated, change these values and
-        keep the rest of the procedure:</p>
+        <p>The <a href="https://www.openbsd.org/80.html">8.0 release page</a>
+        identifies the base public key. Use a copy you already trust, such as
+        the one supplied by your OpenBSD installation. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/signify.1"><code>signify(1)</code></a>
+        checks the signature on the list of hashes and then the image against
+        that list.</p>
 
-        <pre><code>VERSION=7.9
-VERSION_NUMBER=79
-ARCH=amd64
-IMAGE="install${VERSION_NUMBER}.img"
-CUSTOM_IMAGE="install${VERSION_NUMBER}-fat32.img"</code></pre>
-        <p>Download the amd64 image, checksum, and signature. Verify the
-        SHA-256 checksum first, then the signature:</p>
-
-        <pre><code>ftp https://cdn.openbsd.org/pub/OpenBSD/${VERSION}/${ARCH}/${IMAGE}
-ftp https://cdn.openbsd.org/pub/OpenBSD/${VERSION}/${ARCH}/SHA256
-ftp https://cdn.openbsd.org/pub/OpenBSD/${VERSION}/${ARCH}/SHA256.sig
-sha256 -C SHA256 "$IMAGE"
-signify -Cp "/etc/signify/openbsd-${VERSION_NUMBER}-base.pub" \
+        <pre tabindex=
+        "0"><code>BASE=https://cdn.openbsd.org/pub/OpenBSD/8.0/amd64
+ftp "$BASE/$IMAGE"
+ftp "$BASE/SHA256.sig"
+signify -Cp /etc/signify/openbsd-80-base.pub \
     -x SHA256.sig "$IMAGE"</code></pre>
-        <p>The checksum must report <code>${IMAGE}: OK</code>, and the
-        signature verification must include <code>Signature Verified</code>.
-        Attach the image; <code>vnconfig</code> selects a free <code>vnd</code>
-        device and writes its name to standard output:</p>
+        <p>Look for both <code>Signature Verified</code> and
+        <code>install80.img: OK</code>. Only then attach the file as a virtual
+        disk. With no device name, <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/vnconfig.8"><code>vnconfig(8)</code></a>
+        allocates a free <code>vnd</code> device and prints its name. Record
+        that name so you can detach the right disk even if the shell
+        closes.</p>
 
-        <pre><code>SRCVND=$(vnconfig "/home/openbsd-custom/${IMAGE}")
-echo "$SRCVND"
+        <pre tabindex="0"><code>SRCVND=$(vnconfig "$WORK/$IMAGE")
+echo "${SRCVND:?}"
 fdisk "$SRCVND"
-disklabel "$SRCVND"
-mount -o ro "/dev/${SRCVND}a" /mnt/src
-mount -t msdos -o ro "/dev/${SRCVND}i" /mnt/src-efi
-df -h /mnt/src /mnt/src-efi
-ls -la /mnt/src
-ls -la /mnt/src-efi/efi/boot
-du -sh /mnt/src</code></pre>
-        <p>The original ESP must contain <code>BOOTIA32.EFI</code> and
-        <code>BOOTX64.EFI</code>. The official image allocates roughly 800 MiB
-        for FFS and is tightly packed; the target image leaves more space for
-        the sets and firmware.</p>
+disklabel "$SRCVND"</code></pre>
+        <p>The master boot record (MBR) describes an EFI partition of type
+        <code>EF</code> and an active OpenBSD partition of type
+        <code>A6</code>. OpenBSD presents them here as <code>i</code>
+        (<code>MSDOS</code>) and <code>a</code> (<code>4.2BSD</code>). The
+        letter <code>c</code> denotes the whole disk. Mount both filesystems
+        read-only.</p>
+
+        <pre tabindex="0"><code>mount -o ro "/dev/${SRCVND}a" "$WORK/src"
+mount -t msdos -o ro "/dev/${SRCVND}i" "$WORK/src-efi"
+ls -l src-efi/efi/boot
+cat src/etc/boot.conf
+ls -lh src/8.0/amd64
+df -h src src-efi</code></pre>
       </section>
 
       <section>
-        <h2 id="openbsd-image-target">Create and Format the Target Image</h2>
+        <h2 id="openbsd-image-target">Size the Disk Before Formatting It</h2>
 
-        <p>Remove only a failed custom image and create the new 1,796 MiB
-        image. Attach it and record the assigned device:</p>
+        <p>Allow 260 MiB for FAT32 and 1,536 MiB for the OpenBSD partition. Why
+        so much space for two small loaders? With 4 KiB clusters, <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/sbin/newfs_msdos/newfs_msdos.c">
+        <code>newfs_msdos</code> requires at least 65,525 data clusters</a> for
+        FAT32, plus room for reserved sectors and the allocation tables. A 260
+        MiB partition accommodates both.</p>
 
-        <pre><code>cd /home/openbsd-custom
-rm -f "$CUSTOM_IMAGE"
-dd if=/dev/zero of="$CUSTOM_IMAGE" bs=1m count=1796
-ls -lh "$IMAGE" "$CUSTOM_IMAGE"
-DSTVND=$(vnconfig "/home/openbsd-custom/${CUSTOM_IMAGE}")
-echo "$DSTVND"
-vnconfig -l</code></pre>
-        <p>Create the MBR with an <code>EF</code> EFI partition and an
-        <code>A6</code> OpenBSD partition. This follows the official USB image
-        layout with larger sizes:</p>
+        <p>Each MiB spans 2,048 sectors of 512 bytes. The first partition
+        starts at sector 64, so the file needs another 32 KiB at the front for
+        the MBR and the gap before the ESP. The sector count is <code>64 +
+        532480 + 3145728 = 3678272</code>.</p>
 
-        <pre><code>fdisk -yi \
-    -l 3145728 \
-    -b 532480 \
-    -f /usr/mdec/mbr \
-    "$DSTVND"
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/openbsd-disk-layout.svg" alt=
+          "The ESP starts at sector 64. OpenBSD starts at 532544 and occupies 3145728 sectors. The whole disk has 3678272 sectors.">
+          <figcaption>
+            Figure 1. The numbers above the diagram give the starting sector of
+            each region. The widths are schematic.
+          </figcaption>
+        </figure>
+
+        <p>Create the file once in your fresh directory. A block of 32 KiB
+        contains 64 sectors, so 57,473 such blocks give the exact size. Compare
+        both entries in <code>vnconfig -l</code> with the paths you wrote down.
+        Only the device backing the new file belongs in the following
+        partitioning commands.</p>
+
+        <pre tabindex=
+        "0"><code>dd if=/dev/zero of="${WORK:?}/${CUSTOM_IMAGE:?}" bs=32k count=57473
+DSTVND=$(vnconfig "$WORK/$CUSTOM_IMAGE")
+echo "${DSTVND:?}"
+vnconfig -l
+disklabel "$DSTVND"</code></pre>
+        <p>The <code>-l</code> option of <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/fdisk.8"><code>fdisk(8)</code></a>
+        sets the size of the <em>entire disk</em> as seen by the partitioner.
+        Passing the desired FFS size there would subtract the ESP and the
+        initial gap a second time. Omit it and let <code>fdisk</code> use the
+        file size. The <code>-b</code> argument sets the size and start of the
+        EFI partition. <strong>With <code>-y</code>, the partition table is
+        written without confirmation.</strong></p>
+
+        <pre tabindex=
+        "0"><code>fdisk -yi -b 532480@64 -f /usr/mdec/mbr "${DSTVND:?}"
 fdisk "$DSTVND"
 echo '/ *' | disklabel -wAT- "$DSTVND"
 disklabel "$DSTVND"</code></pre>
-        <p>Before continuing, confirm that <code>EF</code> has 532480 sectors
-        and <code>A6</code> has about 3145728. The disklabel must include
-        <code>a</code> as <code>4.2BSD</code>, <code>c</code> as
-        <code>unused</code>, and <code>i</code> as <code>MSDOS</code>.</p>
+        <p>Look for <code>EF</code> at sector 64 and an active <code>A6</code>
+        at 532544 with 3145728 sectors. The <code>/ *</code> template tells
+        <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/disklabel.8"><code>disklabel(8)</code></a>
+        to allocate the available OpenBSD space to one root partition. Confirm
+        the types of <code>a</code> and <code>i</code> before formatting. Never
+        format <code>c</code>.</p>
 
-        <p>Explicitly format the ESP as FAT32 and create FFS1. Do not use
-        <code>-c</code>: it controls fragments per cylinder group, not
-        filesystem size; <code>newfs</code> takes the size from partition
-        <code>a</code>.</p>
+        <p>The raw devices, whose names start with <code>r</code>, are for the
+        formatters. Select FAT32 explicitly with <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/newfs_msdos.8"><code>newfs_msdos(8)</code></a>.
+        For the installer, keep the FFS1 format used by OpenBSD 8.0. In
+        <a href="https://man.openbsd.org/OpenBSD-8.0/newfs.8"><code>newfs(8)</code></a>,
+        <code>-O 1</code> selects FFS1, and <code>-i 524288</code> trades inode
+        capacity for data space. This suits a small number of large archives. A
+        general-purpose root filesystem has very different needs.</p>
 
-        <pre><code>newfs_msdos -F 32 "/dev/r${DSTVND}i"
+        <pre tabindex="0"><code>newfs_msdos -F 32 "/dev/r${DSTVND:?}i"
 newfs -O 1 -m 0 -o space -i 524288 "/dev/r${DSTVND}a"
-mount "/dev/${DSTVND}a" /mnt/dst
-mount -t msdos "/dev/${DSTVND}i" /mnt/dst-efi
-df -h /mnt/src /mnt/dst /mnt/dst-efi
-df -i /mnt/src /mnt/dst</code></pre>
-        <p><code>/mnt/dst</code> must show about 1.5 GiB. If it shows about 800
-        MiB, stop and review the partition table before copying data.</p>
+mount "/dev/${DSTVND}a" "$WORK/dst"
+mount -t msdos "/dev/${DSTVND}i" "$WORK/dst-efi"
+df -h src dst dst-efi
+df -i dst</code></pre>
+        <p>Read the last two lines of <code>df -h</code>. On the new virtual
+        disk, <code>dst</code> should map to partition <code>a</code> (about
+        1.5 GiB) and <code>dst-efi</code> to partition <code>i</code> (about
+        260 MiB). Stop if either line shows the device that holds
+        <code>/home</code>. You could copy and compare files there successfully
+        while leaving the corresponding partition in the image empty.</p>
       </section>
 
       <section>
-        <h2 id="openbsd-image-content">Copy the Installer, Boot Files, and
-        Firmware</h2>
+        <h2 id="openbsd-image-content">Two Boot Paths to One Installer</h2>
 
-        <p>Copy the installer tree while preserving permissions and other
-        attributes. The copy should no longer end with <code>No space left on
-        device</code>:</p>
+        <p>Copy the entire FFS tree, including the <code>etc</code> directory.
+        The <code>-pe</code> option of <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/pax.1"><code>pax(1)</code></a>
+        preserves ownership, permissions, and timestamps. Copy the EFI loaders
+        separately. The parentheses keep the directory change local to the copy
+        operation.</p>
 
-        <pre><code>cd /mnt/src
-pax -rw -pe . /mnt/dst
-cd /
-df -h /mnt/dst
-ls -lah /mnt/dst
-ls -lh "/mnt/dst/${VERSION}/${ARCH}/"</code></pre>
-        <p>The sets directory must contain the sets for the selected release,
-        along with <code>bsd</code>, <code>bsd.mp</code>, and
-        <code>bsd.rd</code>. Also copy the EFI bootloaders and reinstall BIOS
-        boot support; run the non-writing mode first:</p>
+        <pre tabindex="0"><code>(cd src &amp;&amp; pax -rw -pe . "$WORK/dst")
+mkdir -p dst-efi/efi/boot
+cp src-efi/efi/boot/* dst-efi/efi/boot/
+ls -l dst-efi/efi/boot
+cat dst/etc/boot.conf</code></pre>
+        <p>On a 64-bit UEFI machine, the usual removable-media loader is
+        <code>EFI/BOOT/BOOTX64.EFI</code>. The image also carries
+        <code>BOOTIA32.EFI</code> for x86-64 machines with 32-bit EFI firmware.
+        The amd64 kernel still requires a 64-bit processor. The BIOS path
+        starts in the MBR and reaches <code>/boot</code> through the partition
+        boot code. Both loaders read the configuration that selects
+        <code>/8.0/amd64/bsd.rd</code>, the installer kernel with its own RAM
+        disk.</p>
 
-        <pre><code>mkdir -p /mnt/dst-efi/efi/boot
-cp -p /mnt/src-efi/efi/boot/* /mnt/dst-efi/efi/boot/
-ls -lah /mnt/dst-efi/efi/boot/
-installboot -nv -r /mnt/dst "$DSTVND" \
-    /usr/mdec/biosboot /mnt/dst/boot
-installboot -v -r /mnt/dst "$DSTVND" \
-    /usr/mdec/biosboot /mnt/dst/boot</code></pre>
-        <p>Add firmware for the installed system if required. Firmware does not
-        make Wi-Fi work inside <code>bsd.rd</code> during installation; that
-        would require modifying its ramdisk, which is a separate procedure.</p>
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/openbsd-boot-paths.svg" alt=
+          "BIOS uses the MBR, biosboot, and /boot. UEFI uses an EFI loader. Both consult /etc/boot.conf to start /8.0/amd64/bsd.rd.">
+          <figcaption>
+            Figure 2. A missing EFI file affects just one path. A wrong kernel
+            path in <code>boot.conf</code> affects both.
+          </figcaption>
+        </figure>
 
-        <pre><code>cd /mnt/dst
-fw_update -Fv iwx
-fw_update -Fv iwm
-cd /
-fw_update -Fln iwx
-find /mnt/dst -maxdepth 2 -type f -name '*firmware*.tgz' -o \
-    -name '*firmware*.tgz.sig'</code></pre>
-        <p><code>fw_update -F</code> downloads firmware and its signatures to
-        the current directory. Use one or several drivers according to the
-        destination hardware.</p>
+        <p>The BIOS bootstrap needs the location of <code>/boot</code> on the
+        new filesystem. Follow the <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/installboot.8"><code>installboot(8)</code></a>
+        step from the amd64 release procedure. First inspect the device and
+        paths with <code>-n</code>. This is a dry run.</p>
+
+        <pre tabindex="0"><code>installboot -nv -r "$WORK/dst" "${DSTVND:?}" \
+    /usr/mdec/biosboot "$WORK/dst/boot"</code></pre>
+        <p>Check the name of the virtual disk and the path to
+        <code>dst/boot</code>. For this layout, <code>installboot</code> should
+        report that it will write <code>biosboot</code> at sector 532544, where
+        the OpenBSD partition starts. If all three match, repeat the command
+        without <code>-n</code> to write the boot code.</p>
+
+        <pre tabindex="0"><code>installboot -v -r "$WORK/dst" "${DSTVND:?}" \
+    /usr/mdec/biosboot "$WORK/dst/boot"</code></pre>
       </section>
 
       <section>
-        <h2 id="openbsd-image-verify">Unmount and Verify the Image</h2>
+        <h2 id="openbsd-image-firmware">Wi-Fi After the First Boot</h2>
 
-        <p>Synchronize data and unmount the ESP before FFS, for both the target
-        and source. Detach both <code>vnd</code> devices as well:</p>
+        <p>If you don't need extra firmware, skip ahead to <a href=
+        "#openbsd-image-verify">checking the copy</a>. The commands below
+        assume that you have mounted the new image's FFS partition on
+        <code>dst</code>. To add firmware to a copy of the official image
+        alone, follow <a href=
+        "https://www.openbsd.org/faq/faq4.html#WifiOnly">OpenBSD's
+        instructions</a>.</p>
 
-        <pre><code>cd /
-sync
-umount /mnt/dst-efi
-umount /mnt/dst
-umount /mnt/src-efi
-umount /mnt/src
-mount | grep '/mnt/'
-vnconfig -u "$DSTVND"
-vnconfig -u "$SRCVND"
+        <p>Suppose you have a laptop with no Ethernet port and an Intel adapter
+        that needs <code>iwm</code> firmware. Find the driver in the target
+        machine's <code>dmesg</code> output. Without a driver name, <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/fw_update.8"><code>fw_update(8)</code></a>
+        normally detects the hardware of the computer running the command,
+        which might be your desktop.</p>
+
+        <pre tabindex="0"><code>(cd dst &amp;&amp; fw_update -Fv iwm)
+ls -l dst/SHA256.sig dst/*-firmware-*.tgz
+(cd dst &amp;&amp; signify -Cp /etc/signify/openbsd-80-fw.pub \
+    -x SHA256.sig *firmware*tgz)</code></pre>
+        <p>Substitute <code>iwx</code> if your adapter uses that driver. With
+        <code>-F</code>, <code>fw_update</code> downloads and verifies the
+        archives in the current directory. Leave them at the root of the
+        mounted FFS filesystem. The last command checks them independently
+        against the signed firmware list. It uses a different key from the one
+        for the base system.</p>
+
+        <p>Keep the USB drive under your control. When you select
+        <code>disk</code> as the source of the sets, the installer asks if the
+        partition is already mounted. On a fresh installation, accept the
+        default answer, <code>no</code>, and select the USB drive, partition
+        <code>a</code>, and the directory <code>8.0/amd64</code>. In 8.0
+        <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/distrib/miniroot/install.sub">
+        the installer passes firmware archives from the root of that drive to
+        <code>fw_update</code> by filename</a>. With those arguments, <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/usr.sbin/fw_update/fw_update.sh">
+        the program trusts the local files</a>. The <a href=
+        "https://www.openbsd.org/faq/faq4.html#WifiOnly">installation FAQ</a>
+        explains why the adapter can work after reboot even if it is
+        unavailable in the installer.</p>
+
+        <p>Before sharing an image with extra firmware, check the
+        redistribution terms for each file. The <a href=
+        "./ryf-fsdg.html">distinction between distributing firmware and relying
+        on it</a> matters here even when both machines use the same
+        adapter.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-image-verify">Check the Copy Before Detaching It</h2>
+
+        <p>The original image contains <code>SHA256</code> in its sets
+        directory, but lacks <code>SHA256.sig</code>. As the <a href=
+        "https://www.openbsd.org/faq/faq4.html#Download">installation FAQ</a>
+        explains, a tampered installer could tell you that its files were
+        genuine. That is why you verified the entire image before booting it.
+        Copy the signed release list from <code>$WORK</code> next to the sets.
+        You and the installer can now check those files offline and catch
+        copying errors. Compare both EFI loaders with their originals as
+        well.</p>
+
+        <pre tabindex="0"><code>cp SHA256.sig dst/8.0/amd64/
+(cd dst/8.0/amd64 &amp;&amp; \
+    signify -Cp /etc/signify/openbsd-80-base.pub \
+        -x SHA256.sig bsd bsd.mp bsd.rd BUILDINFO INSTALL.amd64 \
+        base80.tgz comp80.tgz game80.tgz man80.tgz \
+        xbase80.tgz xfont80.tgz xserv80.tgz xshare80.tgz)
+cmp src/boot dst/boot
+cmp src/etc/boot.conf dst/etc/boot.conf
+cmp src-efi/efi/boot/bootx64.efi dst-efi/efi/boot/bootx64.efi
+cmp src-efi/efi/boot/bootia32.efi dst-efi/efi/boot/bootia32.efi</code></pre>
+        <p>Expect <code>OK</code> for every file checked by
+        <code>signify</code>. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/cmp.1"><code>cmp(1)</code></a> is
+        silent for identical files. Stop on any error. Leave the mount points
+        before unmounting. If a device is busy, check for shells or other
+        processes using it. Keep the virtual disks attached until you have
+        unmounted their filesystems.</p>
+
+        <pre tabindex="0"><code>cd "${WORK:?}"
+umount "$WORK/dst-efi"
+umount "$WORK/dst"
+umount "$WORK/src-efi"
+umount "$WORK/src"
+mount
 vnconfig -l</code></pre>
-        <p>Attach the final image again from scratch. Filesystem checks must
-        not report errors that require repair:</p>
+        <p>On the unmounted destination, <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/fsck_msdos.8"><code>fsck_msdos(8)</code></a>
+        and <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/fsck_ffs.8"><code>fsck_ffs(8)</code></a>
+        can inspect filesystem consistency without authorizing repairs. The
+        <code>-f</code> flag forces an FFS check even after a clean unmount. If
+        either reports damage, investigate before using the image. Detach only
+        the two devices associated with your files.</p>
 
-        <pre><code>cd /home/openbsd-custom
-VERIFYVND=$(vnconfig "$CUSTOM_IMAGE")
-echo "$VERIFYVND"
-fdisk "$VERIFYVND"
-disklabel "$VERIFYVND"
-fsck_msdos -n "/dev/r${VERIFYVND}i"
-fsck_ffs -n "/dev/r${VERIFYVND}a"
-mount -t msdos -o ro "/dev/${VERIFYVND}i" /mnt
-df -h /mnt
-ls -lah /mnt/efi/boot
-umount /mnt
-mount -o ro "/dev/${VERIFYVND}a" /mnt
-ls -lah /mnt
-ls -lh /mnt/bsd.rd
-ls -lh "/mnt/${VERSION}/${ARCH}/"
-umount /mnt
-vnconfig -u "$VERIFYVND"
+        <pre tabindex="0"><code>fsck_msdos -n "/dev/r${DSTVND:?}i"
+fsck_ffs -fn "/dev/r${DSTVND:?}a"
+vnconfig -u "${DSTVND:?}"
+vnconfig -u "${SRCVND:?}"
 vnconfig -l
-mount | grep '/mnt/'</code></pre>
-        <p>The finished image is
-        <code>/home/openbsd-custom/${CUSTOM_IMAGE}</code>. It contains an MBR,
-        a FAT32 ESP with <code>EFI/BOOT/BOOTX64.EFI</code> and
-        <code>BOOTIA32.EFI</code>, and an FFS1 partition with the installer,
-        <code>boot</code>, <code>bsd</code>, <code>bsd.rd</code>, the sets,
-        and, if added, firmware files.</p>
+ls -l "$CUSTOM_IMAGE"
+sha256 "$CUSTOM_IMAGE"</code></pre>
+        <p>The finished file should occupy 1,883,275,264 bytes. Save its
+        checksum if you plan to transfer it to another machine. It can reveal a
+        copying error. The OpenBSD signature authenticates the original image
+        and the listed release files only. Your custom disk has a new partition
+        table, new filesystem metadata, and possibly extra firmware.</p>
       </section>
 
       <section>
-        <h2 id="openbsd-image-usb">Write It to a USB Drive</h2>
+        <h2 id="openbsd-image-usb">Write the USB Drive</h2>
 
-        <p>Identify the USB drive unambiguously before writing. For example, if
-        <code>sd2</code> is truly the correct device:</p>
+        <p><strong>Writing to the wrong disk can destroy your system.</strong>
+        Back up the USB drive first. Compare the disk list before and after
+        inserting it. Check the model, capacity, and sector size, then unmount
+        any partitions on that drive. If you cannot distinguish it from another
+        disk, stop.</p>
 
-        <pre><code>sysctl hw.disknames
-disklabel sd2
-dd if="/home/openbsd-custom/${CUSTOM_IMAGE}" \
-    of=/dev/rsd2c bs=1m
-sync</code></pre>
-        <p>Do not use <code>/dev/rsd2c</code> without verifying the disk:
-        <code>dd</code> writes directly over the destination device.</p>
+        <pre tabindex="0"><code>sysctl hw.disknames
+dmesg | tail -n 20
+mount</code></pre>
+        <p>Replace the placeholder <code>sdN</code> with the name you
+        identified. Check for 512-byte sectors and at least 3,678,272 of them.
+        A drive with enough free space on one partition may still contain other
+        partitions you want to keep. This operation overwrites the partition
+        table.</p>
+
+        <pre tabindex="0"><code>USB=sdN
+disklabel "$USB"</code></pre>
+        <p>Only proceed once you have confirmed the device. The final
+        <code>c</code> selects the whole disk for <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/dd.1"><code>dd(1)</code></a>. Wait
+        for the write and <code>sync</code> to finish before unplugging it.
+        During installation, check the device names again. The USB drive
+        supplying the sets and the disk that will receive OpenBSD must be
+        different.</p>
+
+        <pre tabindex="0"><code>[ -c "/dev/r${USB:?}c" ] &amp;&amp; \
+    dd if="${WORK:?}/${CUSTOM_IMAGE:?}" of="/dev/r${USB}c" bs=1m &amp;&amp; \
+    sync</code></pre>
       </section>
     </article>
   </main>
@@ -412,7 +527,7 @@ sync</code></pre>
     <p><strong><a href="./../license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

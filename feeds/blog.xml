@@ -8,11 +8,12 @@
     <lastBuildDate>Sat, 02 Jan 2027 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://uhden.dev/feeds/blog.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>Create an OpenBSD Installation Image with a FAT32 ESP and Firmware</title>
+      <title>Create an OpenBSD 8.0 Installation Image with a FAT32 ESP and Firmware</title>
       <link>https://uhden.dev/articles/openbsd-install-fat32.html</link>
-      <description>Create a custom OpenBSD amd64 installation image with a 260 MiB FAT32 ESP, additional FFS space, and optional firmware without rebuilding the base system.</description>
+      <description>Build an OpenBSD 8.0 amd64 USB installer with a FAT32 EFI partition. Check the disk layout, preserve BIOS boot, and add Wi-Fi firmware for offline use.</description>
       <pubDate>Fri, 04 Sep 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-09-04T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/openbsd-disk-layout.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/openbsd-install-fat32.html</guid>
     </item>
     <item>
