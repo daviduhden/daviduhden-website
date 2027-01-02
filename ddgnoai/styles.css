@@ -15,7 +15,14 @@
  * OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS CASCADING STYLE SHEET.
  */
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
+  line-height: 1.5;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   margin: 0;
   min-height: 100vh;
@@ -105,7 +112,7 @@ pre {
 }
 
 code {
-  white-space: pre-wrap;
+  white-space: normal;
   overflow-wrap: anywhere;
 }
 
@@ -149,11 +156,23 @@ form {
   margin-top: 1rem;
 }
 
+form p:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
 input,
 button {
   max-width: 100%;
   padding: 0.45rem;
   font: inherit;
+}
+
+form input[type="search"],
+form button {
+  border-color: #64748b;
 }
 
 a {
@@ -411,9 +430,6 @@ output {
   background: #bfdbfe;
   color: #111827;
 }
-::marker {
-  color: #374151;
-}
 
 /* Disclosure and dialog elements */
 details {
@@ -473,4 +489,53 @@ a:active {
   margin-top: 1rem;
   font-size: 0.95rem;
   color: #374151;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+  }
+
+  body {
+    background: #0d1521;
+    color: #e0e9f1;
+  }
+
+  .card, .skip-link {
+    background: #152234;
+    border-color: #42566f;
+    color: #e0e9f1;
+  }
+
+  .meta, figcaption, ::placeholder {
+    color: #bccbda;
+  }
+
+  form input[type="search"],
+  form button {
+    background: #1c2e43;
+    color: #e0e9f1;
+    border-color: #87a6c5;
+  }
+
+  form button:enabled:hover {
+    background: #28415c;
+  }
+
+  form button:enabled:active {
+    background: #365676;
+  }
+
+  form input[type="search"]:invalid:focus {
+    border-color: #ffb3af;
+  }
+
+  a, a:visited, a:hover, a:visited:hover, a:focus-visible {
+    color: #8ed3ff;
+  }
+
+  a:focus-visible,
+  form :focus-visible {
+    outline-color: #8ed3ff;
+  }
 }
