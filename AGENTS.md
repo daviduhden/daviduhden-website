@@ -29,17 +29,17 @@ contain the reproducible procedures.
   checks links, and can run the test suite and optional linters.
 - **`t/` is a plain TAP suite.** Run it with `prove t` from the repository root.
   Write tests use temporary fixtures and do not modify tracked site files.
-- **CI runs on manual dispatch.**
+- **All three workflows require manual dispatch.**
   `.github/workflows/archive.yml` creates a signed source snapshot, stores it
   with Git LFS and pushes a direct child of the selected `main` revision.
   Preserve branch history and require a new dispatch if publication fails.
   `.github/workflows/agent-knowledge-validation.yml` runs the shared validator
-  contract and worktree check. Shell Analysis runs tests and uploads
-  diagnostics. All three workflows are
-  manual-only and pin `actions/checkout` v7.0.1 by commit SHA. The archive tar
+  contract and worktree check. `.github/workflows/shell-analysis.yml` runs
+  offline maintenance tests and scans tracked shell files with ShellCheck.
+  All three pin `actions/checkout` v7.0.1 by commit SHA. The archive tar
   excludes repository documentation (all `*.md` files), VCS metadata,
-  agent guidance, development settings, tests, caches, and the large disk
-  image. Keep these files tracked in GitHub and out of public page content.
+  agent guidance, development settings, tests, caches and any disk images.
+  Keep repository guidance and tooling out of public page content.
 - **Publishing is not defined in this repository.** Do not assume GitHub Pages,
   an FTP/rsync target, or any other deployment mechanism exists. Do not add or
   run a deployment.
@@ -57,10 +57,14 @@ contain the reproducible procedures.
 | `sitemap.xml` | Generated sitemap |
 | `styles.css`, `ddgnoai/styles.css` | Site styles; ISC-like headers |
 | `scripts/*.pl`, `scripts/*.sh` | Perl generators/validator and shell helpers |
+| `scripts/SiteLinks.pm` | Direct HTTP checks with validated destinations and redirects |
 | `t/*.t`, `t/lib/TestSite.pm` | TAP tests and fixture helpers |
 | `.github/workflows/archive.yml` | Manual archive and signing workflow |
 | `.github/workflows/agent-knowledge-validation.yml` | Manual agent/skills gate |
-| `archive/`, `files/*.img` | Git LFS objects; do not edit by hand |
+| `.github/workflows/shell-analysis.yml` | Manual maintenance tests, ShellCheck and SARIF upload |
+| `images/` | Local icons, editable SVG diagrams and PNG previews |
+| `favicon.svg`, `favicon-dark.svg`, `favicon.ico` | Transparent light and dark terminal marks and a raster fallback |
+| `archive/`, `files/*.img` | LFS patterns. No custom disk image is currently distributed. |
 | `dprint.json`, `.perlcriticrc`, `.stylelintrc.json`, `.htmltest.yml` | Tool configuration |
 | `README.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`, `docs/` | GitHub and maintainer documentation; excluded from archives and server sync |
 
@@ -79,8 +83,11 @@ contain the reproducible procedures.
 - Canonical URLs are absolute under `https://uhden.dev/`. `og:url` must equal the
   canonical. Head `hreflang` alternates are absolute; the visible language
   switch is relative and marked with `rel="alternate"`.
-- Feed item links and GUIDs are root-relative by default. That is intentional so
-  one feed works on the clear, Tor, and I2P mirrors.
+- Committed RSS links, self links and thumbnails use `https://uhden.dev`.
+  GUIDs are stable root-relative identifiers with `isPermaLink="false"`.
+  For a separate mirror copy, `--base-url URL` sets its own host and optional
+  path prefix. `--relative-links` retains the old root-relative link format.
+  Both options rewrite the output files. Use the default for this worktree.
 - Preserve the skip link, `<main id="site-main" tabindex="-1">`, localized
   navigation labels, `<time datetime>`, table captions and scopes, and image
   `alt` text. Mark the active root navigation item with
@@ -124,14 +131,34 @@ contain the reproducible procedures.
   Both home-page links lead to the Cypherpunk Handbook group. When the
   Handbook invitation is updated in both sites, compare their HTML-decoded
   URLs against the operator-provided link.
-- Keep blog listing dates and order aligned with each article's `<time>` value
-  and its feed. `t/integrity.t` enforces this.
+- Preserve the first article `<time>` and the first listing date as the
+  syndicated edition date. This controls RSS order and `pubDate`. Keep the
+  original `article:published_time` separate. For a substantive revision update
+  the second visible date and `article:modified_time` together in both languages.
+  The generator uses the revision for `atom:updated` and `lastBuildDate`.
+- Keep the bilingual OpenBSD installation guide linked to the official amd64
+  release directory. The custom image is created by the reader. Preserve the
+  existing download section IDs for incoming links. When changing releases,
+  review the versioned manuals, release sources, firmware keys, boot paths,
+  disk geometry and diagrams together.
 - Start `<pre><code>` blocks with the first code character. Never add a leading
   newline or indentation; it renders as a blank first line. `t/integrity.t`
   enforces this.
 - Images use fluid sizing: keep `max-width: 100%`, `height: auto`, and the
   `.home-portrait` `clamp()` rule. Never add fixed `width`/`height` attributes or
   fixed pixel widths to images.
+- Use `img.diagram` for the 4:3 SVGs. Translate captions, alt text and any
+  labels. Export only the lead figure for Open Graph and Media RSS as described
+  in `docs/ARCHITECTURE.md`. Keep code blocks and wide tables keyboard reachable.
+- Keep the ICO link first, followed by both local SVG icons with
+  `prefers-color-scheme` media queries. Include the same set in both languages,
+  the two templates and the search page. Preserve the alpha channel of
+  decorative icons. Place contrast adjustments on their pseudo-elements.
+  Keep the 80-pixel export directive on the icon sources and the skip directive
+  on SVGs with no corresponding PNG. See `docs/ARCHITECTURE.md` before
+  replacing a single export with `svg2png.sh --replace`.
+- Keep `images/logo.svg` as the editable D.U.C. logo. Its 1000-pixel PNG
+  preview requires Symbola for export. The browser tabs use the terminal mark.
 - Style semantic captions in `styles.css`: table `caption` elements are bold,
   centered headings above their tables; `figcaption` elements are centered,
   italic subheadings below their images. Keep these styles on the elements
@@ -177,7 +204,7 @@ command to this table after verifying it against the repository.
 | Build | None. The committed files are the artifact. |
 | Tests | `prove t` runs the TAP suite. `--check-all` also runs `prove` plus internal link checks and optional linters. |
 | Real check | Manual browser inspection of the changed pages. There is no preview server or deployment automation in this repository. |
-| Network check | `--check-links-external` performs HTTP link checks. Tests, `htmltest`, and `lychee` are offline by design; `dprint` may resolve pinned plugins on first use. |
+| Network check | `--check-links-external` performs HTTP requests only when requested. Review redirects and inconclusive results separately from 404/410. Tests simulate DNS and HTTP. `htmltest` and `lychee` stay offline. `dprint` may resolve pinned plugins on first use. |
 
 Do not report "tests pass" when a tool was skipped. `t/links.t` skips entirely
 without `tidy`; `--check-all` skips missing optional linters; `perlcritic` is not

@@ -7,7 +7,9 @@ This repository contains the hand-authored static website of David Uhden Collado
 - `index.html` and `index-es.html` are the English and Spanish home pages; `blog*.html`, `services.html`, and `servicios.html` are other top-level pages.
 - `articles/` contains paired language versions where available. Keep translations linked and dated consistently.
 - `styles.css` is the shared site stylesheet. `ddgnoai/` is a separate OpenSearch landing page with its own `styles.css` and `opensearch.xml`.
-- `images/`, `files/`, `feeds/`, `data/`, and `templates/` hold public assets, a downloadable disk image, generated feeds, article metadata, and reference templates.
+- `images/` holds local artwork and previews. The terminal favicons at the root adapt to the browser's color scheme. See [the artwork instructions](docs/ARCHITECTURE.md#icons-and-favicons) for the editable sources and export commands.
+- The OpenBSD installation guide starts with the official amd64 image and describes how to build a custom USB image locally.
+- `feeds/`, `data/`, and `templates/` hold generated RSS, article metadata, and reference templates.
 - `scripts/` contains Perl and shell tools for updating feeds, rebuilding the sitemap, converting assets, and validating the site.
 - `redirect.js` is a standalone optional browser script; published pages do not load it automatically.
 - `.github/`, Markdown documentation (`*.md`), agent instructions, `docs/`, test files, and development configuration are repository-only and are omitted from site archives and server synchronization.
@@ -18,11 +20,13 @@ The public site uses semantic HTML, CSS, local images, and the browser's OpenSea
 
 ## Updating pages and articles
 
-Edit the appropriate hand-authored HTML page. For articles, maintain the English and Spanish pages as separate files, preserve their cross-language links, and update the corresponding entries in `data/articles.json` when metadata changes. Rebuild feeds and the sitemap only with the existing scripts when their generated public files need updating. Keep references relative so the site works from its configured mirrors and subdirectories.
+Edit each language's HTML directly. Keep relative navigation and asset paths for the mirrors, reciprocal language links, titles in `data/articles.json`, and the two manual blog listings in sync. Preserve the first article `<time>` to keep the existing RSS publication date. Show revisions separately and update `article:modified_time` in both editions.
+
+Run `perl scripts/rebuild-feeds.pl` to refresh both committed RSS channels. Their links and thumbnails use the canonical host. GUIDs keep their original paths. Run `perl scripts/rebuild-sitemap.pl` when public HTML paths change. See [the maintenance map](docs/ARCHITECTURE.md) for mirror options and the diagram export procedure.
 
 ## Styles and browser behavior
 
-Main pages load the root `styles.css`; the OpenSearch shortcut loads `ddgnoai/styles.css`. Preserve the light palette, responsive rules, skip link, keyboard focus indicators, forced-colors support, and reduced-motion behavior. The OpenSearch XML is linked from the landing page and is not interchangeable with a page stylesheet.
+Main pages load the root `styles.css` and the OpenSearch shortcut loads `ddgnoai/styles.css`. Preserve the light and dark palettes, print styles, responsive rules, skip link, keyboard focus indicators, forced-colors support, and reduced-motion behavior. The OpenSearch landing page links to a separate XML search description.
 
 ## Validation
 
@@ -30,7 +34,7 @@ Run the existing tests with `prove -lr t` from the repository root. Consult `AGE
 
 ## Archive and deployment
 
-The scheduled or manually dispatched GitHub Actions workflow creates and signs a source archive; it does not build or deploy the site. It excludes repository documentation (all Markdown files), VCS metadata, agent instructions, development tooling, tests, caches, generated archive output, and the large `files/*.img` download. The separate [`scripts` repository](https://github.com/daviduhden/scripts/blob/main/debian/sync-website.bash) contains the Debian synchronization script used for server updates. It deploys website files from GitHub while preserving public site assets such as the disk image; its repository settings and operational steps are documented there. Do not copy a Git checkout or `.git` metadata into a public document root.
+The manually dispatched archive workflow creates and signs a source snapshot. It excludes repository documentation (all Markdown files), VCS metadata, agent instructions, development tooling, tests, caches, generated archive output and any `files/*.img` files. The separate [`scripts` repository](https://github.com/daviduhden/scripts/blob/main/debian/sync-website.bash) documents Debian server synchronization. A local deletion here does not remove a copy from a running mirror. Keep Git metadata out of the public document root.
 
 ## License
 

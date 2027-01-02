@@ -45,12 +45,20 @@ filenames. Always take the mapping from the existing files and
 Keep **structural and factual parity**, not literal wording:
 
 - the same page role and equivalent sections;
-- the same commands, code blocks, filenames, URLs, and dates;
+- the same commands, parameters, versions and dates, with localized links
+  to the corresponding documents and sections where available;
 - the same document metadata fields, localized where appropriate;
 - one `<h1>` with the same meaning, registered in `data/articles.json` for
   articles;
 - equivalent navigation items, footer license link, and language switch;
 - equivalent tables, captions, footnotes, and useful-link asides.
+
+Use a shared diagram when its labels work in both languages. Pair an English
+SVG with a `-es.svg` when the labels need translation. Translate `alt`,
+`figcaption`, `og:image:alt` and any accessible names in both cases.
+Match the first diagram's PNG to the correct language. Check the two
+boot paths, sector counts and code blocks together when revising the
+OpenBSD USB guide.
 
 Do **not** make the Spanish page a copy of the English prose. Do not replace a
 nuanced translation with machine translation or with the English text. Existing
@@ -82,15 +90,17 @@ localized anchor ids.
 
    ```html
    <a class="lang-switch" href="./slug-es.html" rel="alternate"
-      hreflang="es">Español</a>
+      hreflang="es" lang="es">Español</a>
    ```
 
-   The Spanish page links to the English file with `hreflang="en">English`.
+   The Spanish page uses `hreflang="en" lang="en">English`. The latter
+   language attribute controls the pronunciation of the visible label.
 
 8. Localize anchor ids and TOC targets. Spanish pages do not share English
    fragment ids; cross-language fragment links must be remapped explicitly.
-9. If the article was added or its title/date changed, update both
-   `blog.html` and `blog-es.html`.
+9. Keep titles, summaries, edition and revision dates in `blog.html` and
+   `blog-es.html` synchronized with the articles. Preserve older editions'
+   first dates and update `article:modified_time` for substantial revisions.
 10. Regenerate feeds and sitemap with `feeds-and-sitemaps`.
 11. Run the validation commands below and inspect both pages in a browser.
 
@@ -105,8 +115,8 @@ localized anchor ids.
   explicit decision.
 - Do not add a language switch to `ddgnoai/index.html`; it is intentionally
   English-only.
-- The templates are not public content and are excluded from the sitemap. Do not
-  treat their language switch to the home page as an article pattern.
+- The templates link to one another as manual examples. They are excluded
+  from the sitemap. Replace their switch targets when creating a public pair.
 - Tests check that a reciprocal `hreflang` string exists somewhere in the file.
   That means a nav switch alone can satisfy the test even if the head link is
   missing. Verify both manually.
@@ -161,7 +171,8 @@ prove t
   `aria-label` values should be natural Spanish on Spanish pages.
 - **Code drift.** Commands and code blocks should stay identical unless the
   platform or translation genuinely requires a difference.
-- **Blog listing drift.** The listing is manual and untested; update both files.
+- **Blog listing drift.** The listing is manual. Tests cover dates and order.
+  Review both summaries and titles alongside the generated items.
 - **Overwriting intentional differences.** Do not turn a translation into a
   duplicate of the English article.
 

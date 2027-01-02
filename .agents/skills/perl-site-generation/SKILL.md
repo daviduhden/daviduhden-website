@@ -23,15 +23,17 @@ Use `feeds-and-sitemaps` for the content-level feed/sitemap workflow and
 
 | Script | Role | Writes tracked files |
 | --- | --- | --- |
-| `scripts/rebuild-feeds.pl` | Rebuilds every detected feed from article metadata. Optional `--base-url URL`. | Yes, `feeds/*.xml` |
+| `scripts/rebuild-feeds.pl` | Rebuilds feeds with canonical links. Accepts either `--base-url URL` or `--relative-links` for mirrors. | Yes, `feeds/*.xml` |
 | `scripts/rebuild-sitemap.pl` | Rebuilds `sitemap.xml` from public HTML. | Yes, `sitemap.xml` |
 | `scripts/update-feeds.pl` | Interactive one-entry feed updater. Optional `--replace`. | Yes, feeds |
 | `scripts/validate-website.pl` | Formats, validates, checks links/spelling, and can run tests and linters. | Yes, unless `--check` or `--check-all` |
+| `scripts/validate-agent-knowledge.pl` | Checks the instruction and skill contract. | No |
 | `scripts/html2ogg.sh` | Converts one HTML file to OGG speech. Interactive. | Yes, creates `.ogg` |
-| `scripts/svg2png.sh` | Converts SVG files to PNG recursively. | Yes, creates `.png` |
+| `scripts/svg2png.sh` | Converts a single file or a directory of SVGs. | Yes, creates PNGs. Only `--replace file.svg` overwrites. |
 
-All scripts are mode `0750`; tests are mode `0640`. Invoke tests with `prove` or
-`perl`, not by executing them directly.
+Keep `scripts/SiteLinks.pm` next to the validator, including in fixtures.
+Git tracks the executable bit on entry points. Invoke tests with `prove` or
+`perl`. Local permissions depend on the checkout and umask.
 
 ## Before changing a script
 
@@ -87,7 +89,7 @@ skips `.git`, `archive`, `files`, `images`, and `t` by default.
    perlcritic scripts/*.pl
    ```
 
-   `.perlcriticrc` sets severity 3 and disables seven policies with written
+   `.perlcriticrc` sets severity 3 and disables specific policies with written
    justifications. Do not add `## no critic` suppressions without a specific
    reason.
 
@@ -112,19 +114,24 @@ skips `.git`, `archive`, `files`, `images`, and `t` by default.
 - XML escaping is single-pass. HTML entities are decoded once and re-escaped
   once; `&amp;amp;` is a bug.
 - Invalid XML character references become U+FFFD.
-- `lastBuildDate` is the newest item date, not the current time. An empty feed
-  preserves its existing `lastBuildDate`, or uses the Unix epoch if absent.
-- Item links and GUIDs stay root-relative unless `--base-url` is explicitly
-  supplied; GUIDs stay root-relative even then.
+- Preserve the first article time for ordering and `pubDate`. Use the
+  revision metadata for `atom:updated` and its maximum for `lastBuildDate`.
+  An empty feed preserves its existing `lastBuildDate`, or uses the Unix
+  epoch if absent.
+- Default channel, self, item and preview links use `https://uhden.dev`.
+  Keep the original root-relative GUIDs for all base URLs. Strip an old
+  mirror prefix before applying a new one. Check repeated runs with the
+  same prefix and transitions between URL modes.
 - Feed detection prefers `blog.xml`/`blog-es.xml` over
   `articles.xml`/`articles-es.xml` and fails when no supported feed exists.
-- Writes are atomic, preserve the existing file mode, and leave no `.tmp-*`
-  files.
+- Render all channels in memory before replacing the first file. Preserve
+  the file mode and remove temporary files on failure. Atomic replacement
+  applies to each file separately.
 
 ### Sitemap
 
-- Includes all public HTML recursively except paths under `archive/` and
-  `templates/`.
+- Prune `.git`, `archive`, `templates` and the root `tmp/` within the
+  repository. An ancestor directory called `archive` must not empty the map.
 - `index.html` becomes the directory URL; `sub/index.html` becomes `/sub/`.
 - Entries are sorted and deterministic.
 - The XML declaration is exactly `<?xml version="1.0" encoding="UTF-8"?>`.
@@ -136,6 +143,10 @@ skips `.git`, `archive`, `files`, `images`, and `t` by default.
 
 - Default mode is `--apply`, which rewrites files. Always use `--check` or
   `--check-all` in an agent workflow.
+- Keep `--noapply` read-only too. Help goes to stdout with status 0.
+  Unexpected arguments and invalid roots are usage errors. Anchor optional
+  linters to the selected root, including shell files in `.github/scripts/`
+  and workflows with either YAML extension. Propagate child process failures.
 - Exit codes are `0` for success, `2` for formatting/validation failure, and `1`
   for tooling or usage errors.
 - `--check-all` implies `--check` and internal link checking, runs `prove t/`,
@@ -143,8 +154,13 @@ skips `.git`, `archive`, `files`, `images`, and `t` by default.
 - Required tools depend on file types: `tidy` for HTML, `xmllint` for XML/SVG,
   `dprint` for CSS/JS/JSON, `jq` for JSON, `curl` for external links, and
   `hunspell` for spelling.
-- Optional `--check-all` tools are `vnu`, `stylelint`, `shellcheck`, `perlcritic`,
-  `htmltest`, and `lychee`. Missing tools are skipped, not fatal.
+- Optional `--check-all` tools include `vnu`, `stylelint`, `shellcheck`, `perlcritic`,
+  `node`, `actionlint`, `htmltest` and `lychee`. Missing tools are reported.
+- Read pinned plugins from `dprint.json`. Do not update pins during checks.
+  Keep canonical site links local, including fragments in HTML and SVG.
+  Only apply an unambiguous change to the matching attribute or CSS URL.
+  External redirects are for human review and generated links belong to
+  their source generator.
 - tidy 5.8 reports `aria-current` as a proprietary attribute. The validator
   explicitly allows only that known diagnostic; every other warning still
   fails. Do not remove `aria-current` or mute tidy warnings globally.
@@ -154,12 +170,18 @@ skips `.git`, `archive`, `files`, `images`, and `t` by default.
 
 ## Shell scripts
 
-`html2ogg.sh` uses `pandoc`, `espeak-ng`, and `ffmpeg`, asks for a language on
-stdin and uses core Perl modules to replace an ordinary `<input>.ogg`
-file only after conversion finishes. Test failures and links with stubs.
-`svg2png.sh` uses `rsvg-convert`, defaults to the current directory, writes
-500px-wide PNGs next to each SVG, and skips existing PNGs. Both are tested with
-stub binaries; the tests do not perform real media conversion.
+`html2ogg.sh` takes one HTML file, asks for a voice and checks the output
+of each of `pandoc`, `espeak-ng` and `ffmpeg`. Use a private workspace and
+core Perl modules to replace the final OGG by a same-directory rename.
+`svg2png.sh` accepts a file or directory and defaults to the current directory.
+Keep the single-line directives for widths and SVG-only artwork described in
+`docs/ARCHITECTURE.md`. Directory mode uses `find -exec ... {} +` and never
+replaces PNGs. The default width is 500, except for `logo.svg`. Keep its
+1000-pixel default aligned with the Open Graph metadata of the home and
+blog pages in both languages. Only an explicit single-file
+`--replace` may replace a PNG. Both scripts reject output symlinks, stage
+files on the destination filesystem and use traps for cleanup. Keep the
+converter stubs in `t/shell.t` isolated from installed media tools.
 
 Do not run either script as a validation step. They create files next to their
 inputs.
@@ -171,34 +193,33 @@ network access. The checker ignores curl configuration files and refuses
 proxy environment variables. Keep onion and I2P addresses out of DNS.
 `scripts/SiteLinks.pm` checks every hop, pins public DNS answers and
 allows only HTTPS redirects. Treat blocked requests as unverified.
-Only HTTPS upgrades and trailing slashes derived from the source can
-be applied automatically. Review all other proposals, including archive
-snapshots, before editing a page. Keep `t/external-links.t` offline.
+Review external links manually, even for HTTPS upgrades or a trailing slash.
+The validator never edits external URLs or sends them to archive services.
+Keep both DNS and HTTP requests simulated in link tests.
 
 ## Frequent problems
 
 - **Running generators in the repository root by accident.** They immediately
   rewrite tracked files. Use a fixture or a temporary copy unless the task is to
   regenerate.
-- **Passing `--base-url` for committed feeds.** It changes links and the Atom
-  self link, breaks the root-relative assumptions in `t/integrity.t`, and makes
-  `t/reproducible.t` fail. Commit the default relative output.
+- **Mirror overrides in tracked feeds.** Use the default canonical output.
 - **Double XML escaping.** Decode entities once, then escape once.
 - **Losing file mode.** Keep the existing `chmod` logic in the atomic writer.
 - **Leaving temporary files.** Delete the temp file on every error path.
-- **Missing `<time>`.** Feed dates fall back to file mtime and become
-  nondeterministic.
+- **Missing `<time>`.** Reject invalid or missing edition dates before
+  replacing either feed. Do not derive publication dates from file times.
 - **Assuming tests use `HEAD`.** `t/reproducible.t` copies the current working
   tree, including uncommitted changes.
 - **Expecting `perlcritic` to run.** It is optional and may be absent. Report it
   as skipped.
-- **Assuming `t/links.t` ran.** It calls `plan skip_all` when `tidy -v` fails.
-- **Testing `--replace`.** `t/update-feeds.t` does not cover `--replace`; add
-  coverage if you change it.
-- **Relying on `update-feeds.pl` metadata.** It inserts an item and then runs
-  `rebuild-feeds.pl` if the script is executable; the rebuild re-derives title,
-  description, and date from the article HTML. The article is the source of
-  truth.
+- **Assuming `t/links.t` ran.** It skips if `tidy` is absent. Its HTTP
+  scenarios replace DNS resolution in a private fixture and use a curl
+  stub on an isolated PATH with no live fallback.
+- **Interactive updates.** With the generator present, `update-feeds.pl`
+  checks the requested slugs and hands off to the generator without writing
+  intermediate XML. Standalone mode prompts for metadata. In either mode
+  duplicates require `--replace`. Preserve the existing item's date and GUID
+  and every unrelated entry. See `t/update-feeds.t` for regression cases.
 - **Modifying test sandboxing casually.** Changing `fixture` or `clone_repo` to
   use the real repository root would make write tests mutate tracked files.
 
