@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Servicios públicos | D.U.C.</title>
   <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" media=
+  "(prefers-color-scheme: light)">
+  <link rel="icon" href="./favicon-dark.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./styles.css">
   <meta name="description" content=
   "Servicios públicos operados por David Uhden Collado, con direcciones de red y notas de disponibilidad.">
@@ -39,7 +43,7 @@
 
         <li>
           <a class="lang-switch" href="./services.html" rel="alternate"
-          hreflang="en">English</a>
+          hreflang="en" lang="en">English</a>
         </li>
       </ul>
     </nav>
@@ -72,9 +76,9 @@
       cliente para conectarse por Tor a las direcciones onion o por I2P a las
       direcciones de esa red.</p>
 
-      <p><strong>Nodo remoto (RPC).</strong> En Monero GUI, abre <em>Ajustes →
-      Nodo → Nodo remoto</em> e introduce el host de RPC restringido y el
-      puerto <code>18081</code>. <a href=
+      <p><strong>Nodo remoto (RPC).</strong> En el modo avanzado de Monero GUI,
+      abre <em>Ajustes → Nodo → Nodo remoto</em> e introduce el host de RPC
+      restringido y el puerto <code>18081</code>. <a href=
       "https://web.getmonero.org/resources/user-guides/remote_node_gui.html">Guía
       oficial de Monero GUI</a>.</p>
 
@@ -88,91 +92,94 @@
       transacciones entrantes. <a href=
       "https://docs.monerolws.com/">Documentación de LWS</a>.</p>
 
-      <table>
-        <caption>
-          Direcciones públicas de Monero
-        </caption>
+      <div class="table-scroll" role="region" aria-labelledby=
+      "monero-endpoints" tabindex="0">
+        <table>
+          <caption id="monero-endpoints">
+            Direcciones públicas de Monero
+          </caption>
 
-        <thead>
-          <tr>
-            <th scope="col">Red</th>
-            <th scope="col">Servicio</th>
-            <th scope="col">Host / dirección</th>
-            <th scope="col">Puerto(s)</th>
-          </tr>
-        </thead>
+          <thead>
+            <tr>
+              <th scope="col">Red</th>
+              <th scope="col">Servicio</th>
+              <th scope="col">Host / dirección</th>
+              <th scope="col">Puertos</th>
+            </tr>
+          </thead>
 
-        <tbody>
-          <tr>
-            <td>Red clara</td>
-            <td>Nodo Monero (P2P)</td>
-            <td><code>uhden.dev</code>
-            </td>
-            <td>18080/tcp</td>
-          </tr>
+          <tbody>
+            <tr>
+              <td>Red clara</td>
+              <th scope="row">Nodo Monero (P2P)</th>
+              <td><code>uhden.dev</code>
+              </td>
+              <td>18080/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Red clara</td>
-            <td>Nodo Monero (RPC restringido)</td>
-            <td><code>uhden.dev</code>
-            </td>
-            <td>18081/tcp</td>
-          </tr>
+            <tr>
+              <td>Red clara</td>
+              <th scope="row">Nodo Monero (RPC restringido)</th>
+              <td><code>uhden.dev</code>
+              </td>
+              <td>18081/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Red Tor</td>
-            <td>Nodo Monero</td>
-            <td>
-            <code>e2peqi5qubruqepucf7cvtbbgo6hjeo3b5puz2zesonujqdfhcw7m4ad.onion</code>
-            </td>
-            <td>18080/tcp, 18081/tcp</td>
-          </tr>
+            <tr>
+              <td>Red Tor</td>
+              <th scope="row">Nodo Monero</th>
+              <td>
+              <code>e2peqi5qubruqepucf7cvtbbgo6hjeo3b5puz2zesonujqdfhcw7m4ad.onion</code>
+              </td>
+              <td>18080/tcp, 18081/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Red I2P</td>
-            <td>Nodo Monero (P2P)</td>
-            <td>
-            <code>fvpgmgljmcbvaqxofj5dxxpzu2vmk4x3q63i5gkyjfv3g4asoweq.b32.i2p</code>
-            </td>
-            <td>18080/tcp</td>
-          </tr>
+            <tr>
+              <td>Red I2P</td>
+              <th scope="row">Nodo Monero (P2P)</th>
+              <td>
+              <code>fvpgmgljmcbvaqxofj5dxxpzu2vmk4x3q63i5gkyjfv3g4asoweq.b32.i2p</code>
+              </td>
+              <td>18080/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Red I2P</td>
-            <td>Nodo Monero (RPC restringido)</td>
-            <td>
-            <code>wodpx62tsejzh4ewd6kk2waoyggcb7jppenhfydudmf7f2cx2g7q.b32.i2p</code>
-            </td>
-            <td>18081/tcp</td>
-          </tr>
+            <tr>
+              <td>Red I2P</td>
+              <th scope="row">Nodo Monero (RPC restringido)</th>
+              <td>
+              <code>wodpx62tsejzh4ewd6kk2waoyggcb7jppenhfydudmf7f2cx2g7q.b32.i2p</code>
+              </td>
+              <td>18081/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Red clara</td>
-            <td>Monero LWS</td>
-            <td><code>uhden.dev</code>
-            </td>
-            <td>8443/tcp</td>
-          </tr>
+            <tr>
+              <td>Red clara</td>
+              <th scope="row">Monero LWS</th>
+              <td><code>uhden.dev</code>
+              </td>
+              <td>8443/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Red Tor</td>
-            <td>Monero LWS</td>
-            <td>
-            <code>lugkzzj2hjebopumujdjpux4gfv62kaxplm74slukaztztnxd4a3uuyd.onion</code>
-            </td>
-            <td>8443/tcp</td>
-          </tr>
+            <tr>
+              <td>Red Tor</td>
+              <th scope="row">Monero LWS</th>
+              <td>
+              <code>lugkzzj2hjebopumujdjpux4gfv62kaxplm74slukaztztnxd4a3uuyd.onion</code>
+              </td>
+              <td>8443/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Red I2P</td>
-            <td>Monero LWS</td>
-            <td>
-            <code>pifqig6m2ic4gnccyhuclm25nvpbqw3oj7gra3jwocshfd5ai3xa.b32.i2p</code>
-            </td>
-            <td>8443/tcp</td>
-          </tr>
-        </tbody>
-      </table>
+            <tr>
+              <td>Red I2P</td>
+              <th scope="row">Monero LWS</th>
+              <td>
+              <code>pifqig6m2ic4gnccyhuclm25nvpbqw3oj7gra3jwocshfd5ai3xa.b32.i2p</code>
+              </td>
+              <td>8443/tcp</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="simplex-chat">
@@ -318,7 +325,7 @@
     <p><strong><a href="./licencia.html" rel="license">LICENCIA</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

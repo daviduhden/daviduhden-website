@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Public services | D.U.C.</title>
   <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" sizes="any" media=
+  "(prefers-color-scheme: light)">
+  <link rel="icon" href="./favicon-dark.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./styles.css">
   <meta name="description" content=
   "Public service endpoints operated by David Uhden Collado, including network addresses and availability notes.">
@@ -39,7 +43,7 @@
 
         <li>
           <a class="lang-switch" href="./servicios.html" rel="alternate"
-          hreflang="es">Español</a>
+          hreflang="es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -71,9 +75,9 @@
       your client to connect through Tor for onion addresses or through I2P for
       I2P addresses.</p>
 
-      <p><strong>Remote node (RPC).</strong> In Monero GUI, open <em>Settings →
-      Node → Remote node</em> and enter the restricted RPC host and port
-      <code>18081</code>. <a href=
+      <p><strong>Remote node (RPC).</strong> In Monero GUI's advanced mode,
+      open <em>Settings → Node → Remote node</em> and enter the restricted RPC
+      host and port <code>18081</code>. <a href=
       "https://web.getmonero.org/resources/user-guides/remote_node_gui.html">Official
       Monero GUI guide</a>.</p>
 
@@ -86,91 +90,94 @@
       the server uses your private view key to find incoming transactions.
       <a href="https://docs.monerolws.com/">LWS documentation</a>.</p>
 
-      <table>
-        <caption>
-          Public Monero endpoints
-        </caption>
+      <div class="table-scroll" role="region" aria-labelledby=
+      "monero-endpoints" tabindex="0">
+        <table>
+          <caption id="monero-endpoints">
+            Public Monero endpoints
+          </caption>
 
-        <thead>
-          <tr>
-            <th scope="col">Network</th>
-            <th scope="col">Service</th>
-            <th scope="col">Host / address</th>
-            <th scope="col">Port(s)</th>
-          </tr>
-        </thead>
+          <thead>
+            <tr>
+              <th scope="col">Network</th>
+              <th scope="col">Service</th>
+              <th scope="col">Host / address</th>
+              <th scope="col">Ports</th>
+            </tr>
+          </thead>
 
-        <tbody>
-          <tr>
-            <td>Clearnet</td>
-            <td>Monero node (P2P)</td>
-            <td><code>uhden.dev</code>
-            </td>
-            <td>18080/tcp</td>
-          </tr>
+          <tbody>
+            <tr>
+              <td>Clearnet</td>
+              <th scope="row">Monero node (P2P)</th>
+              <td><code>uhden.dev</code>
+              </td>
+              <td>18080/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Clearnet</td>
-            <td>Monero node (restricted RPC)</td>
-            <td><code>uhden.dev</code>
-            </td>
-            <td>18081/tcp</td>
-          </tr>
+            <tr>
+              <td>Clearnet</td>
+              <th scope="row">Monero node (restricted RPC)</th>
+              <td><code>uhden.dev</code>
+              </td>
+              <td>18081/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Tor</td>
-            <td>Monero node</td>
-            <td>
-            <code>e2peqi5qubruqepucf7cvtbbgo6hjeo3b5puz2zesonujqdfhcw7m4ad.onion</code>
-            </td>
-            <td>18080/tcp, 18081/tcp</td>
-          </tr>
+            <tr>
+              <td>Tor</td>
+              <th scope="row">Monero node</th>
+              <td>
+              <code>e2peqi5qubruqepucf7cvtbbgo6hjeo3b5puz2zesonujqdfhcw7m4ad.onion</code>
+              </td>
+              <td>18080/tcp, 18081/tcp</td>
+            </tr>
 
-          <tr>
-            <td>I2P</td>
-            <td>Monero node (P2P)</td>
-            <td>
-            <code>fvpgmgljmcbvaqxofj5dxxpzu2vmk4x3q63i5gkyjfv3g4asoweq.b32.i2p</code>
-            </td>
-            <td>18080/tcp</td>
-          </tr>
+            <tr>
+              <td>I2P</td>
+              <th scope="row">Monero node (P2P)</th>
+              <td>
+              <code>fvpgmgljmcbvaqxofj5dxxpzu2vmk4x3q63i5gkyjfv3g4asoweq.b32.i2p</code>
+              </td>
+              <td>18080/tcp</td>
+            </tr>
 
-          <tr>
-            <td>I2P</td>
-            <td>Monero node (restricted RPC)</td>
-            <td>
-            <code>wodpx62tsejzh4ewd6kk2waoyggcb7jppenhfydudmf7f2cx2g7q.b32.i2p</code>
-            </td>
-            <td>18081/tcp</td>
-          </tr>
+            <tr>
+              <td>I2P</td>
+              <th scope="row">Monero node (restricted RPC)</th>
+              <td>
+              <code>wodpx62tsejzh4ewd6kk2waoyggcb7jppenhfydudmf7f2cx2g7q.b32.i2p</code>
+              </td>
+              <td>18081/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Clearnet</td>
-            <td>Monero LWS</td>
-            <td><code>uhden.dev</code>
-            </td>
-            <td>8443/tcp</td>
-          </tr>
+            <tr>
+              <td>Clearnet</td>
+              <th scope="row">Monero LWS</th>
+              <td><code>uhden.dev</code>
+              </td>
+              <td>8443/tcp</td>
+            </tr>
 
-          <tr>
-            <td>Tor</td>
-            <td>Monero LWS</td>
-            <td>
-            <code>lugkzzj2hjebopumujdjpux4gfv62kaxplm74slukaztztnxd4a3uuyd.onion</code>
-            </td>
-            <td>8443/tcp</td>
-          </tr>
+            <tr>
+              <td>Tor</td>
+              <th scope="row">Monero LWS</th>
+              <td>
+              <code>lugkzzj2hjebopumujdjpux4gfv62kaxplm74slukaztztnxd4a3uuyd.onion</code>
+              </td>
+              <td>8443/tcp</td>
+            </tr>
 
-          <tr>
-            <td>I2P</td>
-            <td>Monero LWS</td>
-            <td>
-            <code>pifqig6m2ic4gnccyhuclm25nvpbqw3oj7gra3jwocshfd5ai3xa.b32.i2p</code>
-            </td>
-            <td>8443/tcp</td>
-          </tr>
-        </tbody>
-      </table>
+            <tr>
+              <td>I2P</td>
+              <th scope="row">Monero LWS</th>
+              <td>
+              <code>pifqig6m2ic4gnccyhuclm25nvpbqw3oj7gra3jwocshfd5ai3xa.b32.i2p</code>
+              </td>
+              <td>8443/tcp</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section id="simplex-chat">
@@ -309,7 +316,7 @@
     <p><strong><a href="./license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>
