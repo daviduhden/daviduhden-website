@@ -6,20 +6,37 @@
   <title>OpenBSD: Security Through Simplicity and System Design | David Uhden
   Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="Articles RSS" href=
   "./../feeds/blog.xml">
   <meta name="description" content=
-  "OpenBSD treats security as a system property through minimal defaults, proactive auditing, layered mitigations, and focused base-system implementations.">
+  "How OpenBSD limits what a process can do, from a file reader using pledge and unveil to a mail server delivering one message to two recipients.">
   <link rel="canonical" href="https://uhden.dev/articles/openbsd.html">
   <link rel="alternate" hreflang="es" href=
   "https://uhden.dev/articles/openbsd-es.html">
   <meta property="og:title" content=
   "OpenBSD: Security Through Simplicity and System Design | David Uhden Collado">
   <meta property="og:description" content=
-  "OpenBSD treats security as a system property through minimal defaults, proactive auditing, layered mitigations, and focused base-system implementations.">
+  "How OpenBSD limits what a process can do, from a file reader using pledge and unveil to a mail server delivering one message to two recipients.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uhden.dev/articles/openbsd.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Operating Systems">
+  <meta property="article:published_time" content="2025-03-06">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content=
+  "https://uhden.dev/images/openbsd-pledge.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "The process limits lookups to /etc/hosts, opens it read-only, drops rpath, then reads from the open descriptor.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Skip to main content</a>
@@ -44,7 +61,7 @@
 
         <li>
           <a class="lang-switch" href="./openbsd-es.html" rel="alternate"
-          hreflang="es">Español</a>
+          hreflang="es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -57,12 +74,13 @@
 
         <h1>OpenBSD: Security Through Simplicity and System Design</h1>
 
-        <p class="meta">By David Uhden Collado - Updated <time datetime=
-        "2026-08-28">August 28, 2026</time></p>
+        <p class="meta">By David Uhden Collado<br>
+        Edition of <time datetime="2026-08-28">August 28, 2026</time> · Revised
+        <time datetime="2027-01-02">January 2, 2027</time></p>
 
-        <p class="lede">OpenBSD treats security as a system property through
-        minimal defaults, proactive auditing, layered mitigations, and focused
-        base-system implementations.</p>
+        <p class="lede">A web server needs to read a public page. Why should
+        the process handling the request be able to read the rest of the
+        machine's files?</p>
       </header>
 
       <nav class="toc" aria-label="Table of contents">
@@ -70,67 +88,64 @@
 
         <ol>
           <li>
-            <a href="#openbsd-philosophy">A Philosophy of Security and
-            Simplicity</a>
+            <a href="#openbsd-philosophy">Security Through Simplicity</a>
           </li>
 
           <li>
-            <a href="#openbsd-innovations">Proactive Defenses and Exploit
-            Mitigations</a>
+            <a href="#openbsd-innovations">How <code>pledge</code> and
+            <code>unveil</code> Work Together</a>
           </li>
 
           <li>
-            <a href="#openbsd-defaults">Secure Defaults and Tooling in
-            Practice</a>
+            <a href="#openbsd-defaults">What a Release Signature Covers</a>
           </li>
 
           <li>
-            <a href="#openbsd-security-checks"><code>security(8)</code> and
-            Daily System Checks</a>
+            <a href="#openbsd-security-checks">Reading the Daily Security
+            Report</a>
           </li>
 
           <li>
-            <a href="#openbsd-hardening">Hardening Beyond the Obvious:
-            Randomization and Memory Safety</a>
+            <a href="#openbsd-hardening">Memory Protection and
+            Randomization</a>
           </li>
 
           <li>
-            <a href="#openbsd-services">Control of the Base System and Its
-            Implementations</a>
+            <a href="#openbsd-services">When to Replace a Program</a>
           </li>
 
           <li>
-            <a href="#openbsd-crypto">Purpose-Built and Maintained
-            Components</a>
+            <a href="#openbsd-crypto">What LibreSSL and OpenSSH Protect</a>
           </li>
 
           <li>
-            <a href="#openbsd-init"><code>init(8)</code> and
-            <code>rcctl(8)</code>: Explicit Service Control</a>
+            <a href="#openbsd-routing">How OpenBGPD Checks Route Origins</a>
           </li>
 
           <li>
-            <a href="#openbsd-cron"><code>cron(8)</code>: Explicit, Checked
-            Scheduling</a>
+            <a href="#openbsd-init">Service Configuration and Running
+            Processes</a>
           </li>
 
           <li>
-            <a href="#openbsd-opensmtpd"><code>smtpd(8)</code>: Privilege
-            Separation as Architecture</a>
+            <a href="#openbsd-cron">How <code>cron</code> Runs a Job</a>
           </li>
 
           <li>
-            <a href="#openbsd-vmm"><code>vmm(4)</code>/<code>vmd(8)</code>: A
-            Narrow Hypervisor</a>
+            <a href="#openbsd-opensmtpd">Privilege Separation in OpenSMTPD</a>
           </li>
 
           <li>
-            <a href="#openbsd-openrsync"><code>openrsync(1)</code>:
-            Compatibility Without Importing rsync</a>
+            <a href="#openbsd-vmm">What the Hypervisor Entrusts to Each
+            Process</a>
           </li>
 
           <li>
-            <a href="#openbsd-integration">Auditing, Secure Coding, and
+            <a href="#openbsd-openrsync">How Far rsync Compatibility Goes</a>
+          </li>
+
+          <li>
+            <a href="#openbsd-integration">Auditing Code and Its
             Documentation</a>
           </li>
 
@@ -140,519 +155,744 @@
         </ol>
       </nav>
 
-      <p>OpenBSD is a UNIX-like operating system derived from 4.4BSD, but its
-      security model is more than a collection of hardening settings. The
-      project treats security as a property of the whole system: keep the base
-      understandable, disable unnecessary services, audit critical code, adopt
-      conservative interfaces, and contain bugs that survive review.</p>
+      <p id="openbsd-base">OpenBSD is a Unix-like operating system derived from
+      4.4BSD. The project treats security as a property of the whole system.
+      Its developers can introduce a restriction in the kernel, apply it to a
+      program in the base system, and document both changes in the same source
+      tree. The base includes the kernel, libraries, and utilities that the
+      project ships together.</p>
+
+      <p>Consider a daemon, a program that runs in the background to provide a
+      service. Even after a careful audit, a daemon may mishandle a request
+      from a stranger. What can it still do on that person's behalf?</p>
+
+      <p>The examples here refer to <a href=
+      "https://www.openbsd.org/80.html">OpenBSD 8.0</a>, released on October
+      20, 2026. A number in parentheses identifies a manual section. For
+      instance, <code>httpd(8)</code> describes the web server and
+      <code>httpd.conf(5)</code> describes its configuration file.</p>
 
       <section>
-        <h2 id="openbsd-philosophy">A Philosophy of Security and
-        Simplicity</h2>
-
-        <p>OpenBSD adheres closely to the Unix philosophy, producing a system
-        that is straightforward to install and configure without compromising
-        security. Its <a href=
-        "https://www.openbsd.org/security.html">secure-by-default policy</a>
-        leaves nonessential services disabled. This "less is more" approach
-        asks administrators to enable only what they need, reducing both
-        remotely reachable code and opportunities for misconfiguration.</p>
-
-        <p>Simplicity is a security property in this design: fewer mechanisms,
-        dependencies, and compatibility paths leave less behavior to
-        understand, test, and audit. OpenBSD omits features or replaces a
-        component when that choice leaves a clearer, more maintainable
-        system.</p>
-
-        <p>OpenBSD configuration files use compact, readable syntax, and the
-        manual pages document each option in detail. Missing or incorrect
-        documentation is a defect because administrators cannot secure behavior
-        they cannot identify and configure correctly.</p>
-      </section>
-
-      <section>
-        <h2 id="openbsd-innovations">Proactive Defenses and Exploit
-        Mitigations</h2>
-
-        <p>OpenBSD combines that restraint with proactive defenses. The
-        project's audit process repeatedly examines critical components for
-        ordinary correctness bugs, including bugs whose exploitability is not
-        yet known. It also develops mitigations that limit what a successful
-        memory-corruption bug can achieve. These layers include:</p>
-
-        <ul>
-          <li><strong>W^X policy:</strong> OpenBSD strictly enforces the rule
-          that writable memory must not also be executable. Exceptions for
-          programs that require writable executable mappings must be explicit
-          in both the executable and the filesystem mount policy.</li>
-
-          <li><strong>Stack protections and SROP mitigations:</strong> Stack
-          protections detect corruption, while SROP defenses restrict forged
-          signal-return state. Both remove routes from a memory-corruption bug
-          to control-flow hijacking.</li>
-
-          <li><strong><code>bcrypt(3)</code> for passwords:</strong> The
-          Blowfish-based password hash has a configurable work factor, making
-          offline password guessing deliberately expensive without relying on a
-          fast general-purpose hash.</li>
-
-          <li><strong>Application sandboxing:</strong> <code>pledge(2)</code>
-          restricts which classes of system operations a process may request,
-          while <code>unveil(2)</code> restricts which filesystem paths it can
-          see. Applying both to base programs limits the damage available after
-          a compromise.</li>
-        </ul>
-
-        <p>OpenBSD layers these mitigations with narrow privileges,
-        conservative defaults, and code review. Each layer removes an exploit
-        path or limits the authority available after another layer fails.</p>
-      </section>
-
-      <section>
-        <h2 id="openbsd-defaults">Secure Defaults and Tooling in Practice</h2>
-
-        <p>OpenBSD's security posture is not limited to exploit mitigations. It
-        also emphasizes secure defaults, small auditable utilities, and tight
-        integration between the kernel and base userland. These choices reduce
-        reachable code and administrative complexity before any post-install
-        hardening.</p>
-
-        <p>Several mechanisms and base tools commonly cited in security
-        discussions are:</p>
-
-        <ul>
-          <li><strong>KARL (Kernel Address Randomized Link):</strong> After
-          each boot, <code>reorder_kernel(8)</code> relinks the kernel's object
-          files in randomized order for the next boot. This changes internal
-          code, data, and gadget locations rather than only the kernel's load
-          address.</li>
-
-          <li><strong>Boot-time relinking of core libraries:</strong> OpenBSD
-          randomizes the object order of key shared libraries at boot, reducing
-          predictability for attacks that depend on fixed offsets.</li>
-
-          <li><strong><code>arc4random(3)</code> and
-          <code>getentropy(2)</code>:</strong> These interfaces provide random
-          data without requiring each caller to manage a pseudorandom generator
-          and are used consistently across the base system.</li>
-
-          <li><strong><code>signify(1)</code>:</strong> A simple signing and
-          verification tool used for release artifacts and binary patches,
-          reinforcing integrity checks as part of normal administration.</li>
-
-          <li><strong><code>doas(1)</code>:</strong> A compact
-          privilege-escalation tool designed to be easy to audit and easy to
-          configure for common administrative workflows.</li>
-
-          <li><strong><code>pf(4)</code> and privilege separation:</strong> The
-          stateful packet filter complements a long-standing practice of
-          splitting daemons into processes with narrowly assigned privileges,
-          limiting the authority retained after one process is
-          compromised.</li>
-        </ul>
-
-        <p>Continuous auditing and precise manual pages make security-relevant
-        behavior inspectable: configuration is explicit, defaults are
-        intentional, and administration relies on documented primitives instead
-        of opaque layers.</p>
-      </section>
-
-      <section>
-        <h2 id="openbsd-security-checks"><code>security(8)</code> and Daily
-        System Checks</h2>
-
-        <p>OpenBSD includes <a href=
-        "https://man.openbsd.org/security"><code>security(8)</code></a>, a
-        script run by <code>daily(8)</code> that looks for signs of common
-        security weaknesses and mails any output to root. Among other things,
-        it checks account databases, home directories and dotfile permissions,
-        changes to files listed in <code>/etc/changelist</code>, mounted-disk
-        labels and partition tables, package changes, and selected network
-        configuration permissions.</p>
-
-        <p>The manual deliberately describes it as a security aid rather than
-        complete protection. Its value lies in making obvious weaknesses and
-        unexpected system changes visible, provided an administrator reviews
-        the daily reports and maintains the files being monitored.</p>
-      </section>
-
-      <section>
-        <h2 id="openbsd-hardening">Hardening Beyond the Obvious: Randomization
-        and Memory Safety</h2>
-
-        <p>Beyond well-known mitigations, OpenBSD has long invested in
-        techniques that make exploitation less reliable by reducing
-        predictability in both userland and kernel space. These measures are
-        most effective in combination: even when attackers gain partial
-        information, each added layer raises the cost of building a reliable
-        exploit chain.</p>
-
-        <ul>
-          <li><strong>Address-space and layout randomization:</strong> Multiple
-          layers of randomization are used to make code- and data-targeting
-          techniques less repeatable across reboots and across machines.</li>
-
-          <li><strong>Kernel randomization (KARL):</strong> Each relinked
-          kernel has a different internal object layout, denying exploits the
-          stable relative offsets of one fixed kernel build.</li>
-
-          <li><strong>PID randomization:</strong> Process identifiers can be
-          less predictable, reducing the value of attacks that rely on guessing
-          process IDs.</li>
-
-          <li><strong>Safer libc primitives:</strong> Functions such as
-          <code>freezero(3)</code> and <code>recallocarray(3)</code> are
-          designed to help developers and system components handle sensitive
-          data and allocation patterns more safely.</li>
-
-          <li><strong>Allocator hardening and diagnostics:</strong> OpenBSD's
-          malloc implementation combines exploit resistance with diagnostics
-          that expose classes of memory errors during development and
-          debugging.</li>
-        </ul>
-
-        <p>OpenBSD exposes runtime controls through documented interfaces,
-        principally sysctls and configuration files. The active policy remains
-        inspectable instead of being hidden in implicit state.</p>
-      </section>
-
-      <section>
-        <h2 id="openbsd-services">Control of the Base System and Its
-        Implementations</h2>
-
-        <p>OpenBSD develops the kernel and base userland in one source tree.
-        This unified tree carries a new kernel restriction into system
-        utilities, a privilege-separation refactoring into a daemon, and the
-        matching changes into its configuration and manual. Administrators
-        receive a coherent base rather than a collection of independently
-        assembled upstream components.</p>
-
-        <p>The project also maintains an unusual amount of commonly used
-        software itself. OpenBSD chooses among writing, importing, forking, and
-        substantially adapting a component according to interface clarity,
-        maintenance burden, integration, and license suitability. The project's
-        own <a href="https://www.openbsd.org/innovations.html">list of software
-        and ideas</a> shows the extent of this work.</p>
-
-        <p>The security value comes from the design method: remove unnecessary
-        behavior, keep critical code within the project's review process, and
-        apply the same defensive primitives consistently. Size contributes only
-        when the resulting component remains correct, maintained, and suitable
-        for the job.</p>
-
-        <p>OpenBSD developer Ted Unangst has described this practice as an
-        attempt to reduce <a href=
-        "https://www.undeadly.org/cgi?action=article;sid=20150701074917">future
-        bugs and maintenance problems</a>, not as a way to erase known bugs by
-        rewriting code. A rewrite discards obscure lessons unless its
-        developers recover them. Its advantage must therefore come from a
-        deliberately narrower scope and from code the project expects to
-        understand and maintain over time.</p>
-      </section>
-
-      <section>
-        <h2 id="openbsd-crypto">Purpose-Built and Maintained Components</h2>
-
-        <p>These examples distinguish the engineering reasons for controlling
-        an implementation without turning the base system into an
-        indiscriminate catalog of OpenBSD projects:</p>
-
-        <ul>
-          <li><strong><a href=
-          "https://www.openbsd.org/papers/httpd-asiabsdcon2015.pdf"><code>httpd(8)</code></a>:</strong>
-          OpenBSD replaced nginx in base after local hardening patches, a
-          growing codebase, custom allocators, and duplicated library routines
-          made integration and review difficult. The replacement concentrates
-          on static files, FastCGI, and TLS, and runs chrooted with privilege
-          separation. Its value is not size alone, but that it uses OpenBSD's
-          libc defenses and common daemon architecture directly.</li>
-
-          <li><strong><a href=
-          "https://man.openbsd.org/doas.conf"><code>doas(1)</code></a>:</strong>
-          Its compact <code>permit</code>/<code>deny</code> grammar matches an
-          identity, target user, command, and exact arguments, while the
-          program constructs a controlled environment by default. This keeps
-          privilege policy explicit and reviewable; it does not make a careless
-          rule safe.</li>
-
-          <li><strong><a href=
-          "https://www.openbsd.org/papers/bsdcan-signify.html"><code>signify(1)</code></a>:</strong>
-          This compact tool addresses release and package signature
-          verification with a narrow command-line interface and a deliberately
-          limited role, avoiding the need to place a general-purpose OpenPGP
-          implementation in base.</li>
-
-          <li><strong><a href=
-          "https://www.opensmtpd.org/goals.html">OpenSMTPD</a>:</strong> Its
-          lean scope is reinforced by process-level compartmentalization and
-          external extension APIs. Optional dependencies remain outside the
-          daemon core and its address space.</li>
-
-          <li><strong><a href=
-          "https://www.libressl.org/goals.html">LibreSSL</a>:</strong> OpenBSD
-          forked OpenSSL in 2014 and set out to modernize the code, make it
-          easier to audit and repair, and remove obsolete or broken features
-          and platform support. These maintainability goals reduce the code and
-          compatibility paths that require security review.</li>
-
-          <li><strong>OpenSSH:</strong> OpenBSD maintains this widely deployed
-          remote-access suite and used it to introduce privilege separation.
-          Ports of OpenSSH carry that base-system engineering to other
-          platforms.</li>
-
-          <li><strong><a href="https://www.openbgpd.org/">OpenBGPD</a> and
-          <a href="https://www.rpki-client.org/">rpki-client</a>:</strong>
-          OpenBGPD implements BGP, the protocol through which autonomous
-          systems and large networks exchange routing information. An ISP, for
-          example, can learn which networks are reachable through its peers and
-          upstream providers while advertising the prefixes it can reach.
-          rpki-client is an RPKI relying-party implementation: it downloads and
-          cryptographically validates RPKI data, allowing routing software such
-          as OpenBGPD to perform Route Origin Validation. With the available
-          ROAs, an announcement's origin can then be classified as Valid,
-          Invalid, or NotFound. These tools help operators detect erroneous
-          origin announcements, configuration mistakes, and some route hijacks.
-          Origin validation does not cryptographically validate the complete AS
-          path or make BGP universally secure. OpenBGPD and rpki-client are not
-          the only BGP and RPKI implementations, but they are a substantial
-          OpenBSD contribution to more reliable, secure Internet routing;
-          OpenBSD developers also participate in developing and implementing
-          relevant open standards.</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2 id="openbsd-init"><code>init(8)</code> and <code>rcctl(8)</code>:
-        Explicit Service Control</h2>
-
-        <p>OpenBSD keeps the layers of system startup distinct. The small
-        <a href="https://man.openbsd.org/init"><code>init(8)</code></a> process
-        enters multi-user mode, manages terminal logins, and handles the
-        transition to shutdown or single-user mode. It invokes the documented
-        <a href="https://man.openbsd.org/rc"><code>rc(8)</code> startup
-        script</a>, which performs system housekeeping and starts the daemons
-        selected through <code>rc.conf(8)</code>. Individual
-        <code>rc.d(8)</code> scripts provide a common start, stop, reload,
-        restart, check, and configuration-test interface.</p>
-
-        <p><a href="https://man.openbsd.org/rcctl"><code>rcctl(8)</code></a> is
-        not an init system or a resident service supervisor. It is a small
-        front end that records local choices in <code>/etc/rc.conf.local</code>
-        and invokes those existing <code>rc.d(8)</code> controls. An
-        administrator can explicitly enable a daemon, set its arguments, user,
-        login class, routing table, working directory, logging, or timeout,
-        test its configuration, and list enabled-but-failed or
-        disabled-but-running services.</p>
-
-        <p>Daemon enablement is represented explicitly in configuration, site
-        overrides remain in one upgrade-safe text file, and a daemon's
-        configured identity and resource class are easy to inspect. During
-        startup, <code>rc(8)</code> also follows a visible sequence that
-        includes setting the kernel securelevel and randomized relinking. The
-        small control plane adds little hidden state and exposes unnecessary or
-        misconfigured services to direct inspection.</p>
-      </section>
-
-      <section>
-        <h2 id="openbsd-cron"><code>cron(8)</code>: Explicit, Checked
-        Scheduling</h2>
-
-        <p>Not every component maintained by OpenBSD was written from scratch.
-        Its <a href="https://man.openbsd.org/cron"><code>cron(8)</code></a>
-        descends from Paul Vixie's implementation, but OpenBSD keeps an
-        integrated version in the base system. Keeping it in base lets OpenBSD
-        audit and adapt suitable imported code instead of replacing it merely
-        for the sake of novelty.</p>
-
-        <p>The scheduler treats its inputs as privileged configuration. It
-        ignores user crontabs unless their mode is <code>0600</code>, and
-        <code>/etc/crontab</code> must not be writable by anyone except root or
-        carry execute, set-ID, or sticky bits. The <a href=
-        "https://man.openbsd.org/crontab.1"><code>crontab(1)</code></a>
-        utility's <code>cron.allow</code> and <code>cron.deny</code> files
-        control who may install user crontabs, and access fails closed if they
-        cannot be read. In the <a href=
-        "https://cvsweb.openbsd.org/src/usr.sbin/cron/cron.c">maintained daemon
-        source</a>, <code>pledge(2)</code> restricts the scheduler's permitted
-        operations. The <a href=
-        "https://cvsweb.openbsd.org/src/usr.sbin/cron/do_command.c">job setup
-        code</a> establishes the owner's login class and credentials and checks
-        account approval before executing the command.</p>
+        <h2 id="openbsd-philosophy">Security Through Simplicity</h2>
 
         <p>OpenBSD's <a href=
-        "https://man.openbsd.org/crontab.5"><code>crontab(5)</code> format</a>
-        adds focused operational controls rather than a separate scheduling
-        framework. A <code>~</code> range chooses a stable random offset when
-        the table is loaded to spread simultaneous starts, while
-        <code>-s</code> prevents overlapping instances of the same entry. These
-        two controls reduce load spikes, races, and accidental concurrent
-        access to shared state. They do not sandbox the scheduled command: a
-        job intentionally runs with its owner's authority and must still be
-        secured like any other command.</p>
+        "https://www.openbsd.org/security.html">secure-by-default policy</a>
+        leaves nonessential services disabled. A desktop machine can have a web
+        server installed without listening for HTTP requests. An administrator
+        who enables it has a new decision to make. Which files should it
+        serve?</p>
+
+        <p>Consider a static site. By default, OpenBSD's <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/httpd.conf.5"><code>httpd</code>
+        uses <code>/var/www</code> as its <code>chroot</code> directory</a>. A
+        worker looking up <code>/htdocs/index.html</code> inside that directory
+        sees the file the administrator knows as
+        <code>/var/www/htdocs/index.html</code>. This leaves the rest of the
+        host's directory tree outside ordinary absolute path lookups. A
+        confidential draft copied into the public document tree would still be
+        in the wrong place.</p>
+
+        <p>Each restriction answers a different question. The <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/pf.4">packet filter</a> decides
+        which traffic may pass. The server configuration maps requests to
+        documents. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/chroot.2"><code>chroot(2)</code></a>
+        changes where an absolute path starts. The worker's account and file
+        permissions still matter, as do the files it already has open. Adding a
+        FastCGI application introduces another process whose access needs a
+        separate review.</p>
+
+        <p>This is where the <a href="./unix.html">Unix philosophy</a> has a
+        practical bearing on security. A useful division of labor makes it
+        possible to give each part of a program only the authority its work
+        requires.</p>
       </section>
 
       <section>
-        <h2 id="openbsd-opensmtpd"><code>smtpd(8)</code>: Privilege Separation
-        as Architecture</h2>
+        <h2 id="openbsd-innovations">How <code>pledge</code> and
+        <code>unveil</code> Work Together</h2>
 
-        <p><a href="https://www.openbsd.org/opensmtpd/">OpenSMTPD</a> was
-        written as an ISC-licensed SMTP implementation after its developers
-        were dissatisfied with the available alternatives. Its <a href=
-        "https://www.opensmtpd.org/goals.html">published goals</a> join three
-        requirements: strict validation and privilege separation, reliable
-        handling of every accepted message, and a lean implementation aimed at
-        common rather than obscure use cases. A readable configuration language
-        is part of those goals because an MTA that is easy to misconfigure is
-        not operationally secure.</p>
+        <p>A program often needs more privileges at startup than it does later.
+        Suppose a utility reads <code>/etc/hosts</code> and counts newline
+        characters. It only needs to look up that pathname once. After a
+        successful <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/open.2"><code>open</code></a>, it
+        can read from a file descriptor, the number the kernel returned to
+        identify the open file.</p>
 
-        <p>The difference is architectural. In a <a href=
-        "https://www.openbsd.org/papers/eurobsdcon2017-opensmtpd.pdf">developer
-        presentation</a>, OpenSMTPD is described as a set of processes with
-        well-defined tasks rather than one daemon in which every subsystem has
-        every privilege. Workers communicate through <code>imsg(3)</code>
-        instead of shared memory; privileged work is concentrated in the
-        parent, most other processes are unprivileged and chrooted, and the
-        queue uses a separate account. <code>pledge(2)</code> restricts each
-        worker's allowed operations, while re-execution gives child processes
-        memory layouts independent of the initial parent.</p>
+        <p>Two OpenBSD system calls express the distinction. With <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/unveil.2"><code>unveil(2)</code></a>,
+        introduced in 6.4, the program specifies the paths it needs and the
+        operations it may perform on them. The first call hides other paths
+        from ordinary file operations. Passing two null pointers locks the
+        rules. None of this grants access that the file's permissions would
+        deny.</p>
 
-        <p>OpenSMTPD does not have to absorb every database or directory client
-        into that trusted core. The current <a href=
-        "https://man.openbsd.org/smtpd-tables"><code>smtpd-tables(7)</code>
-        API</a> runs lookup backends as standalone processes outside
-        <code>smtpd(8)</code>'s address space and allows them to use separately
-        configured accounts. This is how minimalism and extensibility reinforce
-        each other: site-specific dependencies remain available without giving
-        them the daemon's full privileges or making them part of its
-        memory-safety boundary.</p>
+        <p>With <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/pledge.2"><code>pledge(2)</code></a>,
+        available since 5.9, the process tells the kernel which groups of
+        operations it still needs. It can drop a group later. It cannot restore
+        it with another call. Most violations terminate the process. By
+        contrast, a lookup denied by <code>unveil</code> can report a missing
+        file or insufficient permission.</p>
 
-        <p>OpenSMTPD's own <a href=
-        "https://www.openbsd.org/opensmtpd/security.html">security advisory
-        history</a> includes serious flaws, including bugs fixed in 2020 that
-        led to command execution. Process boundaries do not erase those bugs;
-        they limit the authority assigned to each exposed role. The defensible
-        advantage is this explicit, reviewable division of responsibility.</p>
+        <p>Follow the descriptor through the figure. The <code>rpath</code>
+        promise allows the program to open a file for reading. Dropping that
+        promise leaves <code>stdio</code>, which permits reads on open
+        descriptors as well as operations such as memory allocation. The
+        program can finish counting without looking up another name.</p>
+
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/openbsd-pledge.svg" alt=
+          "The process limits lookups to /etc/hosts, opens it read-only, drops rpath, then reads from the open descriptor.">
+          <figcaption>
+            Figure 1. Opening a file and using an open file require different
+            permissions.
+          </figcaption>
+        </figure>
+
+        <p>The following example for OpenBSD stops if it cannot establish the
+        restrictions. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/closefrom.2"><code>closefrom(2)</code></a>
+        closes inherited descriptors numbered 3 and above when called with the
+        argument 3. If only standard input, output, and error are open, there
+        is nothing to close and OpenBSD reports <code>EBADF</code>. The program
+        treats any other error as fatal.</p>
+
+        <pre tabindex="0"><code>#include &lt;err.h&gt;
+#include &lt;errno.h&gt;
+#include &lt;fcntl.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;unistd.h&gt;
+
+int
+main(void)
+{
+    char buf[4096];
+    size_t lines = 0;
+    ssize_t i, n;
+    int fd;
+
+    if (closefrom(3) == -1 &amp;&amp; errno != EBADF)
+        err(1, "closefrom");
+    if (unveil("/etc/hosts", "r") == -1 ||
+        unveil(NULL, NULL) == -1)
+        err(1, "unveil");
+    if (pledge("stdio rpath", NULL) == -1)
+        err(1, "pledge");
+    fd = open("/etc/hosts", O_RDONLY);
+    if (fd == -1)
+        err(1, "open");
+    if (pledge("stdio", NULL) == -1)
+        err(1, "pledge");
+
+    while ((n = read(fd, buf, sizeof(buf))) &gt; 0) {
+        for (i = 0; i &lt; n; i++)
+            if (buf[i] == '\n')
+                lines++;
+    }
+    if (n == -1)
+        err(1, "read");
+    if (close(fd) == -1)
+        err(1, "close");
+    if (printf("%zu\n", lines) &lt; 0 ||
+        fflush(stdout) == EOF)
+        err(1, "stdout");
+    return 0;
+}</code></pre>
+        <p>Save it as <code>lines.c</code>. On OpenBSD with the compiler
+        installed, <code>cc -o lines lines.c</code> builds it. Compare
+        <code>./lines</code> with <code>wc -l &lt; /etc/hosts</code>. Both
+        count newlines, including those on blank lines and in comments.</p>
+
+        <p>For the actual job, the shell command is simpler. It also suggests a
+        better division of labor. The shell opens the file and gives
+        <code>wc</code> an input descriptor. A service can likewise let one
+        process select the file and another parse its contents. The latter can
+        give up pathname access before it sees a single byte. It can still
+        disclose what it reads through an output channel it retains.</p>
       </section>
 
       <section>
-        <h2 id="openbsd-vmm"><code>vmm(4)</code>/<code>vmd(8)</code>: A Narrow
-        Hypervisor</h2>
+        <h2 id="openbsd-defaults">What a Release Signature Covers</h2>
 
-        <p>OpenBSD's native virtualization stack separates the <a href=
-        "https://man.openbsd.org/vmm"><code>vmm(4)</code> in-kernel virtual
-        machine monitor</a>, the <a href=
-        "https://man.openbsd.org/vmd"><code>vmd(8)</code> userland daemon</a>,
-        and the <code>vmctl(8)</code> control client. Device emulation
-        therefore remains primarily in userland instead of placing network- and
-        disk-device parsers in the host kernel. <code>vmd(8)</code> also starts
-        a separate VM process for each guest.</p>
+        <p>A dishonest mirror could replace both an installation image and the
+        plain checksum beside it. As Ted Unangst explains in <a href=
+        "https://www.openbsd.org/papers/bsdcan-signify.html">his account of the
+        design of <code>signify</code></a>, the project wanted users to verify
+        what its developers had released even when someone else operated the
+        mirror.</p>
 
-        <p>Emulated devices consume attacker-controlled guest data and have
-        repeatedly enabled escapes in hypervisors. An OpenBSD developer's
+        <p>Given a trusted public key for the right release and purpose,
+        <a href="https://man.openbsd.org/OpenBSD-8.0/signify.1"><code>signify
+        -C</code></a> verifies the signature on the list of checksums and then
+        compares each selected file with its entry. Fetching an unfamiliar key
+        from the same untrusted source would leave the original question
+        unanswered. The <a href=
+        "https://www.openbsd.org/faq/upgrade80.html">7.9 to 8.0 upgrade
+        guide</a>, for example, uses the key already installed under
+        <code>/etc/signify</code>.</p>
+
+        <p>The distinction matters when <a href=
+        "./openbsd-install-fat32.html">building a custom installation
+        image</a>. The signature on the original download authenticates that
+        input. Once the partition layout or contents change, the resulting
+        image has different bytes. A checksum of that copy can identify it, but
+        the project's signature on the original cannot vouch for the
+        changes.</p>
+
+        <p>Keeping an installed machine current involves three separate
+        tasks.</p>
+
+        <ul>
+          <li>The project <a href=
+          "https://www.openbsd.org/faq/faq10.html">backports critical fixes to
+          its two most recent releases</a>. On amd64, arm64, and i386,
+            <a href="https://man.openbsd.org/OpenBSD-8.0/syspatch.8"><code>syspatch</code></a>
+            manages binary patches to the base system. <code>syspatch -l</code>
+            lists installed patches and <code>syspatch -c</code> checks for
+            available ones. Running it without options applies missing patches.
+          </li>
+
+          <li>Applications installed as packages have their own updates.
+          <a href="https://man.openbsd.org/OpenBSD-8.0/pkg_add.1"><code>pkg_add
+          -u</code></a> updates installed packages. The project makes clear
+          that the <a href="https://www.openbsd.org/faq/faq15.html">ports
+          collection receives less extensive auditing</a> than the base system.
+          </li>
+
+          <li>Moving to the next release is a system upgrade. <a href=
+          "https://man.openbsd.org/OpenBSD-8.0/sysupgrade.8"><code>sysupgrade</code></a>
+          automates the installation step. Read the upgrade guide first for
+          changes to local configuration, obsolete files, and packages.
+          </li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="openbsd-security-checks">Reading the Daily Security Report</h2>
+
+        <p>Suppose the mail sent to <code>root</code> reports a change to
+        <code>/etc/shells</code>, the list of recognized login shells. A new
+        entry might be just what the administrator expected after installing a
+        shell. Without that context, a correct report still leaves the most
+        important question open. Who requested the change?</p>
+
+        <p>From <code>root</code>'s list of scheduled jobs, <code>cron</code>
+        runs <code>/etc/daily</code>, which in turn runs OpenBSD's <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/security.8"><code>security(8)</code></a>
+        script. It checks accounts, home directory permissions, changes to
+        installed packages, disk labels, partition tables, and selected
+        configuration files. For text files listed in <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/changelist.5"><code>/etc/changelist</code></a>,
+        it can show the lines that changed. Prefixing a path with
+        <code>+</code> tells it to track a checksum instead. That keeps the
+        contents of sensitive files out of the emailed differences.</p>
+
+        <p>The comparison copies live on the machine in
+        <code>/var/backups</code>. Anyone with enough authority to alter both
+        the configuration and the copies can make the report misleading. The
+        <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/daily.8"><code>daily(8)</code>
+        manual</a> also points out two mundane reasons to miss a warning. A
+        laptop may be off when the job is due, and mail to <code>root</code>
+        may go unread. Check that the job runs and that its reports reach
+        someone who can act on them.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-hardening">Memory Protection and Randomization</h2>
+
+        <p>Restricting a process limits the consequences of a bug. OpenBSD also
+        tries to prevent a memory error from giving anyone control of that
+        process in the first place. Its <a href=
+        "https://www.openbsd.org/innovations.html">history of defensive
+        mechanisms</a> shows how these measures accumulated over several
+        releases.</p>
+
+        <ul>
+          <li><strong>W^X</strong> keeps a memory mapping from being writable
+          and executable at the same time. Since 6.0, an exception requires
+          both an executable marked <code>PT_OPENBSD_WXNEEDED</code> and a
+          filesystem mounted with <code>wxallowed</code>. Neither condition
+          alone suffices.</li>
+
+          <li>
+            <strong>Stack protection</strong> lets a function detect certain
+            overwrites before it returns. Separate safeguards constrain how
+            <a href=
+            "https://man.openbsd.org/OpenBSD-8.0/sigreturn.2"><code>sigreturn(2)</code></a>
+            restores a thread's state after a signal handler finishes. An error
+            that corrupts an ordinary data value may trigger neither check.
+          </li>
+
+          <li><strong>Address space layout randomization</strong> varies where
+          code and data appear in memory. Position-independent code can run at
+          different addresses. OpenBSD also changes the order of object files
+          when it relinks selected libraries at startup, so the distance
+          between two routines can vary as well.</li>
+        </ul>
+
+        <p><a href="https://www.openbsd.org/62.html">OpenBSD 6.2 introduced
+        Kernel Address Randomized Link (KARL)</a>. During normal startup,
+        <code>rc</code> runs the <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/libexec/reorder_kernel/reorder_kernel.sh">
+        <code>/usr/libexec/reorder_kernel</code> script</a>. It relinks the
+        object files in random order for the <em>next</em> boot. The kernel
+        already running keeps its layout.</p>
+
+        <p>Randomness has other uses. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/arc4random.3"><code>arc4random(3)</code></a>
+        periodically obtains fresh entropy from the kernel through
+        <code>getentropy(2)</code>. A program that needs an integer in a given
+        range can use <code>arc4random_uniform</code> to avoid favoring some
+        values over others.</p>
+
+        <p>For storing passwords, <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/crypt_newhash.3"><code>crypt_newhash(3)</code></a>
+        can select the work factor for bcrypt based on system performance. Each
+        password is combined with a fresh random value, called a salt, before
+        hashing. Different salts make identical passwords yield different
+        hashes. The work factor sets the cost of each verification.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-services">When to Replace a Program</h2>
+
+        <p>OpenBSD develops its kernel, libraries, and base utilities together.
+        The <a href="https://www.openbsd.org/goals.html">project's goals</a>
+        explicitly allow importing good code from elsewhere under suitable
+        licenses, with a preference for ISC and BSD terms. A project that takes
+        responsibility for a program also takes on the cost of adapting it each
+        time an interface changes.</p>
+
+        <p>Reyk Floeter's <a href=
+        "https://www.openbsd.org/papers/httpd-asiabsdcon2015.pdf">account of
+        replacing nginx in the base system</a> gives a concrete example.
+        Converting array allocations to use OpenBSD's overflow checks would
+        have required maintaining a large local patch. Custom memory allocators
+        also kept some allocations outside the checks in the system C library.
+        The new <code>httpd</code>, derived from <code>relayd</code>,
+        concentrated on static files, FastCGI, and Transport Layer Security
+        (TLS). That made it practical to use the same allocation routines and
+        privilege separation techniques as other OpenBSD daemons.</p>
+
+        <p>Rewriting software can lose years of accumulated corrections. Ted
+        Unangst <a href=
+        "https://www.undeadly.org/cgi?action=article;sid=20150701074917">recounts
+        overlooking supplementary groups</a> in an early version of
+        <code>doas</code>, the utility that lets one user run a command as
+        another. The mistake was easy to spot in the new code, but it
+        illustrates the price of starting over. The argument for a replacement
+        rests on the <a href="./systems.html">future cost of maintaining
+        compatibility</a> and on which features users actually need.</p>
+
+        <p>A single configuration rule illustrates the value of a small
+        interface. In <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/doas.conf.5"><code>doas.conf</code></a>,
+        naming a command and omitting <code>args</code> leaves its arguments
+        unrestricted. Appending <code>args</code> alone requires the command to
+        run without arguments. The last matching rule wins. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/doas.1"><code>doas -C</code></a>
+        can check a proposed configuration against a command line without
+        executing the command. Even a perfectly matched rule needs review if
+        the allowed program can invoke other programs.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-crypto">What LibreSSL and OpenSSH Protect</h2>
+
+        <p>OpenBSD developers forked OpenSSL in 2014 to create <a href=
+        "https://www.libressl.org/">LibreSSL</a>. Their <a href=
+        "https://www.libressl.org/goals.html">stated goals</a> include removing
+        obsolete features and making the code easier to review and repair.
+        Applications also benefit from an interface that makes the usual checks
+        straightforward.</p>
+
+        <p>For example, the <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/tls_connect.3"><code>libtls</code>
+        client API</a> normally derives the name to verify from the host the
+        client connects to. When the connection address and the expected server
+        name differ, the caller can supply the name explicitly. If the client
+        disables <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/tls_config_verify.3">name
+        verification</a>, it may accept a valid certificate issued for an
+        entirely different server.</p>
+
+        <p>With <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/ssh.1">OpenSSH</a>, the client can
+        remember a server's host key in <code>~/.ssh/known_hosts</code>. The
+        server separately checks whether the user may log in, for example by
+        consulting <code>~/.ssh/authorized_keys</code>. Encryption protects the
+        session's contents in transit. Authenticating the host establishes who
+        is at the other end. When connecting to a new host, compare the key
+        fingerprint with one obtained from its administrator through an
+        independent, trusted channel.</p>
+
+        <p>The server's own design addresses a third problem. Before it can
+        authenticate anyone, it has to interpret messages from unknown clients.
+        OpenSSH adopted privilege separation in 2002. The <a href=
+        "https://www.openssh.org/releasenotes.html">OpenSSH release notes</a>
+        document two later changes. Version 9.8 split the listener from the
+        per-connection program, <code>sshd-session</code>. Version 10.0 moved
+        user authentication into a separate <code>sshd-auth</code> executable.
+        The code handling that phase now runs in a different address space from
+        the rest of the session.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-routing">How OpenBGPD Checks Route Origins</h2>
+
+        <p>Internet providers use the Border Gateway Protocol (BGP) to tell one
+        another which networks they can reach. A route announcement identifies
+        a block of addresses, called a prefix, and the autonomous system (AS)
+        that originates the route. How can a provider tell whether the holder
+        of that address space authorized the origin?</p>
+
+        <p>Under the Resource Public Key Infrastructure (RPKI), the holder can
+        publish a signed <a href=
+        "https://www.rfc-editor.org/rfc/rfc9582.html">Route Origin
+        Authorization (ROA)</a>. OpenBSD's <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/rpki-client.8"><code>rpki-client</code></a>
+        retrieves and validates the signed data. It supplies records containing
+        the prefix, its maximum permitted length, and the authorized AS number.
+        <a href="https://man.openbsd.org/OpenBSD-8.0/bgpd.conf.5">OpenBGPD</a>
+        compares received announcements with these records.</p>
+
+        <p>Suppose the only record authorizes AS 64496 to originate
+        <code>192.0.2.0/24</code> with a maximum length of 24. The prefix
+        <code>192.0.2.0/25</code> refers to a smaller block inside that
+        network. It takes one more bit to specify it, so it exceeds the
+        authorized length even when the AS number is right.</p>
+
+        <div class="table-scroll" role="region" aria-labelledby=
+        "origin-validation" tabindex="0">
+          <table>
+            <caption id="origin-validation">
+              Origin validation with one authorization for AS 64496
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">Announced prefix</th>
+                <th scope="col">Origin</th>
+                <th scope="col">Result</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <th scope="row"><code>192.0.2.0/24</code>
+                </th>
+                <td>AS 64496</td>
+                <td>Valid</td>
+              </tr>
+
+              <tr>
+                <th scope="row"><code>192.0.2.0/24</code>
+                </th>
+                <td>AS 64497</td>
+                <td>Invalid</td>
+              </tr>
+
+              <tr>
+                <th scope="row"><code>192.0.2.0/25</code>
+                </th>
+                <td>AS 64496</td>
+                <td>Invalid</td>
+              </tr>
+
+              <tr>
+                <th scope="row"><code>198.51.100.0/24</code>
+                </th>
+                <td>AS 64496</td>
+                <td>NotFound</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>As <a href="https://www.rfc-editor.org/rfc/rfc6811.html">RFC
+        6811</a> specifies, one matching record is enough for <em>Valid</em>.
+        <em>Invalid</em> means at least one record covers the prefix but none
+        authorizes the combination of length and origin. <em>NotFound</em>
+        means no record covers the prefix.</p>
+
+        <p>A configuration mistake can produce an invalid route. Conversely, a
+        valid origin says nothing about whether every intermediary on the
+        advertised path is legitimate. The operator decides how to use these
+        results in routing policy.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-init">Service Configuration and Running Processes</h2>
+
+        <p>Which services should start at boot? Which are actually running? On
+        OpenBSD those questions have separate answers. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/init.8"><code>init(8)</code></a>
+        invokes <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/rc.8"><code>rc(8)</code></a> on
+        the way to multiuser operation. The startup script mounts filesystems,
+        starts networking, sets the kernel's security level, and starts the
+        configured daemons. <code>init</code> also manages terminal logins and
+        the transition to shutdown or single-user mode.</p>
+
+        <p><a href=
+        "https://man.openbsd.org/OpenBSD-8.0/rcctl.8"><code>rcctl</code></a>
+        records local choices in <code>/etc/rc.conf.local</code> and invokes
+        the <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/rc.d.8"><code>rc.d</code>
+        scripts</a> for individual daemons. It exits when the requested
+        operation finishes. Enabling a daemon changes what happens at boot.
+        Starting it changes what is running now.</p>
+
+        <p>These queries leave the configuration untouched. The first pair
+        compares the defaults for <code>httpd</code> with the local settings.
+        The second pair checks for discrepancies across daemons.</p>
+
+        <pre tabindex="0"><code>rcctl getdef httpd
+rcctl get httpd
+rcctl ls failed
+rcctl ls rogue</code></pre>
+        <p><code>failed</code> lists enabled daemons that are stopped.
+        <code>rogue</code> lists disabled daemons that are running. Either can
+        be intentional during maintenance. A daemon can also be running with a
+        perfectly valid configuration and still serve the wrong document tree.
+        A process check, a configuration check, and a request for a known page
+        each establish something different.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-cron">How <code>cron</code> Runs a Job</h2>
+
+        <p>OpenBSD's <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/cron.8"><code>cron</code></a>
+        descends from Paul Vixie's implementation. It ignores user crontabs
+        unless their mode is <code>0600</code>. The system table,
+        <code>/etc/crontab</code>, must be writable only by root and have no
+        execute, set-ID, or sticky bits. Access to <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/crontab.1"><code>crontab(1)</code></a>
+        is controlled separately by <code>/var/cron/cron.allow</code> and
+        <code>/var/cron/cron.deny</code>. If neither file exists, only root may
+        use that command.</p>
+
+        <p>The <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/usr.sbin/cron/cron.c">
+        scheduler</a> calls <code>pledge</code>. The <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/usr.sbin/cron/do_command.c">
+        job setup code</a> establishes the account's credentials and login
+        class and checks account approval. An entry in a user's table runs as
+        that user. An entry in the system table has an extra field naming the
+        account. Giving a routine reporting job its own account limits what a
+        mistake in the report generator can change.</p>
+
+        <p>Two features of OpenBSD's <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/crontab.5"><code>crontab(5)</code>
+        format</a> are particularly useful on a group of machines. For a report
+        to run once an hour, <code>10~20</code> in the minute field picks a
+        minute from 10 through 20 each time the table loads. The choice holds
+        until the next reload. This spreads the load without having to
+        configure a different schedule on every machine. The <code>-s</code>
+        flag before the command skips a new invocation while the previous one
+        is running. It provides no coordination with other machines writing to
+        the same destination.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-opensmtpd">Privilege Separation in OpenSMTPD</h2>
+
+        <p><a href="https://www.openbsd.org/opensmtpd/">OpenSMTPD</a> is an
+        ISC-licensed implementation of the Simple Mail Transfer Protocol
+        (SMTP). Its <a href=
+        "https://www.openbsd.org/opensmtpd/goals.html">design goals</a> bring
+        together strict input validation, reliable handling of accepted mail,
+        and a configuration language an administrator can understand. The
+        problem is especially interesting because responsibility for a message
+        outlasts the connection that delivered it.</p>
+
+        <p>Consider a local sender authorized to send one message to a local
+        mailbox and a recipient on another server. Each <code>RCPT TO</code>
+        command identifies a recipient. The first applicable <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/smtpd.conf.5"><code>match</code>
+        rule</a> selects an action for that recipient. If no rule matches, the
+        server rejects the recipient. In our example both recipients qualify,
+        and the queue stores a copy of the message with two envelopes, one for
+        each delivery.</p>
+
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/smtpd-delivery.svg" alt=
+          "One accepted SMTP message has two queued envelopes. One goes to a local mailbox and the other to a remote SMTP server.">
+          <figcaption>
+            Figure 2. One recipient may get the message while the other
+            envelope is still in the queue.
+          </figcaption>
+        </figure>
+
+        <p>The local delivery can succeed while the remote server is
+        temporarily unreachable. Only the outstanding envelope needs a retry.
+        This is why <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/smtpctl.8"><code>smtpctl show
+        queue</code></a> displays one line per envelope. Counting those lines
+        as distinct messages can be misleading.</p>
+
+        <p>The diagram follows the mail. The division of privileges is a
+        separate design choice. In <a href=
+        "https://www.openbsd.org/papers/eurobsdcon2017-opensmtpd.pdf">his 2017
+        presentation</a>, Gilles Chehade described a privileged parent, a queue
+        process running under a separate account, and other workers with
+        limited duties. They exchanged messages through <code>imsg</code>. Most
+        workers ran in a <code>chroot</code>, with <code>pledge</code>
+        restricting their system calls. A process interpreting an incoming
+        conversation had no reason to own the queue files.</p>
+
+        <p>A site can also put an alias lookup in an <a href=
+        "https://man.openbsd.org/smtpd-tables">external table process</a>. The
+        database client and its dependencies then run in their own address
+        space. The answers still matter. A mistaken alias could send mail to
+        the wrong person even if every process obeyed its restrictions.</p>
+
+        <p>OpenSMTPD's <a href=
+        "https://www.openbsd.org/opensmtpd/security.html">2020 security
+        advisories</a> document serious errors that allowed unintended command
+        execution, including as root. The privileged process has to check the
+        requests it accepts across each boundary. An administrator still has to
+        apply the fixes.</p>
+      </section>
+
+      <section>
+        <h2 id="openbsd-vmm">What the Hypervisor Entrusts to Each Process</h2>
+
+        <p>On amd64, OpenBSD's <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/vmm.4"><code>vmm(4)</code></a>
+        supplies kernel support for running virtual machines on suitable
+        hardware. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/vmd.8"><code>vmd(8)</code></a>
+        starts a process per guest, with threads for its virtual CPUs. The
+        administrator controls the machines through <code>vmctl</code>.</p>
+
+        <p>When a guest writes to a virtual disk, host software must interpret
+        a request from the guest. Why should the code handling that request
+        also have access to the virtual network interface? Dave Voutila's
         <a href=
         "https://www.openbsd.org/papers/asiabsdcon2023-hardening_vmd_devices.pdf">
-        analysis of <code>vmd(8)</code></a> describes its fork-and-exec
-        privilege separation, dedicated process roles, reduced user and group
-        IDs, filesystem isolation, and <code>pledge(2)</code> restrictions.
-        OpenBSD 7.4 then <a href="https://www.openbsd.org/74.html">introduced a
-        multiprocess model for emulated VirtIO block and network devices</a>.
-        Separating those devices gives an attacker who compromises one emulator
-        another process boundary to cross before reaching the rest of
-        <code>vmd(8)</code> or other device code.</p>
+        paper on isolating emulated devices</a> describes the trade-off between
+        the cost of passing requests across processes and the benefit of
+        restricting each device's access. <a href=
+        "https://www.openbsd.org/74.html">OpenBSD 7.4</a> introduced separate
+        processes for VirtIO block and network devices. The host still relies
+        on the kernel and the components that share access to guest memory.</p>
 
-        <p>The <a href="https://www.openbsd.org/faq/faq16.html">virtualization
-        FAQ</a> also documents a deliberately limited feature set: no graphics,
-        snapshots, hardware passthrough, cross-host live migration, live
-        hardware changes, or guest SMP. Fewer emulation and migration paths
-        mean less code and state to maintain. The FAQ does not identify
-        security as the motive for every omission. The host trust boundary
-        still includes <code>vmm(4)</code>, <code>vmd(8)</code>, and the
-        kernel; an exploitable bug in those components can cause a VM escape.
-        The smaller, OpenBSD-integrated design applies compartmentalization to
-        the host side of virtualization.</p>
+        <p>At the time of the August 2026 revision of this article, a guest was
+        limited to one virtual CPU. OpenBSD 8.0 added support for multiple
+        virtual CPUs per guest. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/vm.conf.5"><code>vm.conf(5)</code></a>
+        gives a default of one and a maximum of 64. The <a href=
+        "https://www.openbsd.org/faq/faq16.html">virtualization FAQ</a> lists
+        OpenBSD and Linux guests with a serial console. A workload that
+        requires a graphical console, hardware passthrough, snapshots, or live
+        migration between hosts still needs another solution.</p>
       </section>
 
       <section>
-        <h2 id="openbsd-openrsync"><code>openrsync(1)</code>: Compatibility
-        Without Importing rsync</h2>
+        <h2 id="openbsd-openrsync">How Far rsync Compatibility Goes</h2>
 
-        <p><a href="https://man.openbsd.org/openrsync">openrsync</a> is a
-        clean-room, ISC-licensed implementation of rsync written by Kristaps
-        Dzonsons. It began as part of <code>rpki-client(8)</code>, which had to
-        retrieve RPKI repository data using the rsync protocol, and was
-        <a href="https://undeadly.org/cgi?action=article;sid=20190211081518">imported
-        into OpenBSD in 2019</a>. The result gave the base system an
-        implementation under its preferred license and direct project control;
-        it was not merely a renamed copy of upstream rsync.</p>
+        <p>One of the tools <code>rpki-client</code> uses to retrieve
+        repository data is <code>openrsync</code>. Kristaps Dzonsons wrote this
+        independent, ISC-licensed implementation for that project. <a href=
+        "https://undeadly.org/cgi?action=article;sid=20190211081518">Imported
+        into OpenBSD in 2019</a>, it has shipped in the base system since
+        6.5.</p>
 
-        <p>Compatibility is deliberately narrower than a full rsync
-        replacement. The <a href="https://man.openbsd.org/openrsync">current
-        manual</a> defines its supported option set, local and remote
-        synchronization, and interoperability through rsync protocol version
-        27. OpenBSD also supplies <a href=
-        "https://cvsweb.openbsd.org/src/usr.bin/rsync/rsync.5">rsync(5)</a> and
-        <a href=
-        "https://cvsweb.openbsd.org/src/usr.bin/rsync/rsyncd.5">rsyncd(5)</a>
-        protocol documentation, making the wire formats explicit enough to
-        review and implement independently. Workflows that require newer
-        protocols or unsupported options still need upstream rsync.</p>
+        <p>The <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/openrsync.1"><code>openrsync(1)</code>
+        manual</a> specifies compatibility with rsync protocol version 27. The
+        project documents the <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/usr.bin/rsync/rsync.5">
+        file transfer protocol</a> and the <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/usr.bin/rsync/rsyncd.5">
+        daemon protocol</a> in its source tree. Protocol compatibility alone
+        says little about whether an existing backup script will work. Check
+        every option the script uses, particularly those that preserve file
+        attributes.</p>
 
-        <p>On OpenBSD, sandboxing limits openrsync's authority. The current
-        <a href=
-        "https://cvsweb.openbsd.org/src/usr.bin/rsync/main.c"><code>main.c</code></a>
-        uses <code>pledge(2)</code> to limit system operations and tightens the
-        promises after network setup. On the receiving side, <a href=
-        "https://cvsweb.openbsd.org/src/usr.bin/rsync/receiver.c"><code>receiver.c</code></a>
-        applies <code>unveil(2)</code> around the source paths and destination
-        root. In server mode, <a href=
-        "https://cvsweb.openbsd.org/src/usr.bin/rsync/server.c"><code>server.c</code></a>
-        seeds the protocol's MD4 hashes with <code>arc4random(3)</code> rather
-        than the time of day.</p>
+        <p>For example, <code>openrsync -nvt report.txt backup/</code> previews
+        a local copy into an existing directory. <code>-n</code> leaves the
+        destination unchanged, <code>-v</code> shows what would be transferred,
+        and <code>-t</code> requests preservation of the modification time. A
+        preview cannot establish that the account will be able to write the
+        file or restore it later.</p>
 
-        <p>A narrower interface leaves less behavior to understand, protocol
-        documentation supports review and maintenance, and sandboxing limits
-        what a bug can reach. The available evidence does not establish that
-        openrsync has fewer vulnerabilities than rsync. Its ordinary client and
-        server roles are not a separate privilege-separation design.</p>
+        <p>The <a href=
+        "https://raw.githubusercontent.com/openbsd/src/6842e66b2cc6f137aa26ddd6296a6f13c7052727/usr.bin/rsync/receiver.c">
+        receiver code</a> illustrates how a real program uses these
+        restrictions. Before processing the file list, it uses
+        <code>unveil</code> to allow reads in any directories supplied for
+        comparison with <code>--compare-dest</code>. Under the destination it
+        allows reading, writing, creation, and removal. It then drops the
+        <code>unveil</code> promise.</p>
+
+        <p>The destination still matters. Granting access to a whole home
+        directory exposes much more than granting access to a directory set
+        aside for the transfer. The ordinary client and server roles alone
+        provide no such confinement.</p>
       </section>
 
       <section>
-        <h2 id="openbsd-integration">Auditing, Secure Coding, and
-        Documentation</h2>
+        <h2 id="openbsd-integration">Auditing Code and Its Documentation</h2>
 
-        <p>OpenBSD describes its <a href=
-        "https://www.openbsd.org/security.html">audit process</a> as a
-        file-by-file examination of critical software. The reviewers look for
-        ordinary bugs rather than waiting for a proven exploit, and revisit
-        previously audited code when a new class of flaw becomes understood.
-        This avoids treating vulnerability reports as the only source of
-        security work.</p>
+        <p>OpenBSD dates its <a href=
+        "https://www.openbsd.org/security.html">systematic source audit</a> to
+        the summer of 1996. Reviewers examine critical components file by file,
+        fix ordinary programming errors before anyone has demonstrated a
+        security consequence, and revisit old code when they recognize a new
+        class of mistakes.</p>
 
-        <p>The same approach governs programming interfaces such as
-        <code>reallocarray(3)</code>, <code>recallocarray(3)</code>,
-        <code>freezero(3)</code>, and <code>explicit_bzero(3)</code>. These
-        APIs make integer-overflow checks or reliable clearing of sensitive
-        memory easier to express. They do not make C memory-safe, but they turn
-        common defensive patterns into reviewed system primitives.</p>
+        <p>Consider an array of <code>count</code> elements of the type pointed
+        to by <code>p</code>. If the caller computes <code>count *
+        sizeof(*p)</code> and the result overflows <code>size_t</code>, the
+        allocator receives a smaller number than the programmer intended.
+        <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/malloc.3"><code>reallocarray(3)</code></a>
+        takes the two factors separately and checks their product. The caller
+        still has to handle allocation failure and limit how many elements an
+        input file may reasonably request. A perfectly representable size can
+        exhaust memory.</p>
 
-        <p>Precise manual pages complete the model. An implementation that is
-        difficult to describe is also difficult to operate and audit. Treating
-        inaccurate documentation as a defect keeps security-relevant behavior
-        visible to developers and administrators instead of hiding it behind
-        convention.</p>
+        <p>For sensitive data, <code>recallocarray</code> clears newly
+        allocated space and discards the old storage it releases.
+        <code>freezero</code> discards a specified range when freeing the
+        allocation. <a href=
+        "https://man.openbsd.org/OpenBSD-8.0/explicit_bzero.3"><code>explicit_bzero</code></a>
+        prevents a compiler from removing a clearing operation as redundant.
+        Other copies of the data remain the programmer's responsibility. The
+        allocator can also help diagnose errors, for example by putting an
+        inaccessible guard page after large allocations when that option is
+        enabled.</p>
+
+        <p>These distinctions belong in the manual. OpenBSD <a href=
+        "https://www.openbsd.org/faq/faq1.html">expects developers to update
+        manual pages alongside code</a>. An inaccurate description of which
+        bytes get cleared or which arguments a privilege rule accepts is a
+        defect in the system an administrator or programmer actually uses.</p>
       </section>
 
       <section>
         <h2 id="openbsd-conclusions">Conclusions</h2>
 
-        <p>OpenBSD reduces what must be trusted, makes the remaining behavior
-        understandable, audits it repeatedly, and contains failures with
-        layered defenses. Its own implementations, including httpd's direct use
-        of the system's defenses, OpenSMTPD's divided process architecture,
-        vmm/vmd's host-side compartmentalization, the explicit init/rc control
-        plane, and openrsync's focused compatibility target, show that this
-        philosophy is reflected in substantial parts of the base system, not
-        added afterward as a set of optional hardening switches.</p>
+        <p>The strongest argument for OpenBSD's simplicity is what it lets us
+        check. For a web request, we can trace a path from the server
+        configuration to the files visible to a worker. For a message with two
+        recipients, we can see which process owns the queue and why one
+        delivery is still pending. For a file reader, we can point to the exact
+        line where it gives up the ability to reopen <code>/etc/hosts</code> by
+        name.</p>
+
+        <p>Those decisions are part of the design of the base system. They make
+        it possible to review the authority a program retains, narrow it as the
+        work progresses, and limit the damage when a bug survives the
+        audit.</p>
       </section>
     </article>
   </main>
@@ -680,11 +920,13 @@
       </li>
 
       <li>
-        <a href="https://man.openbsd.org/httpd.8">httpd(8) manual page</a>
+        <a href="https://man.openbsd.org/OpenBSD-8.0/httpd.8">httpd(8) manual
+        page</a>
       </li>
 
       <li>
-        <a href="https://man.openbsd.org/smtpd.8">smtpd(8) manual page</a>
+        <a href="https://man.openbsd.org/OpenBSD-8.0/smtpd.8">smtpd(8) manual
+        page</a>
       </li>
     </ul>
   </aside>
@@ -695,7 +937,7 @@
     <p><strong><a href="./../license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

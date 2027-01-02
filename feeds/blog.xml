@@ -5,7 +5,7 @@
     <link>https://uhden.dev/blog.html</link>
     <description>Latest articles and updates from David Uhden Collado's blog.</description>
     <language>en</language>
-    <lastBuildDate>Fri, 04 Sep 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 02 Jan 2027 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://uhden.dev/feeds/blog.xml" rel="self" type="application/rss+xml"/>
     <item>
       <title>Create an OpenBSD Installation Image with a FAT32 ESP and Firmware</title>
@@ -18,9 +18,10 @@
     <item>
       <title>OpenBSD: Security Through Simplicity and System Design</title>
       <link>https://uhden.dev/articles/openbsd.html</link>
-      <description>OpenBSD treats security as a system property through minimal defaults, proactive auditing, layered mitigations, and focused base-system implementations.</description>
+      <description>How OpenBSD limits what a process can do, from a file reader using pledge and unveil to a mail server delivering one message to two recipients.</description>
       <pubDate>Fri, 28 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-28T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/openbsd-pledge.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/openbsd.html</guid>
     </item>
     <item>

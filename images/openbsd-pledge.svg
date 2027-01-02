@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420">
+  <title>OpenBSD · unveil(2), pledge(2), open(2), read(2)</title>
+  <rect width="560" height="420" fill="#f8fbfe"/>
+  <g font-family="sans-serif" fill="#152f49" text-anchor="middle">
+    <rect x="62" y="18" width="482" height="84" rx="9" fill="#e4f2ff" stroke="#105d96" stroke-width="2"/>
+    <circle cx="32" cy="60" r="19" fill="#105d96"/>
+    <text x="32" y="68" font-size="22" font-weight="bold" fill="#ffffff">1</text>
+    <text x="303" y="52" font-size="24" font-family="monospace" font-weight="bold" fill="#105d96">unveil("/etc/hosts", "r")</text>
+    <text x="303" y="85" font-size="24" font-family="monospace" font-weight="bold" fill="#105d96">unveil(NULL, NULL)</text>
+    <path d="M303 104v13" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M296 115l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="62" y="129" width="482" height="54" rx="9" fill="#e4f2ff" stroke="#105d96" stroke-width="2"/>
+    <circle cx="32" cy="156" r="19" fill="#105d96"/>
+    <text x="32" y="164" font-size="22" font-weight="bold" fill="#ffffff">2</text>
+    <text x="303" y="164" font-size="24" font-family="monospace" font-weight="bold" fill="#105d96">pledge("stdio rpath", NULL)</text>
+    <path d="M303 185v13" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M296 196l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="62" y="210" width="482" height="54" rx="9" fill="#fff1d7" stroke="#884414" stroke-width="2"/>
+    <circle cx="32" cy="237" r="19" fill="#884414"/>
+    <text x="32" y="245" font-size="22" font-weight="bold" fill="#ffffff">3</text>
+    <text x="303" y="245" font-size="22" font-family="monospace" font-weight="bold" fill="#884414">fd = open("/etc/hosts", O_RDONLY)</text>
+    <path d="M303 266v13" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M296 277l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="62" y="291" width="482" height="46" rx="9" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <circle cx="32" cy="314" r="19" fill="#00685c"/>
+    <text x="32" y="322" font-size="22" font-weight="bold" fill="#ffffff">4</text>
+    <text x="303" y="322" font-size="24" font-family="monospace" font-weight="bold" fill="#00685c">pledge("stdio", NULL)</text>
+    <path d="M303 339v13" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M296 350l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="62" y="364" width="482" height="40" rx="9" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <circle cx="32" cy="384" r="19" fill="#00685c"/>
+    <text x="32" y="392" font-size="22" font-weight="bold" fill="#ffffff">5</text>
+    <text x="303" y="392" font-size="24" font-family="monospace" font-weight="bold" fill="#00685c">read(fd, buf, sizeof(buf))</text>
+  </g>
+</svg>

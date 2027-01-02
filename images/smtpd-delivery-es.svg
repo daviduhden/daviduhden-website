@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- svg2png: skip -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" xml:lang="es">
+  <title>Entrega a dos destinatarios en OpenSMTPD</title>
+  <rect width="560" height="420" fill="#f8fbfe"/>
+  <g font-family="sans-serif" fill="#152f49" text-anchor="middle">
+    <rect x="24" y="16" width="512" height="57" rx="11" fill="#152f49"/>
+    <text x="280" y="54" font-size="29" font-family="monospace" font-weight="bold" fill="#ffffff">SMTP · 2 × RCPT TO</text>
+    <path d="M280 75v17" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M273 90l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="24" y="103" width="512" height="53" rx="11" fill="#e4f2ff" stroke="#105d96" stroke-width="2"/>
+    <text x="280" y="139" font-size="27" font-weight="bold" fill="#105d96">Reglas por destinatario</text>
+    <path d="M280 158v16" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M273 172l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="24" y="185" width="512" height="132" rx="13" fill="#ffffff" stroke="#42576b" stroke-width="2"/>
+    <path d="M56 199h23l11 11v31h-34Z" fill="#ffffff" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M78 200v11h11 M64 220h18 M64 229h14" fill="none" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="310" y="231" font-size="27" font-weight="bold" fill="#152f49">Cola · 1 mensaje</text>
+    <rect x="37" y="253" width="234" height="50" rx="8" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <rect x="50" y="262" width="48" height="32" rx="4" fill="#ffffff" stroke="#00685c" stroke-width="3"/>
+    <path d="M51 264l23 18 23-18" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="184" y="286" font-size="24" font-weight="bold" fill="#00685c">Sobre 1</text>
+    <path d="M154 305v28" fill="none" stroke="#00685c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M147 331l7 10 7-10Z" fill="#00685c" stroke="#00685c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="33" y="344" width="242" height="59" rx="11" fill="#00685c"/>
+    <rect x="289" y="253" width="234" height="50" rx="8" fill="#fff1d7" stroke="#884414" stroke-width="2"/>
+    <rect x="302" y="262" width="48" height="32" rx="4" fill="#ffffff" stroke="#884414" stroke-width="3"/>
+    <path d="M303 264l23 18 23-18" fill="none" stroke="#884414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="436" y="286" font-size="24" font-weight="bold" fill="#884414">Sobre 2</text>
+    <path d="M406 305v28" fill="none" stroke="#884414" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M399 331l7 10 7-10Z" fill="#884414" stroke="#884414" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="285" y="344" width="242" height="59" rx="11" fill="#884414"/>
+    <text x="154" y="382" font-size="25" font-weight="bold" fill="#ffffff">Buzón local</text>
+    <text x="406" y="382" font-size="25" font-weight="bold" fill="#ffffff">Reenvío SMTP</text>
+  </g>
+</svg>
