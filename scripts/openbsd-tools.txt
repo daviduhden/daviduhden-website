@@ -1,25 +1,33 @@
-# Mapping of the tools used by scripts/ to OpenBSD ports.
+# Mapping of the tools used by scripts/ to the OpenBSD 8.0 ports tree.
 # Format: tool = port (or a short note when there is no port entry).
 #
-# Required by scripts/validate-website.pl:
+# Static checks in scripts/validate-website.pl, according to file type:
 tidy = www/tidy
 xmllint = textproc/libxml
-dprint = not ported
+dprint = not ported (the validator skips it on OpenBSD)
 jq = textproc/jq
+#
+# Only with --check-links-external or --check-spelling, respectively:
 curl = net/curl
 hunspell = textproc/hunspell
+#
+# Media conversion and regenerating local previews:
 rsvg-convert = x11/gnome/librsvg
+# Optional favicon export recipes in docs/ARCHITECTURE.md use ImageMagick 7.
+# The OpenBSD 8.0 port supplies ImageMagick 6 and the convert command.
+convert = graphics/ImageMagick
+cwebp = graphics/libwebp
+perl = (part of the base system, used to publish the final OGG)
 pandoc = textproc/pandoc
 ffmpeg = graphics/ffmpeg
 espeak-ng = audio/espeak
 #
-# Optional, used only by `validate-website.pl --check-all`. None of
-# these are required to build, serve, or maintain the site; when a
-# tool is absent the corresponding check is reported and skipped.
-# They are not shipped with OpenBSD and have to be installed by the
-# means provided by each project.
+# Additional checks used by validate-website.pl --check-all:
 prove = (part of the base Perl installation)
-shellcheck = shells/shellcheck
+shellcheck = devel/shellcheck
+perlcritic = devel/p5-Perl-Critic
+node = lang/node
+actionlint = (external, needs Go or a release binary)
 vnu = (external, needs Java)
 stylelint = (external, needs Node.js)
 htmltest = (external, needs Go or a release binary)

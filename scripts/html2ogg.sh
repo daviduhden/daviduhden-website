@@ -17,41 +17,51 @@
 # -----------------------------
 # POSIX-compatible HTML to OGG speech script
 # Uses pandoc, espeak-ng, ffmpeg and core Perl modules
-# Usage: html2ogg.sh file.html
+# Usage: html2ogg.sh [--] file.html
+# A completed recording replaces any existing OGG beside the HTML.
 # -----------------------------
 
-set -e
+set -eu
 
-require_cmd() {
-	if ! command -v "$1" >/dev/null 2>&1; then
-		echo "[ERROR] $1 is not installed" >&2
-		exit 1
+fail() {
+	printf '[ERROR] %s\n' "$1" >&2
+	exit 1
+}
+
+check_output_path() {
+	if [ -L "$1" ] || { [ -e "$1" ] && [ ! -f "$1" ]; }; then
+		fail "Unsafe output path: $1"
 	fi
 }
 
-check_dependencies() {
-	require_cmd mktemp
-	require_cmd perl
-	require_cmd pandoc
-	require_cmd espeak-ng
-	require_cmd ffmpeg
+workdir=
+cleanup() {
+	if [ -n "$workdir" ]; then
+		rm -f "$workdir/input.txt" "$workdir/voice.wav" "$workdir/voice.ogg"
+		rmdir "$workdir"
+	fi
 }
+trap cleanup 0
+trap 'exit 1' HUP INT TERM
 
 parse_args() {
-	if [ $# -lt 1 ]; then
-		echo "Usage: $0 file.html" >&2
-		exit 1
+	if [ "${1-}" = -- ]; then
+		shift
 	fi
-
-	# Treat relative names as local paths, even when they start with a dash.
-	case "$1" in
-	/*) HTML=$1 ;;
-	*) HTML="./$1" ;;
+	[ "$#" -eq 1 ] || fail "Usage: $0 [--] file.html"
+	# A relative input is a literal local path, even when it starts with a dash.
+	case $1 in
+	/*|./*) html=$1 ;;
+	*) html=./$1 ;;
 	esac
-	if [ ! -f "$HTML" ]; then
-		echo "[ERROR] File not found: $HTML" >&2
-		exit 1
-	fi
+	case $html in
+	*.html|*.htm) ;;
+	*) fail "Expected an .html or .htm file" ;;
+	esac
+	[ -f "$html" ] || fail "File not found: $html"
+	name=${html##*/}
+	out="${html%/*}/${name%.*}.ogg"
+	check_output_path "$out"
 }
 
 select_language() {
@@ -59,42 +69,28 @@ select_language() {
 	echo "1) Spanish (Spain)"
 	echo "2) English (United Kingdom)"
 	printf "Choose 1 or 2: "
-	read -r LANG_OPT
-
-	case "$LANG_OPT" in
-	1)
-		VOICE="es-es"
-		SPEED=140
-		;;
-	2)
-		VOICE="en-gb"
-		SPEED=140
-		;;
-	*)
-		echo "[ERROR] Invalid option" >&2
-		exit 1
-		;;
+	read -r choice || fail "Could not read the language selection"
+	case $choice in
+	1) voice=es-es ;;
+	2) voice=en-gb ;;
+	*) fail "Invalid option" ;;
 	esac
 }
 
 create_workspace() {
 	base=${TMPDIR:-/tmp}
-	case "$base" in
-	/*) ;;
-	*) base="./$base" ;;
+	case $base in
+	/*|./*) ;;
+	*) base=./$base ;;
 	esac
-	TMP_DIR=$(mktemp -d "$base/voice-XXXXXXXX") || {
-		echo "[ERROR] Could not create temporary directory" >&2
-		exit 1
-	}
-	TMP_WAV=$TMP_DIR/voice.wav
-	TMP_OGG=$TMP_DIR/voice.ogg
+	workdir=$(mktemp -d "$base/voice-XXXXXXXX") ||
+		fail "Could not create temporary directory"
 }
 
 publish_recording() {
 	# Copy through an exclusive file handle beside the destination.
 	# rename replaces a directory entry without opening the old output.
-	perl - "$TMP_OGG" "$OUT" <<'PERL'
+	perl - "$workdir/voice.ogg" "$out" <<'PERL'
 use strict;
 use warnings;
 use File::Basename qw(dirname);
@@ -119,36 +115,26 @@ PERL
 }
 
 convert_html_to_ogg() {
-	name=${HTML##*/}
-	OUT="${HTML%/*}/${name%.*}.ogg"
+	# Separate commands expose failures that a POSIX pipeline can hide.
 	echo "Converting HTML to audio..."
-	# Run pandoc as a separate, checked command so a text
-	# extraction failure aborts the conversion instead of feeding
-	# empty input to espeak-ng (POSIX sh has no pipefail).
-	text=$(pandoc -t plain --wrap=none "$HTML")
-	printf '%s\n' "$text" |
-		espeak-ng -v "$VOICE" -s "$SPEED" \
-			-p 50 -w "$TMP_WAV"
-	ffmpeg -n -loglevel error -i "$TMP_WAV" \
-		-ac 2 -c:a vorbis -q:a 5 \
-		-strict -2 "$TMP_OGG"
+	pandoc -t plain --wrap=none "$html" > "$workdir/input.txt"
+	grep -q '[^[:space:]]' "$workdir/input.txt" || fail "No text in $html"
+	espeak-ng -v "$voice" -s 140 -p 50 -w "$workdir/voice.wav" \
+		< "$workdir/input.txt"
+	[ -s "$workdir/voice.wav" ] || fail "Empty speech recording for $html"
+	ffmpeg -n -nostdin -loglevel error -i "$workdir/voice.wav" \
+		-ac 2 -c:a vorbis -q:a 5 -strict -2 "$workdir/voice.ogg"
+	[ -s "$workdir/voice.ogg" ] || fail "Empty OGG for $html"
+	check_output_path "$out"
 	publish_recording
-	echo "[OK] Audio successfully generated: $OUT"
+	printf '[OK] Audio successfully generated: %s\n' "$out"
 }
-
-cleanup() {
-	if [ -n "${TMP_DIR:-}" ]; then
-		rm -f "$TMP_DIR/voice.wav" "$TMP_DIR/voice.ogg"
-		rmdir "$TMP_DIR"
-	fi
-}
-TMP_DIR=
-trap cleanup EXIT
-trap 'exit 1' HUP INT TERM
 
 main() {
-	check_dependencies
 	parse_args "$@"
+	for tool in mktemp perl pandoc espeak-ng ffmpeg grep; do
+		command -v "$tool" >/dev/null 2>&1 || fail "$tool is not installed"
+	done
 	select_language
 	create_workspace
 	convert_html_to_ogg
