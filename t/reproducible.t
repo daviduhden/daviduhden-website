@@ -39,7 +39,16 @@ is(
 );
 
 # A second run must not change anything (determinism).
-run( $^X, File::Spec->catfile( $dir, 'scripts', 'rebuild-feeds.pl' ) );
+for my $script (qw(rebuild-feeds.pl rebuild-sitemap.pl)) {
+    my $r = run( $^X, File::Spec->catfile( $dir, 'scripts', $script ) );
+    is( $r->{status}, 0, "$script succeeds on the second run" )
+      or diag( $r->{stdout} . $r->{stderr} );
+}
+is(
+    slurp( File::Spec->catfile( $dir,  'sitemap.xml' ) ),
+    slurp( File::Spec->catfile( $root, 'sitemap.xml' ) ),
+    'sitemap stable on a second run'
+);
 for my $f ( glob File::Spec->catfile( $root, 'feeds', '*.xml' ) ) {
     my $name = basename($f);
     my $gen  = File::Spec->catfile( $dir, 'feeds', $name );

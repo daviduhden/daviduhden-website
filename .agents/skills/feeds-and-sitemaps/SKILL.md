@@ -1,6 +1,6 @@
 ---
 name: feeds-and-sitemaps
-description: Regenerate and verify RSS feeds and sitemap.xml after content or metadata changes while preserving relative links, language separation, and deterministic output.
+description: Regenerate RSS and sitemap.xml from bilingual HTML, keeping canonical reader links, stable GUIDs, publication dates and revision metadata in sync.
 ---
 
 # Feeds and sitemaps
@@ -47,8 +47,15 @@ For each `articles/*.html` file except `articles/index.html`:
 - The first `<h1>` inside `<header id="article-header">` becomes the title.
 - `<meta name="description">` becomes the summary, falling back to `.lede` and
   then the first paragraph.
-- The first `<time datetime="...">` becomes the publication date. If it is
-  missing, the file modification time is used.
+- The first `<time datetime="...">` is the edition already syndicated as
+  `pubDate`. Missing or invalid dates stop generation. Preserve this date
+  when revising an older article, even when its historical first publication
+  in `article:published_time` was earlier.
+- A second visible date and `article:modified_time` describe a revision. The
+  generator uses the metadata for `atom:updated` (UTC), falling back to the
+  edition date when absent. A revision cannot precede the edition.
+- A local `og:image` in `images/` provides `media:thumbnail`. Keep
+  `og:image:width` and `og:image:height` in sync with the PNG preview.
 - The filename without `.html` becomes the slug and the feed link.
 
 Keep those markers intact when editing an article.
@@ -100,28 +107,33 @@ Keep those markers intact when editing an article.
 
 ## Feed rules
 
-- Output is RSS 2.0 with the Atom namespace for `atom:link rel="self"`.
-- Channel title, link, and description are read from the existing feed and
-  preserved. The generator does not invent channel metadata.
-- Default item links and GUIDs are root-relative:
+- Each RSS 2.0 channel has a language, an Atom self link, Atom revision
+  metadata and Media RSS thumbnails. There is no separate Atom file.
+- Channel title, link and description come from the existing channel,
+  before its first item. The generator reads all channels before it
+  replaces any file. A missing channel boundary stops generation.
+  Replacements are atomic per file. Check both channels after an I/O error.
+- The standalone helper reserves `index`, checks for changes made during
+  its prompts and prepares both languages before writing. A duplicate in
+  either feed requires `--replace`. Preserve the existing identifier,
+  edition date, position and extension elements on replacement.
+- Use the default canonical links for committed files. GUIDs remain stable:
 
   ```xml
-  <link>/articles/slug.html</link>
+  <link>https://uhden.dev/articles/slug.html</link>
   <guid isPermaLink="false">/articles/slug.html</guid>
   ```
 
-  This is intentional so one feed works on the clear, Tor, and I2P mirrors.
-- Do not pass `--base-url` when regenerating committed feeds. It makes links
-  absolute, breaks the root-relative pattern that `t/integrity.t` expects, and
-  causes `t/reproducible.t` to fail. `--base-url` is only for a deployment that
-  genuinely needs absolute URLs.
-- GUIDs remain root-relative even with `--base-url`; a slug change therefore
-  changes the GUID.
-- Items are sorted by date descending, then slug ascending.
-- `lastBuildDate` is the newest item's date, not the generation time. An empty
+- For a separate copy of the site use `--base-url URL` to keep links and
+  thumbnail requests on a mirror host or path. The alternative
+  `--relative-links` writes root-relative URLs. Both overwrite feed files.
+  Never change the GUID when changing the base URL.
+- Items are sorted by edition date descending, then slug ascending. A slug
+  change changes the GUID. There is no item limit.
+- `lastBuildDate` tracks the latest revision across all items. An empty
   feed keeps its existing `lastBuildDate`, or uses the Unix epoch if none is
   present. This keeps output deterministic.
-- Dates are RFC 2822 in GMT. Numeric ISO offsets are handled.
+- RSS dates use RFC 2822 in GMT. Numeric ISO offsets are handled.
 - English and Spanish feeds stay language-separated. If no Spanish feed exists,
   all articles are treated as English.
 - Feed detection prefers `feeds/blog.xml` and `feeds/blog-es.xml`; if those are
@@ -135,13 +147,13 @@ Keep those markers intact when editing an article.
 - The host is hardcoded as `https://uhden.dev` in
   `scripts/rebuild-sitemap.pl`. Changing it requires a code change, a review of
   every canonical URL, and a new generated sitemap.
-- All `.html` files are included recursively except paths under `archive/` and
-  `templates/`.
+- The scan skips directories named `.git`, `archive` and `templates` below
+  the site root and skips the root `tmp/` directory.
 - `index.html` becomes `/`; `sub/index.html` becomes `/sub/`.
 - Entries are sorted lexicographically and are deterministic.
 - There is no `lastmod`, `changefreq`, or `priority`. Do not fabricate them.
 - The XML declaration is exactly `<?xml version="1.0" encoding="UTF-8"?>`.
-- `sitemap.xml` is hand-edited only by regenerating it. Manual edits fail
+- Regenerate `sitemap.xml` from HTML. Manual edits fail
   `t/reproducible.t`.
 
 ## Validation summary
@@ -160,15 +172,15 @@ Keep those markers intact when editing an article.
 - **Stale artifacts.** Editing an article title or date without regenerating
   leaves `feeds/*.xml` and possibly `sitemap.xml` stale. `t/reproducible.t` will
   fail.
-- **`--base-url` in committed output.** Tests fail because item links are no
-  longer root-relative.
+- **Mirror settings in committed output.** Regenerate without arguments to
+  restore canonical URLs across the channel, items and previews.
 - **Meta description parsing regressions.** The parser accepts the same quote
   character around an attribute value and does not stop at an apostrophe inside
   a double-quoted value. Keep the mixed-quote, reversed-attribute, and
   apostrophe cases in `t/rebuild-feeds.t`. If a description is truncated,
   regenerate and inspect the item text before changing article content.
-- **Missing `<time>`.** The date falls back to mtime, which makes output depend
-  on checkout time and breaks reproducibility.
+- **Missing `<time>`.** Recover the edition date from the previous feed or
+  Git history. Do not substitute today's date or a filesystem timestamp.
 - **Wrong language.** A Spanish article with `lang="en"` is placed in the English
   feed.
 - **Hand-edited feeds.** The next rebuild overwrites the edit and

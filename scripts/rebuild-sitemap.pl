@@ -26,10 +26,12 @@ use strict;
 use warnings;
 
 use Cwd            qw(abs_path);
-use File::Basename qw(dirname);
+use File::Basename qw(basename dirname);
 use File::Find;
 use File::Spec;
 use File::Temp qw(tempfile);
+
+die "Usage: $0\n" if @ARGV;
 
 my $script_dir = ( File::Spec->splitpath($0) )[1];
 my $root_dir   = abs_path( File::Spec->catdir( $script_dir, '..' ) );
@@ -51,11 +53,9 @@ sub write_file_atomic {
     }
 
     my ( $fh, $tmp ) = tempfile( '.tmp-XXXXXX', DIR => $dir, UNLINK => 0 );
-    binmode $fh, ':encoding(UTF-8)'
-      or die "Could not set encoding on $tmp: $!\n";
-
-    if ( !print {$fh} $content ) {
+    if ( !binmode( $fh, ':encoding(UTF-8)' ) || !print {$fh} $content ) {
         my $err = $!;
+        close $fh or warn "Could not close $tmp: $!\n";
         unlink $tmp;
         die "Could not write $path: $err\n";
     }
@@ -105,10 +105,15 @@ find(
         no_chdir => 1,
         wanted   => sub {
             my $path = $File::Find::name;
+            # Match directory names below this root, never its parent paths.
+            if ( -d $path && $path ne $root_dir ) {
+                my $name = basename($path);
+                $File::Find::prune = 1
+                  if $name =~ /\A(?:[.]git|archive|templates)\z/
+                  || $path eq File::Spec->catdir( $root_dir, 'tmp' );
+                return;
+            }
             return unless -f $path && $path =~ /\.html$/i;
-
-            # Manual templates and archived copies are not public pages.
-            return if $path =~ m{/(?:archive|templates)/};
             push @pages, sitemap_url($path);
         },
     },

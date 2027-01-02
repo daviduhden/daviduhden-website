@@ -16,11 +16,9 @@
 # NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
-# UPDATE RSS/ATOM-like feed entries from article metadata and
-# publication date. Scans article pages, extracts
-# title/date/description/link and inserts a new <item> in the
-# selected feed while preserving XML escaping and language
-# format.
+# Insert a single RSS item from interactive input. Prefer each article's
+# edition date. The full rebuild, when available, uses the HTML as the
+# authoritative source of titles, dates, summaries and preview images.
 #
 # Usage:
 #   update-feeds.pl [--replace]
@@ -32,9 +30,9 @@
 #
 # Behavior:
 #   - Detects available feed targets under ../feeds
-#   - questions for language/feed file and article slug
-#   - Builds RFC2822 pubDate and normalized GUID/link values
-#   - Writes the updated feed file in UTF-8
+#   - Asks for one article slug per language
+#   - Uses the full rebuild when available
+#   - In standalone mode, prepares both feeds before writing either one
 
 use strict;
 use warnings;
@@ -53,6 +51,7 @@ binmode STDERR, ':encoding(UTF-8)';
 my $replace_existing = 0;
 GetOptions( 'replace' => \$replace_existing )
   or die "Usage: update-feeds.pl [--replace]\n";
+die "Usage: update-feeds.pl [--replace]\n" if @ARGV;
 
 my $root_dir =
   File::Spec->catdir( ( File::Spec->splitpath($0) )[1] || '.', '..' );
@@ -107,11 +106,9 @@ sub write_file {
     }
 
     my ( $fh, $tmp ) = tempfile( '.tmp-XXXXXX', DIR => $dir, UNLINK => 0 );
-    binmode $fh, ':encoding(UTF-8)'
-      or die_tool("Could not set encoding on $tmp: $!");
-
-    if ( !print {$fh} $content ) {
+    if ( !binmode( $fh, ':encoding(UTF-8)' ) || !print {$fh} $content ) {
         my $err = $!;
+        close $fh or warn "Could not close $tmp: $!\n";
         unlink $tmp;
         die_tool("Could not write $path: $err");
     }
@@ -136,6 +133,7 @@ sub write_file {
 sub xml_escape {
     my ($text) = @_;
     return '' unless defined $text;
+    $text =~ s/[\x00-\x08\x0B\x0C\x0E-\x1F\x{FFFE}\x{FFFF}]/\x{FFFD}/g;
     $text =~ s/&/&amp;/g;
     $text =~ s/</&lt;/g;
     $text =~ s/>/&gt;/g;
@@ -160,6 +158,7 @@ sub iso_to_epoch {
     {
         my ( $Y, $M, $D, $h, $m, $sec, undef, $sign, $oh, $om ) =
           ( $1, $2, $3, $4, $5, $6, $7, $8, $9, ${10} );
+        return if defined $oh && ( $oh > 23 || $om > 59 );
         my $epoch = timegm( $sec, $m, $h, $D, $M - 1, $Y );
         if ( defined $sign && defined $oh ) {
             my $ofs = $oh * 3600 + $om * 60;
@@ -188,13 +187,13 @@ sub extract_datetime_from_article {
     my ($path) = @_;
     return unless -e $path;
     my $html = read_file($path);
-    if ( $html =~ /<time[^>]*\sdatetime\s*=\s*"([^"]+)"/i ) {
-        return $1;
-    }
-    if ( $html =~ /<time[^>]*\sdatetime\s*=\s*'([^']+)'/i ) {
-        return $1;
-    }
-    return;
+    my ($header) = $html =~
+      m{<header\b[^>]*\sid\s*=\s*["']article-header["'][^>]*>(.*?)</header>}is;
+    $html = $header if defined $header;
+    my ($first) = $html =~ /(<time\b[^>]*>)/i;
+    my ($iso) = ( $first // '' ) =~ /\sdatetime\s*=\s*["']([^"']+)["']/i;
+    die_tool("Missing edition date in $path") unless defined $iso;
+    return $iso;
 }
 
 sub detect_feeds {
@@ -217,68 +216,101 @@ sub detect_feeds {
     die_tool( "No supported feed file found" . " under $feeds_dir" );
 }
 
-sub article_href {
-    my ($slug) = @_;
-    return "/articles/$slug.html";
+# The standalone helper accepts the GMT date format used by these feeds.
+# Compare numeric instants, never translated day or month names.
+sub feed_epoch {
+    my ( $stamp, $path ) = @_;
+    my ( $day, $name, $year, $h, $m, $s ) = $stamp =~
+      /\A\w{3}, (\d\d?) ([A-Z][a-z]{2}) (\d{4}) (\d\d):(\d\d):(\d\d) GMT\z/;
+    my %months;
+    @months{qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec)} = ( 0 .. 11 );
+    my $epoch;
+    if ( defined $name && exists $months{$name} ) {
+        $epoch = eval { timegm( $s, $m, $h, $day, $months{$name}, $year ) };
+    }
+    die_tool("Invalid feed date in $path: $stamp") unless defined $epoch;
+    return $epoch;
 }
 
-sub update_feed {
-    my (%args)       = @_;
-    my $path         = $args{path};
-    my $slug         = $args{slug};
-    my $pub          = $args{pub_rfc};
-    my $link         = article_href($slug);
-    my $legacy       = "./../articles/$slug.html";
-    my $abs_link_pat = qr{https?://[^<]*/articles/\Q$slug\E\.html}i;
-    my $item         = join '',
-      "    <item>\n",
-      "      <title>",
-      xml_escape( $args{title} ),
-      "</title>\n",
-      "      <link>$link</link>\n",
-      "      <description>",
-      xml_escape( $args{description} ),
-      "</description>\n",
-      "      <pubDate>$pub</pubDate>\n",
-      "      <guid isPermaLink=\"false\">" . "$link</guid>\n",
-      "    </item>\n\n";
+sub existing_item {
+    my ( $content, $slug ) = @_;
+    # Match the item link only, including links from earlier deployments.
+    my $pattern = qr{<link>\s*(?:[.]/[.][.]|(?:https?:)?//[^<\s]+)?
+        /articles/\Q$slug\E[.]html\s*</link>}x;
+    my @matches = grep { $_ =~ $pattern }
+      $content =~ m{(<item\b[^>]*>.*?</item>)}gs;
+    die_tool("Duplicate items for $slug") if @matches > 1;
+    return $matches[0];
+}
 
-    my $content = read_file($path);
+sub prepare_update {
+    my (%args) = @_;
+    my $path    = $args{path};
+    my $content = $args{content};
+    my $item    = $args{item};
+    my $guid    = "/articles/$args{slug}.html";
+    my $link    = "https://uhden.dev$guid";
+    my $title   = xml_escape( $args{title} );
+    my $desc    = xml_escape( $args{description} );
+    my $epoch   = eval { iso_to_epoch( $args{iso} ) };
+    die_tool("A valid ISO edition date is required for $path")
+      unless defined $epoch;
 
-    if (   $content =~ /\Q$link\E/
-        || $content =~ /\Q$legacy\E/
-        || $content =~ /$abs_link_pat/ )
+    my $pub = rfc2822_from_ts_locale($epoch);
+    my ($built) = $content =~ m{<lastBuildDate>([^<]+)</lastBuildDate>};
+    if ( !defined $item && defined $built
+        && $epoch > feed_epoch( $built, $path ) )
     {
-        if ( !$replace_existing ) {
-            logw(   "Feed already has $link in $path"
-                  . " (use --replace to replace)" );
-            return;
-        }
-        $content =~ s{<item>.*?<link>\Q$link\E
-            .*?</item>\s*}{}gsx;
-        $content =~ s{<item>.*?<link>\Q$legacy\E
-            .*?</item>\s*}{}gsx;
-        $content =~ s{<item>.*?<link>
-            $abs_link_pat</link>
-            .*?</item>\s*}{}gisx;
+        $content =~ s{<lastBuildDate>[^<]+</lastBuildDate>}
+          {<lastBuildDate>$pub</lastBuildDate>};
     }
 
-    # Only lastBuildDate is refreshed here. The new <item> already
-    # carries its own <pubDate>, so rewriting the first <pubDate>
-    # could overwrite an unrelated item when insertion falls back to
-    # appending before </channel>.
-    $content =~ s{<lastBuildDate>[^<]*</lastBuildDate>}
-       {<lastBuildDate>$pub</lastBuildDate>}m;
+    # Inspect the complete channel even when the new item will be first.
+    $content =~ m{<channel\b[^>]*>} or die_tool("No channel in $path");
+    my $opens  = () = $content =~ m{<item\b}g;
+    my $closes = () = $content =~ m{</item>}g;
+    my $seen = 0;
+    my $position;
+    while ( $content =~ m{[ \t]*<item\b[^>]*>(.*?)</item>}gs ) {
+        ++$seen;
+        my ( $start, $entry ) = ( $-[0], $1 );
+        my ($when) = $entry =~ m{<pubDate>([^<]+)</pubDate>};
+        my ($slug) = $entry =~ m{<link>[^<]*/articles/([^<]+)[.]html\s*</link>};
+        die_tool("Missing item date or link in $path")
+          unless defined $when && defined $slug;
+        my $other = feed_epoch( $when, $path );
+        if ( $other < $epoch || ( $other == $epoch && $slug gt $args{slug} ) ) {
+            $position //= $start;
+        }
+    }
+    die_tool("Unbalanced items in $path")
+      if $seen != $opens || $seen != $closes;
+    $content =~ m{[ \t]*</channel>} or die_tool("No closing channel in $path");
+    $position //= $-[0];
 
-    my $inserted = $content =~ s{(<lastBuildDate>[^<]*</lastBuildDate>
-        \s*\n)}{$1\n$item}mx;
-    $inserted ||= $content =~ s{(<channel>\s*\n)}{$1$item}m;
-    $inserted ||= $content =~ s{(</channel>)}{$item$1}m;
-    $inserted
-      or die_tool("Could not insert item into $path");
+    if ( defined $item ) {
+        # Preserve the edition date, GUID, position and extension elements.
+        my $start = index( $content, $item );
+        my $size = length $item;
+        my %fields = ( title => $title, link => $link, description => $desc );
+        for my $field ( sort keys %fields ) {
+            $item =~ s{<$field>.*?</$field>}{<$field>$fields{$field}</$field>}s
+              or die_tool("Missing $field for $link in $path");
+        }
+        substr( $content, $start, $size, $item );
+        return $content;
+    }
 
-    write_file( $path, $content );
-    logi("Updated feed: $path");
+    $item = join '',
+      "    <item>\n",
+      "      <title>$title</title>\n",
+      "      <link>$link</link>\n",
+      "      <description>$desc</description>\n",
+      "      <pubDate>$pub</pubDate>\n",
+      "      <guid isPermaLink=\"false\">$guid</guid>\n",
+      "    </item>\n";
+    substr( $content, $position, 0 ) = $item;
+    return $content;
 }
 
 sub main {
@@ -303,74 +335,69 @@ sub main {
               . " digits, and hyphens." );
     }
 
-    my $title_en = question( 'Title (English)',       '' );
-    my $desc_en  = question( 'Description (English)', '' );
-    my ( $title_es, $desc_es ) = ( undef, undef );
-    if ($has_es) {
-        $title_es = question( 'Title (Spanish)',       '' );
-        $desc_es  = question( 'Description (Spanish)', '' );
+    my %slugs = ( en => $slug_en );
+    $slugs{es} = $slug_es if $has_es;
+    my @languages = sort keys %slugs;
+    my $rebuild =
+      File::Spec->catfile( $root_dir, 'scripts', 'rebuild-feeds.pl' );
+    my $automatic = -f $rebuild;
+    my ( %articles, %content, %items );
+    for my $lang (@languages) {
+        my $slug = $slugs{$lang};
+        my $page = File::Spec->catfile( $articles_dir, "$slug.html" );
+        die_tool('Reserved article slug: index') if $slug eq 'index';
+        if ( $automatic && !-f $page ) {
+            die_tool("Missing article: $page");
+        }
+        $articles{$lang} = $page;
+        $content{$lang}  = read_file( $feeds->{$lang} );
+        $items{$lang}    = existing_item( $content{$lang}, $slug );
+        if ( !$replace_existing && defined $items{$lang} ) {
+            logw("Feed already has $slug (use --replace to replace)");
+            return;
+        }
     }
 
-    my $article_en_path = File::Spec->catfile( $articles_dir, "$slug_en.html" );
-    my $article_es_path =
-      $has_es
-      ? File::Spec->catfile( $articles_dir, "$slug_es.html" )
-      : undef;
-
-    my $found_iso = extract_datetime_from_article($article_en_path);
-    $found_iso ||= extract_datetime_from_article($article_es_path)
-      if $has_es;
-
-    my $pub_input = $found_iso // question(
-        'Publication date ISO' . ' (e.g., 2025-03-06T10:00:00Z)' . ' or blank',
-        ''
-    );
-    my $pub_epoch = iso_to_epoch($pub_input);
-    if ( !defined $pub_epoch ) {
-        $pub_epoch = time();
-        logw( "Invalid/empty ISO date," . " using current time." );
+    if ($automatic) {
+        # A full rebuild takes its metadata from the actual pages.
+        my $rc = system( $^X, $rebuild );
+        die_tool("Could not run $rebuild: $!") if $rc == -1;
+        die_tool( "Rebuild script terminated by signal " . ( $rc & 127 ) )
+          if $rc & 127;
+        die_tool( "Rebuild script exited with code " . ( $rc >> 8 ) ) if $rc;
+        return;
     }
 
-    my $pub_rfc_en = rfc2822_from_ts_locale($pub_epoch);
-    update_feed(
-        path        => $feeds->{en},
-        slug        => $slug_en,
-        title       => $title_en,
-        description => $desc_en,
-        pub_rfc     => $pub_rfc_en,
-    );
+    my %labels = ( en => 'English', es => 'Spanish' );
+    my ( %titles, %descriptions, %dates, %prepared );
+    for my $lang (@languages) {
+        $titles{$lang} = question( "Title ($labels{$lang})", '' );
+        $descriptions{$lang} = question( "Description ($labels{$lang})", '' );
+        $dates{$lang} = extract_datetime_from_article( $articles{$lang} );
+    }
+    $dates{en} //= $dates{es}
+      // question( 'Publication date ISO (e.g., 2025-03-06)', '' );
 
-    if ($has_es) {
-        my $pub_rfc_es = rfc2822_from_ts_locale($pub_epoch);
-        update_feed(
-            path        => $feeds->{es},
-            slug        => $slug_es,
-            title       => $title_es,
-            description => $desc_es,
-            pub_rfc     => $pub_rfc_es,
+    # A bad second feed or a concurrent edit during the prompts must
+    # stop the update before the first file is replaced.
+    for my $lang (@languages) {
+        my $path = $feeds->{$lang};
+        die_tool("Feed changed while editing: $path")
+          if read_file($path) ne $content{$lang};
+        $prepared{$lang} = prepare_update(
+            path        => $path,
+            content     => $content{$lang},
+            item        => $items{$lang},
+            slug        => $slugs{$lang},
+            title       => $titles{$lang},
+            description => $descriptions{$lang},
+            iso         => $dates{$lang} // $dates{en},
         );
     }
-
-    my $rebuild_script =
-      File::Spec->catfile( $root_dir, 'scripts', 'rebuild-feeds.pl' );
-    my $rebuild_failed = 0;
-    if ( -x $rebuild_script ) {
-        my $rc = system( $^X, $rebuild_script );
-        if ( $rc == -1 ) {
-            logw("Could not run $rebuild_script: $!");
-            $rebuild_failed = 1;
-        }
-        elsif ( $rc & 127 ) {
-            logw( "Rebuild script terminated by signal " . ( $rc & 127 ) );
-            $rebuild_failed = 1;
-        }
-        elsif ( $rc >> 8 ) {
-            logw( "Rebuild script exited with code " . ( $rc >> 8 ) );
-            $rebuild_failed = 1;
-        }
+    for my $lang (@languages) {
+        write_file( $feeds->{$lang}, $prepared{$lang} );
+        logi("Updated feed: $feeds->{$lang}");
     }
-
-    exit 1 if $rebuild_failed;
 }
 
 main();

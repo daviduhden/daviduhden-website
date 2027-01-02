@@ -35,6 +35,8 @@ my $page = "<!DOCTYPE html><html lang=\"en\"><head>"
         'sub/b.html'       => $page,
         'archive/old.html' => $page,
         'templates/t.html' => $page,
+        'tmp/preview.html' => $page,
+        '.git/copy.html'   => $page,
     );
     my ( $r, $sm ) = run_sitemap($dir);
     is( $r->{status}, 0, 'sitemap rebuild succeeds' )
@@ -51,13 +53,13 @@ my $page = "<!DOCTYPE html><html lang=\"en\"><head>"
     is_deeply( \@paths, [ sort @paths ], 'entries are sorted' );
 
     my $first = slurp($sm);
-    TestSite::run( $^X,
-        File::Spec->catfile( $dir, 'scripts', 'rebuild-sitemap.pl' ) );
+    my ($repeat) = run_sitemap($dir);
+    is( $repeat->{status}, 0, 'repeat generation succeeds' );
     is( slurp($sm), $first, 'regeneration is deterministic' );
 
     chmod 0640, $sm;
-    TestSite::run( $^X,
-        File::Spec->catfile( $dir, 'scripts', 'rebuild-sitemap.pl' ) );
+    my ($mode) = run_sitemap($dir);
+    is( $mode->{status}, 0, 'generation with restricted mode succeeds' );
     is( ( stat $sm )[2] & 07777, 0640, 'file mode preserved' );
 
     opendir my $dh, $dir or croak $!;

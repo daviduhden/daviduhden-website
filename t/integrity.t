@@ -15,6 +15,7 @@ use Encode         qw(decode);
 use File::Basename qw(basename);
 use File::Spec;
 use JSON::PP qw(decode_json);
+use Time::Local qw(timegm);
 
 my $root = repo_root();
 
@@ -85,12 +86,51 @@ for my $key ( sort keys %{$json} ) {
 for my $pair ( [ 'blog.xml', 'en' ], [ 'blog-es.xml', 'es' ] ) {
     my ( $name, $want ) = @{$pair};
     my $xml   = slurp( file("feeds/$name") );
-    my @links = $xml =~ m{<link>/articles/([^<]+)</link>}g;
+    my @links = $xml =~ m{<link>https://uhden[.]dev/articles/([^<]+)</link>}g;
     ok( scalar(@links), "$name has items" );
+    my @expected = sort grep { $lang_of{$_} eq $want } keys %lang_of;
+    is_deeply( [ sort @links ], \@expected, "$name includes each article once" );
+    like( $xml, qr{<language>\Q$want\E</language>}, "$name language" );
+    like( $xml, qr{<atom:link href="https://uhden[.]dev/feeds/\Q$name\E"},
+        "$name canonical subscription link" );
+    my @guids = $xml =~
+      m{<guid isPermaLink="false">/articles/([^<]+)</guid>}g;
+    is_deeply( \@guids, \@links, "$name retains the path identifiers" );
+    my @items = $xml =~ m{<item>(.*?)</item>}gs;
+    is( scalar @items, scalar @links, "$name has one canonical link per item" );
+    my $index = 0;
     for my $fn (@links) {
         ok( -f file("articles/$fn"), "$name link targets articles/$fn" );
         is( ( $lang_of{$fn} // '?' ),
             $want, "$name lists only $want articles ($fn)" );
+        my $item = $items[$index++] // '';
+        my $page = slurp( file("articles/$fn") );
+        my ($updated) = $page =~
+          m{<meta property="article:modified_time" content=\s*"([^"]+)"}i;
+        if (defined $updated) {
+            like( $item, qr{<atom:updated>\Q$updated\ET00:00:00Z</atom:updated>},
+                "$name revision matches $fn" );
+            like( $page, qr{<time datetime=\s*"\Q$updated\E">},
+                "$fn shows the revision date" );
+        }
+        my ($preview) = $page =~
+          m{<meta property="og:image" content=\s*"https://uhden[.]dev/(images/[^"]+)"}i;
+        if (defined $preview) {
+            ok( -f file($preview), "$fn preview is present" );
+            like( $item, qr{<media:thumbnail url="https://uhden[.]dev/\Q$preview\E"},
+                "$name includes the local preview for $fn" );
+        }
+        my ($first_time) = $page =~ /(<time\b[^>]*>)/i;
+        my ($y, $m, $d) = ( $first_time // '' ) =~
+          /\sdatetime=\s*"(\d{4})-(\d\d)-(\d\d)"/;
+        ok( defined $d, "$fn has an edition date" );
+        next unless defined $d;
+        my @week = qw(Sun Mon Tue Wed Thu Fri Sat);
+        my @months = qw(Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec);
+        my $day = (gmtime timegm( 0, 0, 0, $d, $m - 1, $y ))[6];
+        my $pub = "$week[$day], $d $months[$m-1] $y 00:00:00 GMT";
+        like( $item, qr{<pubDate>\Q$pub\E</pubDate>},
+            "$name pubDate matches the edition of $fn" );
     }
 }
 
@@ -159,15 +199,16 @@ for my $pair ( [ 'blog.html', 'blog.xml' ], [ 'blog-es.html', 'blog-es.xml' ], )
     ok( scalar(@entries), "$blog has article entries" );
 
     my @feed_links =
-      slurp( file("feeds/$feed") ) =~ m{<link>/articles/([^<]+)</link>}g;
+      slurp( file("feeds/$feed") ) =~
+      m{<link>https://uhden[.]dev/articles/([^<]+)</link>}g;
     is_deeply( [ map { $_->[0] } @entries ],
         \@feed_links, "$blog order matches $feed" );
 
     for my $entry (@entries) {
         my ( $filename, $date ) = @{$entry};
-        my ($article_date) =
-          slurp( file("articles/$filename") ) =~
-          /<time[^>]*\bdatetime\s*=\s*"([^"]+)"/i;
+        my ($first_time) =
+          slurp( file("articles/$filename") ) =~ /(<time\b[^>]*>)/i;
+        my ($article_date) = ( $first_time // '' ) =~ /\sdatetime\s*=\s*"([^"]+)"/i;
         is( $date, $article_date, "$blog date matches articles/$filename" );
     }
 }

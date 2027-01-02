@@ -55,7 +55,7 @@ sub run_rebuild {
 
 sub item_slugs {
     my ($xml) = @_;
-    my @s = $xml =~ m{<link>/articles/([^<]+)\.html</link>}g;
+    my @s = $xml =~ m{<link>https://uhden[.]dev/articles/([^<]+)\.html</link>}g;
     return @s;
 }
 
@@ -83,13 +83,13 @@ sub item_slugs {
     );
     my $script = File::Spec->catfile( $dir, 'scripts', 'rebuild-feeds.pl' );
     my $file   = "$dir/feeds/blog.xml";
-    TestSite::run( $^X, $script );
+    is( TestSite::run( $^X, $script )->{status}, 0, 'initial generation' );
     my $first = slurp($file);
-    TestSite::run( $^X, $script );
+    is( TestSite::run( $^X, $script )->{status}, 0, 'repeat generation' );
     is( slurp($file), $first, 'repeated run identical' );
     local $ENV{TZ}     = 'Asia/Tokyo';
     local $ENV{LC_ALL} = 'C';
-    TestSite::run( $^X, $script );
+    is( TestSite::run( $^X, $script )->{status}, 0, 'generation in another TZ' );
     is( slurp($file), $first, 'TZ/locale independent' );
 }
 
@@ -200,6 +200,26 @@ HTML
     like( $raw, qr/\xef\xbf\xbd/, 'replacement character is used' );
 }
 
+# --- literal control characters from the feed and from HTML ----------
+{
+    my $dir = fixture(
+        'feeds/blog.xml' => feed( title => "Channel\x00title" ),
+        'articles/a.html' => article(
+            title => "Before\x{01}after",
+            desc  => "Notes\x08 &amp; examples",
+        ),
+    );
+    my ($r) = run_rebuild($dir);
+    is( $r->{status}, 0, 'handle literal control characters' );
+    my $xml = slurp("$dir/feeds/blog.xml");
+    like( $xml, qr{<title>Channel\xef\xbf\xbdtitle</title>},
+        'remove an invalid channel character' );
+    like( $xml, qr{<title>Before\xef\xbf\x{bd}after</title>},
+        'replace a literal control character in an article title' );
+    like( $xml, qr{<description>Notes\xef\xbf\xbd &amp; examples</description>},
+        'escape the cleaned description once' );
+}
+
 # --- channel entity preservation ------------------------------------
 {
     my $dir = fixture(
@@ -226,6 +246,8 @@ HTML
     my @es = item_slugs( slurp("$d/feeds/blog-es.xml") );
     is_deeply( \@en, ['en'], 'english feed has only english article' );
     is_deeply( \@es, ['es'], 'spanish feed has only spanish article' );
+    like( slurp("$d/feeds/blog.xml"), qr{<language>en</language>}, 'English' );
+    like( slurp("$d/feeds/blog-es.xml"), qr{<language>es</language>}, 'Spanish' );
 }
 
 # --- index.html ignored, atomic mode, no temp files -----------------
@@ -250,6 +272,7 @@ HTML
 # --- empty articles directory ---------------------------------------
 {
     my $dir  = fixture( 'feeds/blog.xml' => feed() );
+    mkdir "$dir/articles" or croak "mkdir articles: $!";
     my $file = "$dir/feeds/blog.xml";
     my ( $r, $d ) = run_rebuild($dir);
     is( $r->{status}, 0, 'rebuild succeeds with no articles' );
@@ -260,8 +283,8 @@ HTML
         qr{<lastBuildDate>Thu, 01 Jan 2026 00:00:00 GMT</lastBuildDate>},
         'empty feed keeps its existing lastBuildDate'
     );
-    TestSite::run( $^X,
-        File::Spec->catfile( $d, 'scripts', 'rebuild-feeds.pl' ) );
+    my ($repeat) = run_rebuild($d);
+    is( $repeat->{status}, 0, 'empty feed rebuild succeeds again' );
     is( slurp($file), $first, 'empty feed output is deterministic' );
 }
 
@@ -316,6 +339,126 @@ HTML
         qr{<guid isPermaLink="false">/articles/a\.html</guid>},
         'guid stays root-relative and stable'
     );
+}
+
+# --- migrate earlier deployments without accumulating old prefixes ---
+{
+    my $channel = feed();
+    $channel =~ s{<link>/blog[.]html</link>}
+      {<link>//old.example/site/blog.html</link>};
+    $channel =~ s{<atom:link [^>]+/>}{
+        <atom:link href="/elsewhere/feeds/news.xml" rel="alternate"/>
+        <atom:link rel='self' href = '//old.example/site/feeds/blog.xml'/>
+    };
+    my $dir = fixture(
+        'feeds/blog.xml'  => $channel,
+        'articles/a.html' => article(),
+    );
+    my @args = ( '--base-url', 'https://mirror.example/news/' );
+    my ($r) = run_rebuild( $dir, @args );
+    is( $r->{status}, 0, 'move a protocol-relative channel to a new mirror' );
+    my $first = slurp("$dir/feeds/blog.xml");
+    like( $first, qr{<link>https://mirror[.]example/news/blog[.]html</link>},
+        'use the self link to remove the previous origin and prefix' );
+    unlike( $first, qr{old[.]example}, 'old host removed' );
+    ($r) = run_rebuild( $dir, @args );
+    is( $r->{status}, 0, 'repeat the mirror deployment' );
+    is( slurp("$dir/feeds/blog.xml"), $first, 'mirror prefix remains stable' );
+    ($r) = run_rebuild($dir);
+    is( $r->{status}, 0, 'restore canonical links' );
+    like( slurp("$dir/feeds/blog.xml"),
+        qr{<link>https://uhden[.]dev/blog[.]html</link>},
+        'canonical channel has no deployment prefix' );
+}
+
+# A later revision must change freshness without reordering old posts.
+{
+    my $html = article( time => '2025-01-02' );
+    $html =~ s{</head>}{
+        <meta content='2026-02-01T02:30:00+02:30' property="article:modified_time">
+        <meta property="og:image" content="https://uhden.dev/images/example.png">
+        <meta property="og:image:width" content="500">
+        <meta property="og:image:height" content="375">
+        </head>
+    };
+    $html =~ s{datetime="2025-01-02"}{datetime='2025-01-02'};
+    $html =~ s{</header>}{<time datetime="2026-02-01">later</time></header>};
+    my $dir = fixture(
+        'feeds/blog.xml'    => feed(),
+        'articles/old.html' => $html,
+        'articles/new.html' => article(),
+    );
+    my ($r) = run_rebuild($dir);
+    is( $r->{status}, 0, 'revision metadata accepted' ) or diag $r->{stderr};
+    my $xml = slurp("$dir/feeds/blog.xml");
+    is_deeply( [item_slugs($xml)], [qw(new old)], 'edition order unchanged' );
+    like( $xml, qr{<pubDate>Thu, 02 Jan 2025 00:00:00 GMT</pubDate>},
+        'first date is stable regardless of quoting' );
+    like( $xml, qr{<atom:updated>2026-02-01T00:00:00Z</atom:updated>},
+        'revision in UTC' );
+    like( $xml, qr{<lastBuildDate>Sun, 01 Feb 2026 00:00:00 GMT</lastBuildDate>},
+        'latest change across items' );
+    like( $xml, qr{<media:thumbnail url="https://uhden[.]dev/images/example[.]png" width="500" height="375"/>},
+        'absolute local thumbnail with dimensions' );
+    like( $xml, qr{<atom:link href="https://uhden[.]dev/feeds/blog[.]xml"},
+        'absolute subscription URL' );
+    my @args = ( '--base-url', 'https://example.org/news/' );
+    my ($mirror) = run_rebuild( $dir, @args );
+    is( $mirror->{status}, 0, 'mirror prefix accepted' );
+    my $first = slurp("$dir/feeds/blog.xml");
+    like( $first, qr{<link>https://example[.]org/news/blog[.]html</link>},
+        'channel under prefix' );
+    like( $first, qr{url="https://example[.]org/news/images/example[.]png"},
+        'preview under prefix' );
+    my ($again) = run_rebuild( $dir, @args );
+    is( $again->{status}, 0, 'mirror regenerated' );
+    is( slurp("$dir/feeds/blog.xml"), $first, 'prefix never doubles' );
+    my ($rel) = run_rebuild( $dir, '--relative-links' );
+    is( $rel->{status}, 0, 'relative mirror mode' );
+    my $relative = slurp("$dir/feeds/blog.xml");
+    like( $relative, qr{<link>/blog[.]html</link>}, 'previous prefix removed' );
+    like( $relative, qr{<link>/articles/old[.]html</link>}, 'relative article' );
+    like( $relative, qr{<guid isPermaLink="false">/articles/old[.]html</guid>},
+        'same stable GUID across modes' );
+    my ($bad) = run_rebuild( $dir, '--base-url', 'https://example.org/?q=a&b' );
+    isnt( $bad->{status}, 0, 'base URL cannot inject XML or a query' );
+    is( slurp("$dir/feeds/blog.xml"), $relative, 'invalid URL did not rewrite' );
+}
+
+{
+    my $dir = fixture( 'feeds/blog.xml' => feed() );
+    my ($r) = run_rebuild($dir);
+    isnt( $r->{status}, 0, 'missing article directory is not an empty site' );
+    is( slurp("$dir/feeds/blog.xml"), feed(), 'existing channel preserved' );
+}
+
+for my $bad ( '', 'yesterday', '2026-02-30', '2026-01-04T00:00:00+01:60' ) {
+    my $html = article( time => $bad );
+    $html =~ s{</header>}{<time datetime="2026-05-01">later</time></header>};
+    my $dir = fixture(
+        'feeds/blog.xml'     => feed(),
+        'articles/date.html' => $html,
+    );
+    my ($r) = run_rebuild($dir);
+    isnt( $r->{status}, 0, 'invalid date rejected without using checkout time' );
+    like( $r->{stderr}, qr{edition date.*date[.]html}, 'names offending file' );
+    is( slurp("$dir/feeds/blog.xml"), feed(), 'old feed left intact' );
+}
+
+{
+    my $bad = feed();
+    $bad =~ s{</channel>}{}s;
+    my $dir = fixture(
+        'feeds/blog.xml'    => feed(),
+        'feeds/blog-es.xml' => $bad,
+        'articles/a.html'    => article(),
+    );
+    my ($r) = run_rebuild($dir);
+    isnt( $r->{status}, 0, 'reject an incomplete second channel' );
+    like( $r->{stderr}, qr{incomplete channel .*blog-es[.]xml}s,
+        'name the damaged channel' );
+    is( slurp("$dir/feeds/blog.xml"), feed(), 'no partial rebuild' );
+    is( slurp("$dir/feeds/blog-es.xml"), $bad, 'damaged feed preserved' );
 }
 
 done_testing();
