@@ -221,6 +221,13 @@ the file it names. Do not "fix" content outside the requested scope.
 | `feeds-and-sitemaps` | Adding or updating an article, or changing feeds, dates, metadata, or `sitemap.xml` |
 | `web-quality-and-publishing` | Running validation/lint, reviewing accessibility or web security, or answering CI/archive/publishing questions |
 
+## Audio conversion
+
+Treat HTML arguments as local paths. Run media tools inside a private
+workspace and publish the Ogg recording with a same-directory rename.
+Keep the original output intact on failure. The publisher uses Perl core
+modules. Exercise literal filenames and output replacement in `t/shell.t`.
+
 ## Security maintenance
 
 Keep the private report link in `.github/SECURITY.md` and the issue chooser
