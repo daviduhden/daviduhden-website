@@ -29,12 +29,13 @@ contain the reproducible procedures.
   checks links, and can run the test suite and optional linters.
 - **`t/` is a plain TAP suite.** Run it with `prove t` from the repository root.
   Write tests use temporary fixtures and do not modify tracked site files.
-- **CI has two roles: archival and the manual knowledge gate.**
+- **CI runs on manual dispatch.**
   `.github/workflows/archive.yml` creates a signed source snapshot, stores it
   with Git LFS and pushes a direct child of the selected `main` revision.
   Preserve branch history and require a new dispatch if publication fails.
   `.github/workflows/agent-knowledge-validation.yml` runs the shared validator
-  contract and worktree check on manual dispatch. Both workflows are
+  contract and worktree check. Shell Analysis runs tests and uploads
+  diagnostics. All three workflows are
   manual-only and pin `actions/checkout` v7.0.1 by commit SHA. The archive tar
   excludes repository documentation (all `*.md` files), VCS metadata,
   agent guidance, development settings, tests, caches, and the large disk
@@ -237,7 +238,9 @@ release tags and keep each full SHA and version comment in sync.
 Keep the manual validation job within its 15-minute budget. Repeated
 dispatches at the same commit supersede earlier validation runs.
 Run `.github/workflows/shell-analysis.yml` manually after shell changes.
-Keep its file list aligned with the media conversion helpers.
+Check that it analyzes all tracked shell helpers including
+`.github/scripts/check-archive-source.sh`. Its separate read-only job
+installs Tidy and runs `prove t` with simulated media and link requests.
 Verify the ShellCheck archive checksum when updating the tool. Only the
 analysis job needs security event write access for SARIF uploads.
 

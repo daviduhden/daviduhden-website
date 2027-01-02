@@ -96,14 +96,14 @@ cannot be inferred from these sources.
 | `scripts/openbsd-tools.txt` | Informational mapping from validator/conversion tools to OpenBSD ports; scripts do not parse it. |
 | `ddgnoai/opensearch.xml` | Declares the search and suggestions endpoints used by browser search integration. |
 | `.github/workflows/agent-knowledge-validation.yml` | Read-only manual agent-knowledge worktree gate; see `docs/agent-knowledge-validation.md`. |
+| `.github/workflows/shell-analysis.yml` | Manual offline maintenance tests and ShellCheck on tracked shell files. Only the analysis job can upload SARIF. |
 | `.github/workflows/archive.yml` | Runs only on manual dispatch. It creates and signs a source archive, retains previous LFS pointers and pushes a direct child of the selected `main` revision. It is not a site test, build, or publishing workflow. Its triggers and write permissions are operationally significant. |
 
 The workflow installs tools and accesses `SIGNIFY_KEY` only in its GitHub
 Actions environment. It attempts source retrieval through clearnet, then Tor,
 then a distribution package. The repository exposes no web-server, hosting,
-deployment, CSP, or response-header configuration. The agent-knowledge
-workflow is the only PR validation workflow; the archive workflow is not part
-of local validation.
+deployment, CSP, or response-header configuration. All three workflows run on
+manual dispatch. Keep archive signing separate from validation.
 
 The archive excludes GitHub and maintainer documentation (all Markdown files),
 repository metadata, agent instructions, development tooling, tests, caches,

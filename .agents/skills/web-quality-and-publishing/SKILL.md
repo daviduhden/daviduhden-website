@@ -131,10 +131,11 @@ silence the warning.
 
 ## CI, archive, and publication
 
-The repository has two workflows: `.github/workflows/archive.yml` performs
-the archive/sign/push cycle, while
-`.github/workflows/agent-knowledge-validation.yml` is the manual
-instruction/skill gate; start it with `workflow_dispatch`. Both pin `actions/checkout` to v7.0.1
+The three workflows use `workflow_dispatch`. Run `shell-analysis.yml`
+for `prove t` with Tidy and the ShellCheck SARIF upload. Run
+`agent-knowledge-validation.yml` for the separate instruction gate.
+Reserve `archive.yml` for signed snapshots. All three workflows pin
+`actions/checkout` to v7.0.1
 (`3d3c42e5aac5ba805825da76410c181273ba90b1`) by full commit SHA; never
 replace it with a moving `@v4` or `@v7` tag.
 
