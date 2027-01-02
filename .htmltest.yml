@@ -1,6 +1,7 @@
 # Configuration for htmltest (https://github.com/wjdp/htmltest).
-# Offline checks only: links, anchors, images and metadata. External
-# URLs are intentionally NOT requested here; use lychee for that.
+# Offline checks cover links, anchors, images and metadata.
+# External URLs require explicit --check-links-external in the Perl
+# validator. The site's Lychee invocation is also offline.
 # Run from the repository root, e.g. `htmltest -c .htmltest.yml`.
 DirectoryPath: "."
 # Check document structure and local references without fetching remote URLs.
@@ -13,13 +14,9 @@ CheckExternal: false
 CheckImages: true
 CheckMeta: true
 CheckGeneric: true
-# These protocol targets are not HTTP pages that htmltest can resolve.
+# Keep local paths such as images/i2p.svg in the scan.
 CheckMailto: false
 CheckTel: false
 IgnoreURLs:
-  - "onion"
-  - "i2p"
-  - "mailto:"
-  - "tel:"
-  - "bitcoin:"
-  - "monero:"
+  - '(?i)^(https?:)?//[^/?#]+[.](onion|i2p)(:[0-9]+)?([/?#]|$)'
+  - '(?i)^(mailto|tel|simplex|bitcoin|monero):'

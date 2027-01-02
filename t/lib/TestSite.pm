@@ -114,7 +114,7 @@ sub _run {
     waitpid( $pid, 0 ) == -1 and croak "waitpid: $!";
     my $raw = $?;
     return {
-        status => ( $raw >> 8 ),
+        status => ( $raw & 127 ) ? 128 + ( $raw & 127 ) : ( $raw >> 8 ),
         signal => ( $raw & 127 ),
         stdout => $out,
         stderr => $er,

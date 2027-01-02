@@ -16,15 +16,16 @@
 # NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
 # CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 #
-# FORMAT + VALIDATE website files (HTML, XML, SVG, CSS, JS)
-# using only:
+# Format and validate website files with these tools:
 #   - tidy       : HTML format + basic validation
 #   - xmllint    : XML/SVG format + well-formedness check
-#   - dprint     : CSS/JS format + parse/format check
+#   - dprint     : CSS/JS/JSON formatting (except on OpenBSD)
+#   - jq         : JSON formatting + parse check
 #
 # Usage:
 #   validate-website.pl [--root DIR] [--apply|--check]
-#                       [--check-links] [--check-spelling]
+#                       [--check-links] [--check-links-external]
+#                       [--check-all] [--check-spelling]
 #                       [--verbose]
 #
 # Modes:
@@ -39,13 +40,12 @@
 #   1  Tooling/usage error
 #
 # Notes on "validation":
-#   - HTML: tidy is used as validator
-#     (errors/warnings -> non-zero). We treat non-zero
-#     as validation failure.
+#   - HTML: tidy errors and warnings fail validation, except for
+#     tidy 5.8's specific aria-current warning.
 #   - XML/SVG: xmllint --noout validates well-formedness;
 #     formatting uses xmllint --format.
-#   - CSS/JS: dprint "check" ensures formatted and
-#     parses; any error is validation failure.
+#   - CSS/JS/JSON: dprint checks formatting with pinned plugins.
+#     jq also parses JSON on every supported platform.
 
 use strict;
 use warnings;
@@ -55,8 +55,8 @@ use File::Spec;
 use FindBin qw($RealBin);
 use lib $RealBin;
 use SiteLinks ();
-use JSON::PP qw(decode_json);
 use File::Find;
+use File::Glob qw(bsd_glob);
 use Cwd          qw(abs_path);
 use Getopt::Long qw(GetOptions);
 use File::Temp   qw(tempfile);
@@ -68,7 +68,9 @@ use Symbol     qw(gensym);
 # -------------------------
 # Options
 # -------------------------
-my $script_dir   = dirname( abs_path($0) );
+my $script_path = abs_path($0);
+die_tool('Could not resolve script path') unless defined $script_path;
+my $script_dir   = dirname($script_path);
 my $default_root = File::Spec->catdir( $script_dir, '..' );
 
 my $root_dir       = $default_root;
@@ -78,7 +80,7 @@ my $check_spelling = 0;               # optional: check visible HTML text
 my $check_all      = 0;               # optional: run every available check
 my $want_external  = 0;               # explicit --check-links-external
 my $verbose        = 0;
-my $external_links = 1;               # resolved after option parsing
+my $external_links = 0;               # resolved after option parsing
 
 my %spelling_dictionary      = ( en => 'en_US', es => 'es_ES' );
 my $spelling_dictionary_list = join( ', ', sort values %spelling_dictionary );
@@ -86,7 +88,10 @@ my $spelling_personal_list =
   join( ' or ', map { ".hunspell/$_" } sort values %spelling_dictionary );
 
 sub usage {
-    print {*STDERR} <<"USAGE";
+    my ($status) = @_;
+    $status //= 1;
+    my $stream = $status ? \*STDERR : \*STDOUT;
+    print {$stream} <<"USAGE";
 Usage:
   $0 [--root DIR] [--apply|--check] [--check-links]
      [--check-links-external] [--check-all]
@@ -94,8 +99,8 @@ Usage:
 
 Modes:
   --apply         Format in place and validate (default)
-  --check         Do not modify files; fail if formatting
-                  would change and/or validation fails
+  --check         Do not modify files (same as --noapply).
+                  Fail on formatting differences or validation errors.
 
 Options:
   --root DIR      Root directory to scan
@@ -103,34 +108,38 @@ Options:
   --check-links   Check internal links, write a temporary report
                   and (in --apply) try to auto-fix them.
   --check-links-external
-                  Check public URLs using direct connections only.
-                  Implies --check-links. Off by default. Review
-                  redirects and archive suggestions in the report.
-  --check-all     Run every available check: formatting and
-                  validation, internal link checking, the t/
-                  regression suite (prove), and optional
-                  linters (vnu, stylelint, shellcheck, sh -n,
-                  htmltest, lychee) when installed. Implies
-                  --check.
+                  Check public HTTP(S) links over direct connections.
+                  Implies --check-links. Proxies are refused. Report
+                  redirects without rewriting external references.
+  --check-all     Run formatting/validation, internal link
+                  checking, the t/ regression suite (prove), and
+                  optional linters (vnu, stylelint, shellcheck,
+                  sh -n, perlcritic, node, actionlint, htmltest,
+                  lychee) when installed. Implies --check. Spelling
+                  and external-link checks remain opt-in.
   --check-spelling
                   Check visible HTML text with the dictionary
                   selected from the document's lang attribute.
                   Configured dictionaries: $spelling_dictionary_list. This
-                  check is read-only in both modes. Project-specific
-                  words can be listed in $spelling_personal_list,
-                  one word per line.
+                  check is read-only. Add --check to keep the
+                  formatter read-only too. Project terms are in
+                  docs/spelling/ by dictionary name.
+                  Extra personal words can be listed in
+                  $spelling_personal_list, one word per line.
   --verbose       Print extra info
+  --help          Display this message and exit
 
-Dependencies (compiled binaries):
+Dependencies by file type:
   tidy            HTML formatting + validation
   xmllint         XML/SVG formatting + validation
-  dprint          CSS/JS formatting + parse/check
-  curl            External link checking/fixing when
-                  --check-links-external is used
+  dprint          CSS/JS/JSON formatting (except on OpenBSD)
+  jq              JSON formatting + validation
+  curl            Only for --check-links-external
   hunspell        Spell checking when --check-spelling is used;
                   each configured dictionary is required
   Optional for --check-all: prove, vnu, stylelint, shellcheck,
-                  htmltest, lychee (missing tools are reported and
+                  perlcritic, node, actionlint, htmltest, lychee
+                  (missing tools are reported and
                   skipped, never fatal).
 
 Exit codes:
@@ -139,19 +148,21 @@ Exit codes:
      errors
   1  Tooling/usage error
 USAGE
-    exit 1;
+    exit $status;
 }
 
 GetOptions(
-    "root=s"                => \$root_dir,
-    "apply!"                => sub { $mode_apply = 1 },
-    "check!"                => sub { $mode_apply = 0 },
-    "check-links!"          => \$check_links,
-    "check-links-external!" => \$want_external,
-    "check-all!"            => \$check_all,
-    "check-spelling!"       => \$check_spelling,
-    "verbose!"              => \$verbose,
+    'help'                  => sub { usage(0) },
+    'root=s'                => \$root_dir,
+    'apply!'                => \$mode_apply,
+    'check!'                => sub { $mode_apply = $_[1] ? 0 : 1 },
+    'check-links!'          => \$check_links,
+    'check-links-external!' => \$want_external,
+    'check-all!'            => \$check_all,
+    'check-spelling!'       => \$check_spelling,
+    'verbose!'              => \$verbose,
 ) or usage();
+usage() if @ARGV;
 
 if ($check_all) {
     $mode_apply  = 0;
@@ -169,8 +180,7 @@ if ( defined $abs_root && length $abs_root ) {
     $root_dir = $abs_root;
 }
 
--d $root_dir
-  or die "ERROR: root is not a directory: $root_dir\n";
+die_tool("Root is not a directory: $root_dir") unless -d $root_dir;
 
 # -------------------------
 # Logging
@@ -204,7 +214,7 @@ sub have_cmd {
     return 0 unless defined $cmd && length $cmd;
     for my $dir ( split /:/, ( $ENV{PATH} // "" ) ) {
         my $p = File::Spec->catfile( $dir, $cmd );
-        return 1 if -x $p;
+        return 1 if -f $p && -x $p;
     }
     return 0;
 }
@@ -226,7 +236,8 @@ sub run_cmd {
 
 sub run_capture {
     my (@cmd) = @_;
-    print "[cmd] @cmd\n" if $verbose;
+    # Redirect targets can contain private query parameters.
+    print "[cmd] @cmd\n" if $verbose && $cmd[0] ne 'curl';
 
     my $err = gensym;
     my $pid = open3( undef, my $out, $err, @cmd );
@@ -255,8 +266,8 @@ sub run_capture {
         }
     }
 
-    waitpid( $pid, 0 );
-    my $rc = ( $? >> 8 );
+    waitpid( $pid, 0 ) == -1 and die_tool("waitpid failed: $!");
+    my $rc = ( $? & 127 ) ? 128 + ( $? & 127 ) : ( $? >> 8 );
 
     return ( $rc, $stdout, $stderr );
 }
@@ -286,9 +297,7 @@ sub write_all {
 
     my ( $fh, $tmp ) = tempfile( '.tmp-XXXXXX', DIR => $dir, UNLINK => 0 );
     return 0 if !$fh;
-    binmode $fh, ':raw' or return 0;
-
-    if ( !print {$fh} $content ) {
+    if ( !binmode( $fh, ':raw' ) || !print {$fh} $content ) {
         unlink $tmp;
         return 0;
     }
@@ -361,13 +370,12 @@ sub trim {
 sub should_skip_link {
     my ($link) = @_;
     return 1 if !defined $link || $link eq "";
-    return 1 if $link =~ /^\s*#/;                # in-page anchors
     return 1
       if $link =~ /^\s*(?:mailto|tel|javascript|data):/i;
     return 1
       if $link =~ /^\s*[A-Za-z][A-Za-z0-9+.-]*:/
       && $link !~ /^\s*(?:https?|file):/i;
-    return 1 if $link =~ m{^\s*https?://[^/]+\.(?:onion|i2p)(?::\d+)?(?:/|$)}i;
+    return 1 if $link =~ m{^(?:https?:)?//[^/?#]+\.(?:onion|i2p)(?::\d+)?(?:[/?#]|$)}i;
     return 0;
 }
 
@@ -384,37 +392,69 @@ sub strip_query_fragment {
     return $link;
 }
 
-sub url_percent_encode {
+sub url_percent_decode {
     my ($v) = @_;
-    $v //= "";
-    $v =~ s/([^A-Za-z0-9\-\._~])/sprintf("%%%02X", ord($1))/ge;
+    # read_all returns bytes. Decode the fragment to the same UTF-8 bytes.
+    $v =~ s/%([0-9a-f]{2})/chr hex $1/gei;
     return $v;
 }
 
-sub extract_links_from_content {
-    my ( $content, $scan_css_url ) = @_;
-    my @found;
-    my %seen;
+# Match the site's quoted markup. Consume comments and whole script/style
+# elements together so an example in prose or script data is never edited.
+my $markup_chunk = qr{
+    <!--.*?-->
+  | <(?:script|style)\b[^>]*>.*?</(?:script|style)\s*>
+  | <[a-z][\w:.-]*\b[^>]*>
+}isx;
 
-    while ( $content =~ /\b(?:href|src)\s*=\s*(['"])(.*?)\1/ig ) {
-        my $link = trim($2);
-        next if should_skip_link($link);
-        next if $seen{$link}++;
-        push @found, $link;
+sub extract_links_from_content {
+    my ( $content, $file ) = @_;
+    my @found;
+    $content =~ s/<!--.*?-->//gs;
+    if ( $file =~ /[.](?:html?|xml|svg)\z/i ) {
+        while ( $content =~ /($markup_chunk)/g ) {
+            my $tag = $1;
+            $tag =~ s/>.*/>/s;
+            while ( $tag =~ /(?:\s|xlink:)(?:href|src|action)\s*=\s*(['"])(.*?)\1/igs ) {
+                push @found, trim($2);
+            }
+            if ( $tag =~ /\ssrcset\s*=\s*(['"])(.*?)\1/is ) {
+                # A comma inside a URL (including a data URI) is not a
+                # separator. Only strip trailing commas or skip descriptors.
+                my $candidates = $2;
+                while ( $candidates =~ /\G[\s,]*(\S+)/g ) {
+                    my $url = $1;
+                    my $ended = $url =~ s/,+\z//;
+                    push @found, $url;
+                    $candidates =~ /\G[^,]*/g unless $ended;
+                }
+            }
+            if ( $tag =~ m{^<meta\s+property="og:(?:url|image)"\s+content=\s*"([^"]+)"}i ) {
+                push @found, $1;
+            }
+        }
     }
 
     # url(...) is a CSS construct. Scanning it in other file types
     # produces false positives such as JavaScript's `new URL(...)`.
-    if ($scan_css_url) {
+    if ( $file =~ /[.](?:css|svg)\z/i ) {
+        $content =~ s{/\*.*?\*/}{}gs;
         while ( $content =~ /\burl\(\s*(['"]?)([^'")]+)\1\s*\)/ig ) {
-            my $link = trim($2);
-            next if should_skip_link($link);
-            next if $seen{$link}++;
-            push @found, $link;
+            push @found, trim($2);
         }
     }
 
-    return @found;
+    if ( $file =~ /[.]xml\z/i ) {
+        # RSS, sitemap and Media RSS destinations are not all hrefs.
+        while ( $content =~ m{<(?:link|loc)>\s*([^<]+?)\s*</(?:link|loc)>}g ) {
+            push @found, $1;
+        }
+        while ( $content =~ m{<media:thumbnail\b[^>]*\surl="([^"]+)"}g ) {
+            push @found, $1;
+        }
+    }
+    my %seen;
+    return grep { !should_skip_link($_) && !$seen{$_}++ } @found;
 }
 
 sub internal_candidates {
@@ -468,12 +508,40 @@ sub is_within_root {
     return index( $path, "$prefix/" ) == 0;
 }
 
+my %fragment_cache;
+sub resolve_fragment {
+    my ( $path, $href ) = @_;
+    return ( 1, $path, 'ok' )
+      unless $path =~ /[.](?:html?|svg)\z/i && $href =~ /#(.+)\z/;
+    my $id = url_percent_decode($1);
+    $id =~ s/:~:text=.*\z//;
+    return ( 1, $path, 'top' ) if !length $id || lc $id eq 'top';
+    if ( !exists $fragment_cache{$path} ) {
+        my $markup = read_all($path);
+        return ( 0, $path, 'unreadable' ) unless defined $markup;
+        $markup =~ s/<!--.*?-->//gs;
+        my %ids;
+        while ( $markup =~ m{<[a-z][^>]*?\sid\s*=\s*(["'])(.*?)\1}gis ) {
+            ++$ids{$2};
+        }
+        while ( $markup =~ m{<a\b[^>]*?\sname\s*=\s*(["'])(.*?)\1}gis ) {
+            $ids{$2} //= 1;
+        }
+        $fragment_cache{$path} = \%ids;
+    }
+    my $count = $fragment_cache{$path}{$id} // 0;
+    return ( 0, $path, 'missing fragment' ) unless $count;
+    return ( 0, $path, 'duplicate fragment' ) if $count > 1;
+    return ( 1, $path, 'ok' );
+}
+
 sub resolve_internal_link {
     my ( $source_file, $raw_link ) = @_;
     my $target = strip_query_fragment($raw_link);
-    $target = trim($target);
+    $target = url_percent_decode( trim($target) );
+    return ( 0, $source_file, 'invalid path' ) if $target =~ /\0/;
     if ( $target eq "" ) {
-        return ( 1, $source_file, "empty/anchor" );
+        return resolve_fragment( $source_file, $raw_link );
     }
 
     $target =~ s{^file://}{};
@@ -489,11 +557,12 @@ sub resolve_internal_link {
     }
 
     my $canon = abs_path($absolute);
-    if (   defined($canon)
+    if (   $target !~ m{/\z}
+        && defined($canon)
         && is_within_root($canon)
         && -f $canon )
     {
-        return ( 1, $canon, "ok" );
+        return resolve_fragment( $canon, $raw_link );
     }
 
     # Support links to directories by checking index.html
@@ -503,7 +572,7 @@ sub resolve_internal_link {
         && is_within_root($canon_index)
         && -f $canon_index )
     {
-        return ( 1, $canon_index, "ok-index" );
+        return resolve_fragment( $canon_index, $raw_link );
     }
 
     return ( 0, $absolute, "missing" );
@@ -513,55 +582,45 @@ my %external_status_cache;
 
 sub check_external_link {
     my ($url) = @_;
-    return $external_status_cache{$url} //= SiteLinks::check( $url, \&run_capture );
-}
+    # Fragments are local to the reader. A shared document needs one GET,
+    # even when the articles cite several different sections of it.
+    $url =~ s/#.*\z//;
+    $url =~ s{^//}{https://};
+    $url =~ s/&amp;/&/gi;
+    return $external_status_cache{$url} if exists $external_status_cache{$url};
 
-sub find_wayback_url {
-    my ($url) = @_;
-    # Never send query strings, fragments or failed policy checks to an archive.
-    return if $url =~ /[?#]/;
-    my $api =
-      'https://archive.org/wayback/available?url=' . url_percent_encode($url);
-    my @args = SiteLinks::curl_args( $api, \&SiteLinks::addresses );
-    return unless @args;
-    my ( $rc, $out ) = run_capture(
-        @args, '--fail', '--max-filesize', '1048576', '--url', $api
-    );
-    return if $rc || !defined $out;
-    my $snapshot = eval { decode_json($out)->{archived_snapshots}{closest} };
-    return unless ref($snapshot) eq 'HASH' && $snapshot->{available};
-    my $wb = $snapshot->{url};
-    return unless defined $wb && !ref($wb) &&
-      $wb =~ m{\Ahttps?://web\.archive\.org/web/[^\x00-\x20\x7f<>"'\\]+\z}i;
-    $wb =~ s{\Ahttp:}{https:}i;
-    return $wb;
-}
-
-sub propose_external_fix {
-    my ($url) = @_;
-    my $status = check_external_link($url);
-    return if $status->{blocked};
-    return ( $status->{effective}, 'redirect-final' ) if $status->{ok};
-
-    my @candidates;
-    ( my $https = $url ) =~ s{\Ahttp://}{https://}i;
-    push @candidates, $https if $https ne $url;
-    if ( $https =~ m{\Ahttps://www\.}i ) {
-        ( my $no_www = $https ) =~ s{\Ahttps://www\.}{https://}i;
-        push @candidates, $no_www;
+    # SiteLinks checks and pins every hop before invoking curl. Keep its
+    # transport policy separate from the editorial check for a usable page.
+    my $rc = 0;
+    my $capture = sub {
+        require_cmd( 'curl', 'external references (--check-links-external)' );
+        my $out;
+        ( $rc, $out ) = run_capture(@_);
+        return ( $rc, $out );
+    };
+    my $result = SiteLinks::check( $url, $capture );
+    my ( $code, $effective ) = @{$result}{qw(code effective)};
+    my $status = 'unverified';
+    if ( $code =~ /\A2[0-9]{2}\z/ ) {
+        $status = $effective eq $url ? 'ok' : 'redirect';
     }
-    elsif ( $https =~ m{\Ahttps://[a-z]}i ) {
-        ( my $with_www = $https ) =~ s{\Ahttps://}{https://www.}i;
-        push @candidates, $with_www;
+    elsif ( $code eq '404' || $code eq '410' ) {
+        $status = 'broken';
     }
-    for my $cand (@candidates) {
-        my $candidate = check_external_link($cand);
-        return ( $candidate->{effective}, 'https-candidate' ) if $candidate->{ok};
+    elsif ( $code =~ /\A(?:401|403|405|418|429)\z/ ) {
+        $status = 'restricted';
     }
-
-    my $wayback = find_wayback_url($url);
-    return ( $wayback, 'wayback' ) if defined $wayback;
-    return;
+    elsif ( $code =~ /\A(?:408|5[0-9]{2})\z/ ) {
+        $status = 'temporary';
+    }
+    my $detail = $result->{blocked} ? 'blocked by link policy' : "http=$code";
+    $detail .= " curl=$rc" if $rc;
+    $detail .= ' final=' . strip_query_fragment($effective) if $effective ne $url;
+    if ( $status eq 'redirect' && SiteLinks::automatic_edit( $url, $effective ) ) {
+        $detail .= ' (HTTPS upgrade or trailing slash)';
+    }
+    $external_status_cache{$url} = { status => $status, detail => $detail };
+    return $external_status_cache{$url};
 }
 
 # -------------------------
@@ -579,8 +638,9 @@ File::Find::find(
             my $path = $File::Find::name;
 
             if ( -d $path ) {
-                my $base = $_;
-                if ( $skip_dir{$base} ) {
+                my $base = basename($path);
+                my $cache = File::Spec->catdir( $root_dir, 'tmp', '.htmltest' );
+                if ( $path ne $root_dir && ( $skip_dir{$base} || $path eq $cache ) ) {
                     $File::Find::prune = 1;
                 }
                 return;
@@ -648,52 +708,20 @@ require_cmd( $xmllint, "XML/SVG formatting/validation" ) if ( @xml || @svg );
 require_cmd( $dprint,  "CSS/JS/JSON formatting/validation" )
   if ( ( @css || @js || @json ) && !$is_openbsd );
 require_cmd( 'jq',   "JSON formatting/validation (jq)" ) if @json;
-require_cmd( 'curl', "link checking (--check-links-external)" )
-  if $external_links;
 require_cmd( 'hunspell', "spell checking (--check-spelling)" )
   if $check_spelling;
 
 local $ENV{XMLLINT_INDENT} = "  ";
 
 # -------------------------
-# Temp dprint config
+# Use the repository's pinned plugins. A validation run must not update
+# its own formatter or silently succeed after failing to load a plugin.
 # -------------------------
 my @tmp_paths;
-my $dprint_cfg = "";
-
-sub dprint_config_update {
-    my ($cfg) = @_;
-    return unless defined $cfg && length $cfg;
-
-    my ( $rc, $out, $err ) =
-      run_capture( $dprint, "config", "update", "--config", $cfg );
-    if ( $rc != 0 ) {
-        logw(   "dprint config update failed;"
-              . " continuing with existing config." );
-        print {*STDERR} $err if $verbose;
-    }
-}
-
-if ( @css || @js || @json ) {
-    if ($is_openbsd) {
-        logw( "OpenBSD: skipping dprint for" . " CSS/JS/JSON (not ported)" )
-          if $verbose;
-    }
-    else {
-        $dprint_cfg = make_tmp_file_in_tmp( ".dprint.json",
-                "{\n"
-              . "  \"lineWidth\": 80,\n"
-              . "  \"newLineKind\": \"lf\",\n"
-              . "  \"plugins\": [\n"
-              . "    \"npm:\@dprint/typescript\@0.96.1\",\n"
-              . "    \"npm:dprint-plugin-malva\@0.16.0\",\n"
-              . "    \"npm:\@dprint/json\@0.23.0\"\n" . "  ]\n"
-              . "}\n" );
-        push @tmp_paths, $dprint_cfg;
-        dprint_config_update($dprint_cfg);
-        logi( "Created temporary dprint config at:" . " $dprint_cfg" )
-          if $verbose;
-    }
+my $dprint_cfg = File::Spec->catfile( $root_dir, 'dprint.json' );
+if ( !$is_openbsd && ( @css || @js || @json ) && !-f $dprint_cfg ) {
+    $dprint_cfg = File::Spec->catfile( $default_root, 'dprint.json' );
+    die_tool("Missing dprint.json") unless -f $dprint_cfg;
 }
 
 END { unlink $_ for @tmp_paths; }
@@ -727,8 +755,18 @@ sub register_link_replacement {
       || !defined($old)
       || !defined($new);
     return if $old eq "" || $new eq "" || $old eq $new;
+    return if is_external_link($old) || is_external_link($new);
     $link_replacements{$file} ||= {};
     $link_replacements{$file}{$old} = $new;
+}
+
+sub replace_in_tag {
+    my ( $chunk, $old, $new, $count ) = @_;
+    return $chunk if $chunk =~ /^<!--/;
+    my ( $tag, $body ) = $chunk =~ /\A([^>]*>)(.*)\z/s;
+    ${$count} += $tag =~
+      s{((?:\s|xlink:)(?i:href|src|action)\s*=\s*(["']))\Q$old\E\2}{$1$new$2}g;
+    return $tag . $body;
 }
 
 sub apply_link_replacements {
@@ -752,22 +790,23 @@ sub apply_link_replacements {
         my $changed = 0;
         for my $pair (@pairs) {
             my ( $old, $new ) = @{$pair};
-            if ( is_external_link($old) ) {
-                # Change only a complete attribute or CSS url(), never a
-                # substring of another URL or an unrelated text occurrence.
-                next unless SiteLinks::automatic_edit( $old, $new );
-                my $count = $content =~
-                  s{(\b(?i:href|src)\s*=\s*)(["'])\Q$old\E\2}{$1$2$new$2}g;
-                if ( $file =~ /\.css\z/i ) {
-                    $count += $content =~
-                      s{(\b(?i:url)\(\s*)(["']?)\Q$old\E\2(\s*\))}{$1$2$new$2$3}g;
-                }
-                $changed += $count;
-                next;
+            my $count = 0;
+            if ( $file =~ /[.](?:html?|svg)\z/i ) {
+                $content =~ s{($markup_chunk)}{replace_in_tag($1, $old, $new, \$count)}ge;
             }
-            my $pattern = qr{(?<![\w./-])\Q$old\E(?![\w./-])};
-            my $count   = ( $content =~ s{$pattern}{$new}g );
+            if ( $file =~ /[.](?:css|svg)\z/i ) {
+                $count += $content =~
+                  s{(?:/\*.*?\*/|<!--.*?-->)(*SKIP)(*FAIL)|(\b(?i:url)\(\s*(["']?))\Q$old\E(\2\s*\))}{$1$new$3}gs;
+            }
             $changed += $count;
+        }
+
+        # A link can appear in both an editable attribute and metadata or
+        # srcset. Report any reference that still requires a manual edit.
+        for my $link ( extract_links_from_content( $content, $file ) ) {
+            next unless exists $link_replacements{$file}{$link};
+            loge("Unresolved link after attempted correction: $link in $file");
+            mark_validate_failed($file);
         }
 
         if ($changed) {
@@ -781,12 +820,37 @@ sub apply_link_replacements {
     }
 }
 
+sub check_search_templates {
+    my ( $file, $content ) = @_;
+    # Browser URL templates are not clickable URLs. Requesting the
+    # suggestions path without a query can return a misleading HTTP 400.
+    $content =~ s/<!--.*?-->//gs;
+    my @tags = $content =~ m{(<Url\b[^>]*>)}g;
+    my $search = 0;
+    for my $tag (@tags) {
+        my ($template) = $tag =~ /\stemplate="([^"]+)"/;
+        if ( !defined $template
+            || $template !~ m{\Ahttps://noai[.]duckduckgo[.]com/}
+            || $template !~ /(?:[?]|&amp;)q=\{searchTerms\}(?:&amp;|\z)/ )
+        {
+            loge("Unexpected OpenSearch host or missing query in $file");
+            mark_validate_failed($file);
+        }
+        $search++ if $tag =~ m{\stype="text/html"};
+    }
+    if ( !$search ) {
+        loge("Missing HTML search template in $file");
+        mark_validate_failed($file);
+    }
+}
+
 sub run_link_checks {
-    my @scan_files = ( @html, @xml, @svg, @css, @js );
+    my @scan_files = ( @html, @xml, @svg, @css );
     return if !@scan_files;
 
-    logi(   "Checking internal/external links and"
-          . " preparing temporary report..." );
+    logi( $external_links
+        ? "Checking internal links and external HTTP destinations..."
+        : "Checking internal links against the local files..." );
 
     my @local_rows;
     my @external_rows;
@@ -799,71 +863,64 @@ sub run_link_checks {
             next;
         }
 
-        my $is_css = ( $file =~ /\.css$/i ) ? 1 : 0;
-        my @links  = extract_links_from_content( $content, $is_css );
-        next if !@links;
-
+        check_search_templates( $file, $content )
+          if $file eq File::Spec->catfile( $root_dir, 'ddgnoai', 'opensearch.xml' );
+        my @links = extract_links_from_content( $content, $file );
         for my $link (@links) {
-            if ( is_external_link($link) ) {
-                next if !$external_links;
-                my $status = check_external_link($link);
-                my $row    = {
-                    file     => $file,
-                    link     => $link,
-                    status   => ( $status->{ok} ? "ok" : "broken" ),
-                    detail   => ( "http=" . $status->{code} ),
-                    proposed => "",
-                    reason   => "",
-                };
+            my $target = $link;
+            # Canonical, hreflang, RSS, Open Graph and sitemap URLs must
+            # already resolve in the source tree, even before publication.
+            my $local_url = $target =~ s{\A(?:https?:)?//uhden[.]dev(?=[/?#]|\z)}{}i;
+            $target = "/$target" if $local_url && $target !~ m{^/};
 
-                my $automatic = 0;
-                if ( !$status->{ok} || $status->{effective} ne $link ) {
-                    my ( $fix, $reason ) = propose_external_fix($link);
-                    if ( defined $fix && $fix ne $link ) {
-                        $row->{proposed} = $fix;
-                        $row->{reason}   = $reason;
-                        $automatic = $mode_apply && $reason ne 'wayback' &&
-                          SiteLinks::automatic_edit( $link, $fix );
-                        register_link_replacement( $file, $link, $fix ) if $automatic;
-                    }
+            if ( !$local_url && is_external_link($target) ) {
+                next if !$external_links;
+                my $result = check_external_link($target);
+                my $status = $result->{status};
+                push @external_rows, {
+                    file   => $file,
+                    link   => $link,
+                    status => $status,
+                    detail => $result->{detail},
+                };
+                # A redirect may point at a login page or a different work.
+                # Never replace a citation based only on an HTTP response.
+                if ( $status ne 'ok' && $status ne 'redirect' ) {
+                    my $shown = strip_query_fragment($target);
+                    logw("$status reference $shown in $file ($result->{detail})");
+                    mark_validate_failed($file);
                 }
-                mark_validate_failed($file) if !$status->{ok} && !$automatic;
-                push @external_rows, $row;
                 next;
             }
 
-            my ( $ok, $resolved, $why ) = resolve_internal_link( $file, $link );
+            my ( $ok, $resolved, $why ) = resolve_internal_link( $file, $target );
             my $row = {
-                file     => $file,
-                link     => $link,
-                status   => ( $ok ? "ok" : "broken" ),
-                detail   => $resolved,
-                proposed => "",
-                reason   => "",
+                file   => $file,
+                link   => $link,
+                status => ( $ok ? "ok" : "broken" ),
+                detail => $resolved,
+                reason => $ok ? '' : $why,
             };
 
             if ( !$ok ) {
-                my $fixed = "";
-                for my $cand ( internal_candidates($link) ) {
-                    my ( $cand_ok, undef, undef ) =
-                      resolve_internal_link( $file, $cand );
-                    if ($cand_ok) {
-                        $fixed = $cand;
+                my $applied = 0;
+                # XML is generated. A missing fragment requires an author's
+                # decision, never an extension guessed from the target path.
+                if ( $why eq 'missing' && !$local_url && $file !~ /[.]xml\z/i ) {
+                    for my $candidate ( internal_candidates($link) ) {
+                        my ($found) = resolve_internal_link( $file, $candidate );
+                        next unless $found;
+                        $row->{proposed} = $candidate;
+                        $row->{reason} = 'internal-candidate';
+                        if ($mode_apply) {
+                            register_link_replacement( $file, $link, $candidate );
+                            $applied = 1;
+                        }
                         last;
                     }
                 }
-
-                if ( $fixed ne "" && $fixed ne $link ) {
-                    $row->{proposed} = $fixed;
-                    $row->{reason}   = "internal-candidate";
-                    register_link_replacement( $file, $link, $fixed )
-                      if $mode_apply;
-                }
-                else {
-                    mark_validate_failed($file);
-                }
+                mark_validate_failed($file) unless $applied;
             }
-
             push @local_rows, $row;
         }
     }
@@ -961,6 +1018,24 @@ sub visible_html_text {
     return $content;
 }
 
+sub spelling_terms {
+    my ($dictionary) = @_;
+    my $path = File::Spec->catfile( $root_dir, 'docs', 'spelling', $dictionary );
+    return unless -f $path;
+    my $words = read_all($path);
+    defined $words or die_tool("Cannot read spelling vocabulary $path");
+
+    # Match the entire, case-sensitive term before Hunspell splits model
+    # names, abbreviations and foreign names (e.g. I2P or Wi-Fi) into
+    # unrelated fragments. Text and vocabulary are both raw UTF-8 bytes.
+    my @terms = grep { /\S/ && !/^#/ } split /\r?\n/, $words;
+    return if !@terms;
+    my $pattern = join '|',
+      map { join '\s+', map { quotemeta } split / / }
+      sort { length($b) <=> length($a) } @terms;
+    return qr/(?<![\w\x80-\xff])(?:$pattern)(?![\w\x80-\xff])/;
+}
+
 sub hunspell_dictionary_available {
     my ($dictionary) = @_;
     my $probe = make_tmp_file_in_tmp( ".spell-probe.txt", "" );
@@ -980,7 +1055,7 @@ sub run_spelling_checks {
 
     logi("Checking spelling in visible HTML text...");
 
-    my %dictionary_ok;
+    my ( %dictionary_ok, %terms );
     my @report_rows;
 
     for my $file (@html) {
@@ -997,6 +1072,7 @@ sub run_spelling_checks {
         if ( !exists $dictionary_ok{$dictionary} ) {
             $dictionary_ok{$dictionary} =
               hunspell_dictionary_available($dictionary);
+            $terms{$dictionary} = spelling_terms($dictionary);
         }
         if ( !$dictionary_ok{$dictionary} ) {
             mark_validate_failed($file);
@@ -1005,7 +1081,8 @@ sub run_spelling_checks {
             next;
         }
 
-        my $text  = visible_html_text($content);
+        my $text = visible_html_text($content);
+        $text =~ s/$terms{$dictionary}/ /g if defined $terms{$dictionary};
         my $input = make_tmp_file_in_tmp( ".spell-input.txt", $text );
         push @tmp_paths, $input;
 
@@ -1066,8 +1143,9 @@ my @tidy_common = (
 );
 
 sub tidy_diagnostics_allowed {
-    my ($stderr) = @_;
-    return 0 if !defined $stderr || $stderr eq '';
+    my ( $rc, $stderr ) = @_;
+    return 0 unless $rc == 1;
+    return 0 if !defined $stderr || $stderr !~ /\S/;
 
     # tidy 5.8 predates aria-current and reports it as a proprietary
     # attribute. Accept that single known diagnostic; every other
@@ -1088,7 +1166,7 @@ sub tidy_validate_one {
     # known tidy 5.8 aria-current false positive.
     my ( $rc, $out, $err ) =
       run_capture( $tidy, @tidy_common, "-errors", $file );
-    if ( $rc != 0 && !tidy_diagnostics_allowed($err) ) {
+    if ( $rc != 0 && !tidy_diagnostics_allowed( $rc, $err ) ) {
         loge( "tidy validation failed" . " (exit $rc): $file" );
         mark_validate_failed($file);
     }
@@ -1103,7 +1181,7 @@ sub tidy_format_or_check_one {
         my @cmd = ( $tidy, @tidy_common, "-m", $file );
         print "[cmd] @cmd\n" if $verbose;
         my ( $rc, undef, $err ) = run_capture(@cmd);
-        if ( $rc != 0 && !tidy_diagnostics_allowed($err) ) {
+        if ( $rc != 0 && !tidy_diagnostics_allowed( $rc, $err ) ) {
 
             # Even in apply, a non-zero indicates
             # issues (warnings/errors)
@@ -1116,7 +1194,7 @@ sub tidy_format_or_check_one {
     # --check: compare formatted output with file contents
     my ( $rc, $out, $err ) = run_capture( $tidy, @tidy_common, $file );
 
-    if ( $rc != 0 && !tidy_diagnostics_allowed($err) ) {
+    if ( $rc != 0 && !tidy_diagnostics_allowed( $rc, $err ) ) {
         loge( "tidy formatting/parse reported" . " issues (exit $rc): $file" );
         mark_validate_failed($file);
 
@@ -1181,7 +1259,7 @@ sub dprint_validate_and_check_or_apply {
     return unless @{$files_ref};
 
     if ($mode_apply) {
-        logi("Formatting CSS/JS with dprint...");
+        logi("Formatting CSS/JS/JSON with dprint...");
         for my $chunk ( chunked( $files_ref, 120 ) ) {
 
             # Use run_cmd so dprint writes files
@@ -1202,25 +1280,12 @@ sub dprint_validate_and_check_or_apply {
         return;
     }
 
-    logi(
-        "Checking CSS/JS formatting and" . " validity with dprint (check)..." );
+    logi("Checking CSS/JS/JSON formatting and validity with dprint...");
     for my $chunk ( chunked( $files_ref, 120 ) ) {
 
         my ( $rc, $out, $err ) =
           run_capture( $dprint, "check", "--config", $dprint_cfg,
             "--list-different", @{$chunk} );
-
-        # If plugin download/resolution fails,
-        # skip dprint checks for this run.
-        if ( defined($err)
-            && $err =~ /Error (downloading|resolving) plugin/i )
-        {
-            logw(   "dprint plugin download/resolution"
-                  . " failed; skipping dprint"
-                  . " check in this run." );
-            print {*STDERR} $err if $verbose;
-            return;
-        }
 
         if ( $rc == 0 ) {
             next;    # formatted + parsed OK
@@ -1448,8 +1513,19 @@ sub run_tests {
 }
 
 sub run_linters {
-    run_optional( 'HTML validation (Nu)', 'vnu', '--errors-only', @html )
+    # htmltest and Lychee resolve relative inputs against the working
+    # directory. Keep --root authoritative even when called from elsewhere.
+    chdir $root_dir or die_tool("Cannot enter $root_dir: $!");
+    run_optional( 'HTML validation (Nu)', 'vnu', @html )
       if @html;
+    for my $file (@js) {
+        run_optional( 'JavaScript syntax', 'node', '--check', $file );
+    }
+
+    my $workflow_dir = File::Spec->catdir( $root_dir, '.github', 'workflows' );
+    my @workflows = map { bsd_glob( File::Spec->catfile( $workflow_dir, $_ ) ) }
+      qw(*.yml *.yaml);
+    run_optional( 'Actions workflows', 'actionlint', @workflows ) if @workflows;
 
     if (@css) {
         my $cfg = File::Spec->catfile( $root_dir, '.stylelintrc.json' );
@@ -1461,7 +1537,10 @@ sub run_linters {
         }
     }
 
-    my @shell = glob( File::Spec->catfile( $root_dir, 'scripts', '*.sh' ) );
+    my @shell = (
+        bsd_glob( File::Spec->catfile( $root_dir, 'scripts', '*.sh' ) ),
+        bsd_glob( File::Spec->catfile( $root_dir, '.github', 'scripts', '*.sh' ) ),
+    );
     if (@shell) {
         run_optional( 'Shell lint', 'shellcheck', '-s', 'sh', @shell );
         if ( have_cmd('sh') ) {
@@ -1472,7 +1551,7 @@ sub run_linters {
     }
 
     if ( -f File::Spec->catfile( $root_dir, '.perlcriticrc' ) ) {
-        my @perl = glob( File::Spec->catfile( $root_dir, 'scripts', '*.pl' ) );
+        my @perl = bsd_glob( File::Spec->catfile( $root_dir, 'scripts', '*.pl' ) );
         run_optional( 'Perl lint (Perl::Critic)', 'perlcritic', @perl )
           if @perl;
     }
@@ -1486,8 +1565,10 @@ sub run_linters {
             '--exclude-path', '.git', '--exclude-path', 'archive',
             '--exclude-path', 'tmp',
         );
-        push @excl, qw(--exclude-path files)
-          if -d File::Spec->catdir( $root_dir, 'files' );
+        # Lychee only parses RSS, Atom and sitemaps as XML. The link pass
+        # checks OpenSearch templates separately and xmllint checks the XML.
+        push @excl, qw(--exclude-path ddgnoai/opensearch.xml)
+          if -f File::Spec->catfile( $root_dir, 'ddgnoai', 'opensearch.xml' );
         run_optional( 'Offline link check (lychee)',
             'lychee', '--offline', '--no-progress', '--root-dir', $root_dir,
             @excl,    '.' );
@@ -1498,8 +1579,9 @@ sub run_linters {
 }
 
 sub main {
-    run_validations();
+    # Finish any link edits before formatting so wrapped lines stay current.
     run_link_checks()     if $check_links;
+    run_validations();
     run_tests()           if $check_all;
     run_spelling_checks() if $check_spelling;
     run_linters()         if $check_all;

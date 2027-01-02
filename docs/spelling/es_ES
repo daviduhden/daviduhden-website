@@ -1,0 +1,224 @@
+# Nombres de personas, organizaciones, publicaciones y lemas
+Affero
+Apache
+Apache Software Foundation
+Apple
+Atheros
+Bell
+Chehade
+D.U.C.
+Dave
+Dennis
+Doug
+Dzonsons
+E. N. Pinson
+Electronic Frontier Foundation
+English
+Floeter
+Free Software Foundation
+Gilles
+Hackerspace
+Intel
+Ken
+Kristaps
+LiquidZulu
+M. D. McIlroy
+McIlroy
+Paul
+Qualcomm
+Reyk
+Ritchie
+SAS Institute
+SAS
+World Programming
+Ted
+The Cypherpunk Handbook
+Thompson
+Uhden
+Unangst
+VIVE ET SINE ALIOS VIVERE
+Vixie
+Voutila
+B. A. Tague
+Foreword
+Bell System Technical Journal
+UNIX Time-Sharing System
+
+# Plataformas, nombres de software, identificadores y medidas
+4.4BSD
+ABI
+API
+BGP
+BIOS
+BSD
+BTC
+Bitcoin
+Bookworm
+C
+CV448
+CalDAV
+CardDAV
+DLL
+Debian
+DriverKit
+EFI
+ESP
+Ethernet
+FAT12
+FAT16
+FAT32
+FFS
+FFS1
+FPGA
+FSDG
+FSF
+FastCGI
+FreeBSD
+GNU
+GPL
+GPLv2
+GPLv3
+GUI
+GiB
+GitHub
+HTML
+HTTP
+I2P
+II
+IMAP
+IP
+ISC
+ISO
+KARL
+KY1024
+KiB
+Kicksecure
+LLVM
+LWS
+LibreSSL
+Libreboot
+MBR
+MIT
+MiB
+Mac
+Mojave
+Monero
+MrChromebox
+NIST
+NotFound
+OpenBGPD
+OpenBSD
+OpenSMTPD
+OpenSSH
+OpenSSL
+P2P
+PC
+PDF
+PGP
+POSIX
+RFC
+RPC
+RPKI
+RSA4096
+RSS
+RYF
+Respects Your Freedom
+SMP
+SMTP
+SMTPD
+SOCKS
+SP
+STUN
+Signal
+SimpleX
+TCP
+TLS
+TURN
+Tor
+UEFI
+UNIX
+URL
+Unix
+VirtIO
+W^X
+WOW64
+WebRTC
+Windows
+XFTP
+XMR
+amd64
+arm64
+bcrypt
+coreboot
+httpd
+macOS
+nginx
+pledge
+rsync
+smtpd
+unveil
+x64
+x86
+
+# Términos originales en inglés, opciones de interfaz y extranjerismos
+Border Gateway Protocol
+Host
+Invalid
+Kernel Address Randomized Link
+Relay
+Relays
+Valid
+copyleft
+current
+feed
+firmware
+hardware
+host
+hosts
+onion
+ports
+proxy
+relay
+script
+scripts
+sticky
+
+# Léxico técnico, formas con pronombres enclíticos y referencias bibliográficas
+201.40(b)(15)
+Anótalo
+Omítela
+Suscríbete
+aleatorización
+asignador
+asignadores
+composabilidad
+descompilarlo
+exhaustividad
+extraíbles
+hipervisor
+idempotente
+inicializarlo
+inodos
+manejador
+manteniéndolo
+microservicio
+microservicios
+modularidad
+monousuario
+multiusuario
+márcalos
+n.º
+necesitándolo
+p. 1902
+parte B
+reintentar
+retrocompatibilidad
+rúter
+salirle
+serializadas
+sobrescrituras
+subintérprete
+sublicenciar
+tecnólogo
+virtualización
+wiki
