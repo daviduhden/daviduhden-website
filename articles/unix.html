@@ -6,20 +6,37 @@
   <title>Rethinking the UNIX Philosophy: Beyond Small Programs | David Uhden
   Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="Articles RSS" href=
   "./../feeds/blog.xml">
   <meta name="description" content=
-  "UNIX is more than tiny tools and pipes; its real power lies in composability and thoughtful integration, not in a simplistic blueprint for microservices.">
+  "A print queue shows how UNIX tools work together, when a pipeline can hide an error, and where the analogy with microservices breaks down.">
   <link rel="canonical" href="https://uhden.dev/articles/unix.html">
   <link rel="alternate" hreflang="es" href=
   "https://uhden.dev/articles/unix-es.html">
   <meta property="og:title" content=
   "Rethinking the UNIX Philosophy: Beyond Small Programs | David Uhden Collado">
   <meta property="og:description" content=
-  "UNIX is more than tiny tools and pipes; its real power lies in composability and thoughtful integration, not in a simplistic blueprint for microservices.">
+  "A print queue shows how UNIX tools work together, when a pipeline can hide an error, and where the analogy with microservices breaks down.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uhden.dev/articles/unix.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Philosophy">
+  <meta property="article:published_time" content="2025-03-05">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_ES">
+  <meta property="og:image" content=
+  "https://uhden.dev/images/unix-pipeline.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "For b, a, b, uniq -c gives 1 b, 1 a, 1 b. Sorting first gives a, b, b and counts of 1 a and 2 b.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Skip to main content</a>
@@ -44,7 +61,7 @@
 
         <li>
           <a class="lang-switch" href="./unix-es.html" rel="alternate"
-          hreflang="es">Español</a>
+          hreflang="es" lang="es">Español</a>
         </li>
       </ul>
     </nav>
@@ -57,12 +74,14 @@
 
         <h1>Rethinking the UNIX Philosophy: Beyond Small Programs</h1>
 
-        <p class="meta">By David Uhden Collado - Updated <time datetime=
-        "2026-08-16">August 16, 2026</time></p>
+        <p class="meta">By David Uhden Collado<br>
+        Edition of <time datetime="2026-08-16">August 16, 2026</time> · Revised
+        <time datetime="2027-01-02">January 2, 2027</time></p>
 
-        <p class="lede">UNIX is more than tiny tools and pipes; its real power
-        lies in composability and thoughtful integration, not in a simplistic
-        blueprint for microservices.</p>
+        <p class="lede">A UNIX program earns much of its value from what
+        someone else can do with its output. Counting lines of code or
+        splitting an application into small services tells us very little about
+        that freedom.</p>
       </header>
 
       <nav class="toc" aria-label="Table of contents">
@@ -70,93 +89,195 @@
 
         <ol>
           <li>
-            <a href="#unix-essence">The Essence of the UNIX Philosophy</a>
+            <a href="#unix-essence">How <code>sort</code> Became a Filter</a>
           </li>
 
           <li>
-            <a href="#unix-misunderstandings">Misunderstandings in the Age of
-            Microservices</a>
+            <a href="#unix-counts">Three Print Jobs, Two Questions</a>
           </li>
 
           <li>
-            <a href="#unix-beyond-os">Beyond the Operating System</a>
+            <a href="#unix-failure">When a Pipeline Reports Success</a>
           </li>
 
           <li>
-            <a href="#unix-conclusions">Conclusions</a>
+            <a href="#unix-misunderstandings">Where the Microservices Analogy
+            Breaks Down</a>
+          </li>
+
+          <li>
+            <a href="#unix-beyond-os">Beyond the Command Line</a>
+          </li>
+
+          <li>
+            <a href="#unix-conclusions">A Test for Modularity</a>
           </li>
         </ol>
       </nav>
 
-      <p>The familiar summary of the UNIX philosophy, small programs joined by
-      pipes<sup><a href="#fn-1" id="ref-1">[1]</a></sup>, captures one
-      interface pattern and omits the system around it. UNIX also depends on
-      stable byte streams, conventional process semantics, shared naming,
-      textual tools, and programs designed for composition. Calling every
-      collection of small services "UNIX-like" erases those constraints.</p>
+      <p>Suppose a print queue logs only the name of the printer that receives
+      each job. The three entries, in order, are <code>b</code>,
+      <code>a</code>, and <code>b</code>. How many jobs did each printer
+      receive? Did either printer receive two jobs in a row? Sorting the
+      entries makes the first question easy to answer. The sorted list alone
+      cannot tell you the original sequence.</p>
 
       <section>
-        <h2 id="unix-essence">The Essence of the UNIX Philosophy</h2>
+        <h2 id="unix-essence">How <code>sort</code> Became a Filter</h2>
 
-        <p><strong>Composability</strong> is the central property. A useful
-        UNIX tool reads and writes through conventional interfaces, behaves
-        predictably in a pipeline, reports failure through established process
-        mechanisms, and leaves policy to the caller where practical. Ken
-        Thompson, Dennis Ritchie, and Doug McIlroy did not merely advocate
-        short source files; they built an environment in which independently
-        useful programs could be assembled into behavior their authors had not
-        predesigned.</p>
+        <p>Even <code>sort</code> had to change before it could play its
+        familiar role in a UNIX pipeline. In his <a href=
+        "https://pdos.csail.mit.edu/6.828/2010/readings/ritchie79evolution.html">
+        account of early UNIX</a>, Dennis Ritchie recalls how Doug McIlroy kept
+        pressing the case for pipes<sup><a href="#fn-1" id="ref-1" aria-label=
+        "[1] Footnote 1">[1]</a></sup> at Bell Labs. Once the mechanism was in
+        place, the group had to adapt utilities such as <code>sort</code> and
+        <code>pr</code> to read from standard input when invoked without
+        arguments.</p>
 
-        <p>"Do one thing well" therefore describes scope, not isolation. A tool
-        that performs one task but requires an idiosyncratic data model, hidden
-        state, or a bespoke orchestration layer composes poorly. A larger
-        program with a stable interface can honor the philosophy better than a
-        tiny program whose assumptions leak into every caller.</p>
+        <p>The same program could now sort a named file or act as a
+        <em>filter</em>, reading from standard input and sending the result to
+        standard output. Its input could come from a command that Ken Thompson
+        and his colleagues had never seen. <strong>Composability</strong> gives
+        users the freedom to combine those programs without rewriting either of
+        them.</p>
+
+        <p>In their <a href=
+        "https://www.tuhs.org/Archive/Documentation/Papers/BSTJ/bstj57-6-1899.pdf#page=4">
+        1978 foreword (PDF, p. 1902)</a>, McIlroy, E. N. Pinson, and B. A.
+        Tague listed four maxims. The first advised making each program do one
+        thing well. The second urged programmers to design their output for
+        programs yet to be written.<sup><a href="#fn-2" id="ref-2" aria-label=
+        "[2] Footnote 2">[2]</a></sup> A command that pauses for confirmation
+        halfway through a batch may do just one thing and still be a poor
+        filter.</p>
       </section>
 
       <section>
-        <h2 id="unix-misunderstandings">Misunderstandings in the Age of
-        Microservices</h2>
+        <h2 id="unix-counts">Three Print Jobs, Two Questions</h2>
 
-        <p>Microservices are not pipes at network scale. A local pipeline
-        inherits one host's process model, user identity, filesystem, clock,
-        and failure reporting. A distributed service call crosses independent
-        failure domains and introduces latency, retries, partial completion,
-        authentication, version negotiation, observability, and consistency
-        policy.</p>
+        <p>To reproduce the log, run these two pipelines in a POSIX shell. The
+        shell is the program that interprets the commands. Each
+        <code>printf</code> writes one printer name per line. At each
+        <code>|</code>, the shell connects one command's standard output to the
+        next command's standard input. Diagnostics sent to standard error stay
+        out of the count.</p>
 
-        <p>Small service boundaries can isolate ownership and deployment, but
-        each boundary also creates a protocol and an operational dependency.
-        The UNIX analogy is useful only when it encourages narrow interfaces
-        and explicit composition. It becomes misleading when it is used to
-        present a distributed dependency graph as inherently simple.</p>
+        <pre tabindex="0"><code>printf '%s\n' b a b | uniq -c
+printf '%s\n' b a b | LC_ALL=C sort | uniq -c</code></pre>
+        <p>In the first pipeline, <code>uniq -c</code> counts <a href=
+        "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uniq.html">runs
+        of identical adjacent lines</a>. It reports three runs of one job each,
+        so the queue switched printers twice. In the second, <code>sort</code>
+        brings the two entries for <code>b</code> together.
+        <code>LC_ALL=C</code> fixes the <a href=
+        "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html">sort
+        order</a> for this command. The totals are one job for <code>a</code>
+        and two for <code>b</code>.</p>
+
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/unix-pipeline.svg" alt=
+          "For b, a, b, uniq -c gives 1 b, 1 a, 1 b. Sorting first gives a, b, b and counts of 1 a and 2 b.">
+          <figcaption>
+            Figure 1. The same filter counts consecutive jobs or all jobs per
+            printer, depending on the order of its input.
+          </figcaption>
+        </figure>
+
+        <p>Try replacing <code>sort</code> with <code>sort -u</code> in the
+        second pipeline. It discards duplicates before the count. Both printers
+        would then appear to have received one job. Every command could exit
+        successfully. A pipe carries bytes. The programs and their caller have
+        to agree on what a line means and whether repetitions matter.</p>
       </section>
 
       <section>
-        <h2 id="unix-beyond-os">Beyond the Operating System</h2>
+        <h2 id="unix-failure">When a Pipeline Reports Success</h2>
 
-        <p>The design principles extend beyond a specific UNIX implementation.
-        Libraries, command-line interfaces, data formats, and graphical tools
-        all benefit from narrow contracts, useful defaults, explicit failure,
-        and outputs that another component can consume without reverse
-        engineering hidden state.</p>
+        <p>Suppose the program reading the log encounters an error after the
+        first job. The parentheses below start a subshell that writes one line
+        and exits with status 1 to simulate that failure. Run both lines
+        together in a fresh shell with <code>pipefail</code> off.</p>
 
-        <p>Those principles do not require every component to be small. They
-        require each boundary to be understandable and stable enough for
-        independent use. Modularity earns its value when a component can be
-        replaced, tested, or combined without reproducing the internals of the
-        rest of the system.</p>
+        <pre tabindex="0"><code>(printf '%s\n' b; exit 1) | wc -l
+printf '%s\n' "$?"</code></pre>
+        <p>The first number, <code>1</code>, is the number of newline
+        characters <code>wc -l</code> received. The second, <code>0</code>, is
+        the exit status of the pipeline, available to the shell as
+        <code>$?</code>. It comes from the last command. The count is accurate
+        for the fragment and useless as a daily total.</p>
+
+        <p>In a shell that supports <code>set -o pipefail</code>, enabling it
+        changes the second number to <code>1</code>. Under the <a href=
+        "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_09_02">
+        POSIX.1-2024 rules for pipelines</a>, the rightmost command to return a
+        nonzero status supplies that status in this case. The option cannot
+        retract a report already sent. A caller that needs a complete report
+        must check the result before publishing it.</p>
       </section>
 
       <section>
-        <h2 id="unix-conclusions">Conclusions</h2>
+        <h2 id="unix-misunderstandings">Where the Microservices Analogy Breaks
+        Down</h2>
 
-        <p>The UNIX philosophy is a discipline for interfaces: constrain a
-        program's responsibility, make its behavior legible, and let other
-        components reuse its results. Pipes are the clearest example, not the
-        complete definition. Applying the philosophy to modern systems means
-        accounting for the actual cost of every boundary instead of counting
-        programs or services and calling the result modular.</p>
+        <p>A shared print queue can justify a separate service. Several
+        applications can submit work, an administrator can pause a printer in
+        one place, and the queue can keep running after a client exits. The
+        useful decision here is who owns the pending jobs.</p>
+
+        <p>A local program can also fail halfway through a job, but the shell
+        can obtain the exit status of its child process. What can a client
+        conclude if it submits a job over HTTP and the connection drops before
+        the reply arrives? The request might never have reached the queue. The
+        printer might already be halfway through the document. Retrying a
+        request to create a job could print a second copy.</p>
+
+        <p>Under <a href=
+        "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">section
+        9.2.2 of RFC 9110</a>, an HTTP method is <em>idempotent</em> when
+        repeating an identical request has the same intended effect on the
+        server as making it once. A client cannot assume a second
+        <code>POST</code> to create a job will be harmless. One option is for
+        the client to choose an identifier for each job and for the queue to
+        remember the identifiers it has already accepted. The protocol would
+        have to specify how long it keeps that record and what happens if the
+        same identifier arrives with a different document. Even then, accepting
+        a job once and printing it once are separate problems.</p>
+
+        <p>Turn each filter into a microservice and every network call raises
+        questions about timeouts, who may submit data, and which versions of
+        the protocol the two ends understand. The ability to deploy a component
+        independently has to justify that cost.</p>
+      </section>
+
+      <section>
+        <h2 id="unix-beyond-os">Beyond the Command Line</h2>
+
+        <p>A graphical print manager can honor the same principle. Its screen
+        might group jobs by printer and display "yesterday" beside an entry. An
+        export that preserves the original sequence, stable printer
+        identifiers, and timestamps with time zones lets someone else
+        reconstruct the day's work. A screenshot leaves that person guessing. A
+        large print manager with a documented export format can be easier to
+        combine with other tools than a tiny utility that only displays a
+        table.</p>
+
+        <p>Once another program relies on the export, changing it carries a
+        <a href="./systems.html#systems-compatibility">compatibility cost</a>.
+        Documenting a small set of fields separately from the display gives the
+        designer room to improve the interface without breaking every script
+        that reads the log.</p>
+      </section>
+
+      <section>
+        <h2 id="unix-conclusions">A Test for Modularity</h2>
+
+        <p>Can the user ask a new question of the data without asking the
+        original programmer for a new feature? In the print log, the user could
+        change the question by inserting a single command. That freedom to
+        combine independently useful tools is the part of the UNIX philosophy
+        worth carrying over to other systems.</p>
       </section>
     </article>
   </main>
@@ -165,12 +286,20 @@
     <h2 id="footnotes-heading">Notes</h2>
 
     <ol>
-      <li id="fn-1">
-        <strong>Pipes:</strong> In UNIX, a pipe is a method of passing
-        information from one process to another. It allows the output of one
-        program to be used as the input for another, enabling the creation of
-        complex workflows from simple, single-purpose programs. <a href=
-        "#ref-1">Back to reference 1</a>
+      <li id="fn-1">A <a href="https://man.openbsd.org/pipe.2">pipe</a> has a
+      read end and a write end. Once the buffer empties and all writers have
+      closed their end, <code>read()</code> <a href=
+      "https://pubs.opengroup.org/onlinepubs/9799919799/functions/read.html">returns
+      zero</a> to indicate end of file. A process that accidentally keeps a
+      write descriptor open can leave the reader waiting. <a href="#ref-1">Back
+      to reference 1</a>
+      </li>
+
+      <li id="fn-2">M. D. McIlroy, E. N. Pinson, and B. A. Tague, <a href=
+      "https://doi.org/10.1002/j.1538-7305.1978.tb02135.x">UNIX Time-Sharing
+      System: Foreword</a>, <cite>Bell System Technical Journal</cite>, vol.
+      57, no. 6, July-August 1978, pp. 1899-1904. <a href="#ref-2">Back to
+      reference 2</a>
       </li>
     </ol>
   </aside>
@@ -181,7 +310,7 @@
     <p><strong><a href="./../license.html" rel="license">LICENSE</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

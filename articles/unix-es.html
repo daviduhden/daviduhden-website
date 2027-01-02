@@ -6,20 +6,37 @@
   <title>Repensando la filosofía UNIX: más allá de los programas pequeños |
   David Uhden Collado</title>
   <link rel="icon" href="./../favicon.ico" type="image/x-icon">
+  <link rel="icon" href="./../favicon.svg" type="image/svg+xml" sizes="any"
+  media="(prefers-color-scheme: light)">
+  <link rel="icon" href="./../favicon-dark.svg" type="image/svg+xml" sizes=
+  "any" media="(prefers-color-scheme: dark)">
   <link rel="stylesheet" href="./../styles.css">
   <link rel="alternate" type="application/rss+xml" title="RSS de Artículos"
   href="./../feeds/blog-es.xml">
   <meta name="description" content=
-  "La filosofía UNIX no es solo &quot;programas pequeños&quot;; su fuerza está en la composabilidad y en la integración deliberada, no en una analogía simplista con microservicios.">
+  "Una cola de impresión ilustra cómo se combinan las herramientas de UNIX, cuándo puede pasar inadvertido un fallo y hasta dónde llega la analogía con los microservicios.">
   <link rel="canonical" href="https://uhden.dev/articles/unix-es.html">
   <link rel="alternate" hreflang="en" href=
   "https://uhden.dev/articles/unix.html">
   <meta property="og:title" content=
   "Repensando la filosofía UNIX: más allá de los programas pequeños | David Uhden Collado">
   <meta property="og:description" content=
-  "La filosofía UNIX no es solo &quot;programas pequeños&quot;; su fuerza está en la composabilidad y en la integración deliberada, no en una analogía simplista con microservicios.">
+  "Una cola de impresión ilustra cómo se combinan las herramientas de UNIX, cuándo puede pasar inadvertido un fallo y hasta dónde llega la analogía con los microservicios.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://uhden.dev/articles/unix-es.html">
+  <meta name="author" content="David Uhden Collado">
+  <meta property="article:section" content="Filosofía">
+  <meta property="article:published_time" content="2025-03-05">
+  <meta property="article:modified_time" content="2027-01-02">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:image" content=
+  "https://uhden.dev/images/unix-pipeline.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="500">
+  <meta property="og:image:height" content="375">
+  <meta property="og:image:alt" content=
+  "Para b, a, b, uniq -c devuelve 1 b, 1 a, 1 b. Si se ordenan antes las líneas, quedan a, b, b y el recuento es 1 a y 2 b.">
 </head>
 <body>
   <a class="skip-link" href="#site-main">Saltar al contenido principal</a>
@@ -44,7 +61,7 @@
 
         <li>
           <a class="lang-switch" href="./unix.html" rel="alternate" hreflang=
-          "en">English</a>
+          "en" lang="en">English</a>
         </li>
       </ul>
     </nav>
@@ -58,12 +75,14 @@
         <h1>Repensando la filosofía UNIX: más allá de los programas
         pequeños</h1>
 
-        <p class="meta">Por David Uhden Collado - Actualizado <time datetime=
-        "2026-08-16">16 de agosto de 2026</time></p>
+        <p class="meta">Por David Uhden Collado<br>
+        Edición del <time datetime="2026-08-16">16 de agosto de 2026</time> ·
+        Revisado el <time datetime="2027-01-02">2 de enero de 2027</time></p>
 
-        <p class="lede">La filosofía UNIX no es solo "programas pequeños"; su
-        fuerza está en la composabilidad y en la integración deliberada, no en
-        una analogía simplista con microservicios.</p>
+        <p class="lede">Buena parte del valor de un programa de UNIX reside en
+        lo que otros pueden hacer con su salida. Contar las líneas de código o
+        dividir una aplicación en servicios pequeños dice muy poco de esa
+        libertad.</p>
       </header>
 
       <nav class="toc" aria-label="Índice">
@@ -71,97 +90,213 @@
 
         <ol>
           <li>
-            <a href="#unix-es-esencia">La esencia de la filosofía UNIX</a>
+            <a href="#unix-es-esencia">Cómo se convirtió <code>sort</code> en
+            un filtro</a>
           </li>
 
           <li>
-            <a href="#unix-es-malentendidos">Malentendidos en la era de los
-            Microservicios</a>
+            <a href="#unix-es-recuentos">Tres trabajos de impresión y dos
+            preguntas</a>
           </li>
 
           <li>
-            <a href="#unix-es-mas-alla">Más allá del sistema operativo</a>
+            <a href="#unix-es-fallos">Un fallo con código de salida cero</a>
           </li>
 
           <li>
-            <a href="#unix-es-conclusiones">Conclusiones</a>
+            <a href="#unix-es-malentendidos">Los límites de la analogía con los
+            microservicios</a>
+          </li>
+
+          <li>
+            <a href="#unix-es-mas-alla">Más allá de la línea de órdenes</a>
+          </li>
+
+          <li>
+            <a href="#unix-es-conclusiones">La modularidad a prueba</a>
           </li>
         </ol>
       </nav>
 
-      <p>El resumen habitual de la filosofía UNIX, programas pequeños unidos
-      mediante tuberías<sup><a href="#fn-1" id="ref-1">[1]</a></sup>, recoge un
-      patrón de interfaz y omite el sistema que lo sustenta. UNIX también
-      depende de flujos de bytes estables, una semántica convencional de
-      procesos, nombres compartidos, herramientas textuales y programas
-      diseñados para componerse. Llamar "tipo UNIX" a cualquier conjunto de
-      servicios pequeños borra esas condiciones.</p>
+      <p>Supongamos que una cola de impresión solo anota el nombre de la
+      impresora que recibe cada trabajo. En el registro figuran, por este
+      orden, <code>b</code>, <code>a</code> y <code>b</code>. ¿Cuántos trabajos
+      ha recibido cada impresora? ¿Ha recibido alguna dos trabajos seguidos?
+      Ordenar las entradas alfabéticamente facilita la respuesta a la primera
+      pregunta. Con la lista ordenada ya no podemos reconstruir la secuencia
+      original.</p>
 
       <section>
-        <h2 id="unix-es-esencia">La esencia de la filosofía UNIX</h2>
+        <h2 id="unix-es-esencia">Cómo se convirtió <code>sort</code> en un
+        filtro</h2>
 
-        <p>La <strong>composabilidad</strong> es la propiedad central. Una
-        herramienta UNIX útil lee y escribe mediante interfaces convencionales,
-        se comporta de forma predecible en una tubería, comunica los fallos con
-        los mecanismos establecidos para procesos y deja la política a quien la
-        invoca cuando resulta práctico. Ken Thompson, Dennis Ritchie y Doug
-        McIlroy no defendieron solo archivos de código breves: construyeron un
-        entorno donde programas útiles por separado podían combinarse para
-        producir comportamientos que sus autores no habían previsto.</p>
+        <p>Hasta <code>sort</code> tuvo que cambiar para desempeñar el papel
+        que hoy nos resulta tan familiar en una tubería de UNIX. En su <a href=
+        "https://pdos.csail.mit.edu/6.828/2010/readings/ritchie79evolution.html">
+        relato de los primeros años de UNIX</a>, Dennis Ritchie recuerda la
+        insistencia de Doug McIlroy en incorporar las tuberías<sup><a href=
+        "#fn-1" id="ref-1" aria-label="[1] Nota 1">[1]</a></sup> en los
+        laboratorios Bell. Una vez disponible el mecanismo, el equipo tuvo que
+        adaptar utilidades como <code>sort</code> y <code>pr</code> para que
+        leyesen de la entrada estándar al ejecutarlas sin argumentos.</p>
 
-        <p>"Hacer una cosa y hacerla bien" describe el alcance, no el
-        aislamiento. Una herramienta que realiza una sola tarea pero exige un
-        modelo de datos peculiar, estado oculto o una capa de orquestación a
-        medida se compone mal. Un programa mayor con una interfaz estable puede
-        respetar mejor la filosofía que uno diminuto cuyas suposiciones se
-        filtran a cada consumidor.</p>
+        <p>El mismo programa podía ya ordenar un fichero cuyo nombre se le
+        indicaba o actuar como <em>filtro</em>, leyendo de la entrada estándar
+        y escribiendo el resultado en la salida estándar. Los datos podían
+        proceder de una orden que Ken Thompson y sus compañeros jamás habían
+        visto. La <strong>composabilidad</strong> da al usuario la libertad de
+        combinar ambos programas sin tener que modificar ninguno de ellos.</p>
+
+        <p>En su <a href=
+        "https://www.tuhs.org/Archive/Documentation/Papers/BSTJ/bstj57-6-1899.pdf#page=4">
+        prólogo de 1978 (PDF, p. 1902)</a>, McIlroy, E. N. Pinson y B. A. Tague
+        recogieron cuatro máximas. La primera aconsejaba que cada programa
+        hiciese una sola cosa y la hiciese bien. La segunda recomendaba diseñar
+        la salida pensando en programas que aún estaban por
+        escribir.<sup><a href="#fn-2" id="ref-2" aria-label=
+        "[2] Nota 2">[2]</a></sup> Una orden que se detenga a pedir
+        confirmación a mitad de un proceso por lotes puede hacer una sola cosa
+        y resultar un pésimo filtro.</p>
       </section>
 
       <section>
-        <h2 id="unix-es-malentendidos">Malentendidos en la era de los
-        Microservicios</h2>
+        <h2 id="unix-es-recuentos">Tres trabajos de impresión y dos
+        preguntas</h2>
 
-        <p>Los microservicios no son tuberías a escala de red. Una tubería
-        local comparte el modelo de procesos, la identidad de usuario, el
-        sistema de archivos, el reloj y la comunicación de fallos de un mismo
-        equipo. Una llamada distribuida cruza dominios de fallo independientes
-        e introduce latencia, reintentos, ejecución parcial, autenticación,
-        negociación de versiones, observabilidad y políticas de coherencia.</p>
+        <p>Podemos reproducir el registro en un intérprete de órdenes
+        compatible con POSIX. En las dos cadenas siguientes, cada
+        <code>printf</code> escribe el nombre de una impresora por línea. En
+        cada <code>|</code>, el intérprete conecta mediante una tubería la
+        salida estándar de una orden con la entrada estándar de la siguiente.
+        Los mensajes de diagnóstico que se envían a la salida de error estándar
+        quedan fuera del recuento.</p>
 
-        <p>Los límites pequeños entre servicios pueden aislar propiedad y
-        despliegue, pero cada límite crea también un protocolo y una
-        dependencia operativa. La analogía con UNIX sirve cuando impulsa
-        interfaces estrechas y composición explícita. Resulta engañosa cuando
-        presenta un grafo distribuido de dependencias como intrínsecamente
-        sencillo.</p>
+        <pre tabindex="0"><code>printf '%s\n' b a b | uniq -c
+printf '%s\n' b a b | LC_ALL=C sort | uniq -c</code></pre>
+        <p>En la primera cadena, <code>uniq -c</code> indica el tamaño de cada
+        <a href=
+        "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/uniq.html">grupo
+        de líneas idénticas consecutivas</a>. Hay tres grupos de un trabajo
+        cada uno, de modo que se cambió de impresora dos veces. En la segunda,
+        <code>sort</code> reúne las dos entradas de <code>b</code>.
+        <code>LC_ALL=C</code> fija el <a href=
+        "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/sort.html">criterio
+        de ordenación</a> para esa orden. El resultado es un trabajo para
+        <code>a</code> y dos para <code>b</code>.</p>
+
+        <figure>
+          <img class="diagram" loading="lazy" src=
+          "./../images/unix-pipeline.svg" alt=
+          "Para b, a, b, uniq -c devuelve 1 b, 1 a, 1 b. Si se ordenan antes las líneas, quedan a, b, b y el recuento es 1 a y 2 b.">
+          <figcaption>
+            Figura 1. Según el orden de entrada, el mismo filtro cuenta
+            trabajos consecutivos o el total de cada impresora.
+          </figcaption>
+        </figure>
+
+        <p>Basta sustituir <code>sort</code> por <code>sort -u</code> en la
+        segunda cadena para eliminar los duplicados antes del recuento.
+        Parecerá entonces que cada impresora recibió un solo trabajo. Todas las
+        órdenes podrían terminar sin errores. La tubería transporta bytes. Los
+        programas y quien los invoca han de coincidir en qué representa una
+        línea y qué valor tienen las repeticiones.</p>
       </section>
 
       <section>
-        <h2 id="unix-es-mas-alla">Más allá del sistema operativo</h2>
+        <h2 id="unix-es-fallos">Un fallo con código de salida cero</h2>
 
-        <p>Los principios de diseño se extienden más allá de una implementación
-        concreta de UNIX. Bibliotecas, interfaces de línea de órdenes, formatos
-        de datos y herramientas gráficas se benefician de contratos estrechos,
-        valores predeterminados útiles, fallos explícitos y salidas que otro
-        componente pueda consumir sin reconstruir estado oculto.</p>
+        <p>Supongamos que el programa que lee el registro falla tras el primer
+        trabajo. Para simular ese fallo, los paréntesis crean un subintérprete
+        que escribe una línea y termina con el código 1. Conviene ejecutar las
+        dos líneas seguidas en un intérprete recién iniciado con la opción
+        <code>pipefail</code> desactivada.</p>
 
-        <p>Esos principios no exigen que cada componente sea pequeño. Exigen
-        que cada límite resulte comprensible y lo bastante estable para un uso
-        independiente. La modularidad aporta valor cuando un componente puede
-        sustituirse, probarse o combinarse sin reproducir el funcionamiento
-        interno del resto del sistema.</p>
+        <pre tabindex="0"><code>(printf '%s\n' b; exit 1) | wc -l
+printf '%s\n' "$?"</code></pre>
+        <p>El primer número, <code>1</code>, indica cuántos saltos de línea ha
+        recibido <code>wc -l</code>. El segundo, <code>0</code>, es el código
+        de salida de la cadena, que el intérprete permite consultar mediante
+        <code>$?</code>. Corresponde a la última orden. El recuento es exacto
+        para ese fragmento e inútil como total del día.</p>
+
+        <p>En un intérprete que admita <code>set -o pipefail</code>, activar
+        esa opción hace que el segundo número pase a ser <code>1</code>. Según
+        las <a href=
+        "https://pubs.opengroup.org/onlinepubs/9799919799/utilities/V3_chap02.html#tag_19_09_02">
+        reglas de POSIX.1-2024 para las tuberías</a>, en este caso se toma el
+        código de la última orden, de izquierda a derecha, que haya devuelto un
+        valor distinto de cero. La opción no puede retirar un informe ya
+        enviado. Si necesitamos que esté completo, debemos comprobar el
+        resultado antes de publicarlo.</p>
       </section>
 
       <section>
-        <h2 id="unix-es-conclusiones">Conclusiones</h2>
+        <h2 id="unix-es-malentendidos">Los límites de la analogía con los
+        microservicios</h2>
 
-        <p>La filosofía UNIX impone una disciplina sobre las interfaces:
-        delimitar la responsabilidad de un programa, hacer legible su
-        comportamiento y permitir que otros componentes reutilicen sus
-        resultados. Las tuberías constituyen el ejemplo más claro, no la
-        definición completa. Aplicar la filosofía a sistemas modernos exige
-        contabilizar el coste real de cada límite, en vez de contar programas o
-        servicios y llamar modular al resultado.</p>
+        <p>Una cola de impresión compartida puede justificar un servicio
+        independiente. Varias aplicaciones le envían trabajos, el administrador
+        puede poner en pausa una impresora desde un único sitio y la cola sigue
+        funcionando cuando se cierra el cliente. La decisión importante es
+        quién se hace cargo de los trabajos pendientes.</p>
+
+        <p>Un programa local también puede fallar a mitad de un trabajo, pero
+        el intérprete de órdenes puede averiguar cómo ha terminado el proceso
+        hijo. ¿Qué puede deducir un cliente si envía un trabajo por HTTP y
+        pierde la conexión antes de recibir la respuesta? Quizá la petición ni
+        siquiera haya llegado a la cola. Quizá la impresora ya vaya por la
+        mitad del documento. Repetir la petición de crear un trabajo podría
+        producir una segunda copia.</p>
+
+        <p>Según el <a href=
+        "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">apartado
+        9.2.2 del RFC 9110</a>, un método HTTP es <em>idempotente</em> cuando
+        repetir una petición idéntica tiene el mismo efecto previsto en el
+        servidor que hacerla una sola vez. El cliente no puede dar por hecho
+        que repetir la petición <code>POST</code> para crear un trabajo sea
+        inocuo. Una posibilidad es que el cliente elija un identificador para
+        cada trabajo y que la cola guarde los identificadores que ya ha
+        aceptado. El protocolo tendría que precisar cuánto tiempo conserva esos
+        datos y qué ocurre si llega otro documento con el mismo identificador.
+        Incluso así, aceptar una sola vez un trabajo e imprimirlo una sola vez
+        son dos problemas distintos.</p>
+
+        <p>Si convertimos cada filtro en un microservicio, en cada llamada por
+        la red habrá que decidir cuánto esperar, quién puede enviar datos y qué
+        versiones del protocolo entienden ambos extremos. La ventaja de poder
+        desplegar cada componente por separado tendrá que justificar ese
+        coste.</p>
+      </section>
+
+      <section>
+        <h2 id="unix-es-mas-alla">Más allá de la línea de órdenes</h2>
+
+        <p>Un gestor gráfico de impresión puede respetar el mismo principio. En
+        pantalla cabe agrupar los trabajos por impresora e indicar "ayer" junto
+        a uno de ellos. Si al exportar los datos se conservan el orden
+        original, identificadores estables para las impresoras y las fechas y
+        horas con su huso horario, otra persona podrá reconstruir la jornada.
+        Con una captura de pantalla tendrá que hacer conjeturas. Un gestor
+        grande con un formato de exportación documentado puede resultar más
+        fácil de combinar con otras herramientas que una pequeña utilidad que
+        solo muestra una tabla en pantalla.</p>
+
+        <p>En cuanto otro programa depende de ese formato de exportación,
+        cambiarlo tiene un <a href=
+        "./sistemas.html#sistemas-compatibilidad">coste de compatibilidad</a>.
+        Documentar unos pocos campos con independencia de cómo se muestren en
+        pantalla permite mejorar la interfaz sin tener que retocar cada uno de
+        los programas que leen el registro.</p>
+      </section>
+
+      <section>
+        <h2 id="unix-es-conclusiones">La modularidad a prueba</h2>
+
+        <p>¿Puede el usuario plantear una pregunta nueva sobre los datos sin
+        tener que pedirle al programador que añada una función? En el registro
+        de impresión bastaba con intercalar una orden para cambiar de pregunta.
+        Esa libertad de combinar herramientas que ya son útiles por separado es
+        lo que merece la pena llevar de la filosofía UNIX a otros sistemas.</p>
       </section>
     </article>
   </main>
@@ -170,12 +305,21 @@
     <h2 id="footnotes-heading">Notas</h2>
 
     <ol>
-      <li id="fn-1">
-        <strong>Tuberías (pipes):</strong> En UNIX, una tubería es un método
-        para pasar información de un proceso a otro. Permite que la salida de
-        un programa se utilice como la entrada de otro, posibilitando la
-        creación de flujos de trabajo complejos a partir de programas simples y
-        de un solo propósito. <a href="#ref-1">Volver a la referencia 1</a>
+      <li id="fn-1">Una <a href="https://man.openbsd.org/pipe.2">tubería</a>
+      tiene un extremo de lectura y otro de escritura. Si ya no quedan datos ni
+      descriptores de escritura abiertos, la llamada <code>read()</code>
+      <a href=
+      "https://pubs.opengroup.org/onlinepubs/9799919799/functions/read.html">devuelve
+      cero</a> para indicar el fin de fichero. Si un proceso olvida cerrar un
+      descriptor de escritura, el lector puede quedarse esperando. <a href=
+      "#ref-1">Volver a la referencia 1</a>
+      </li>
+
+      <li id="fn-2">M. D. McIlroy, E. N. Pinson y B. A. Tague, <a href=
+      "https://doi.org/10.1002/j.1538-7305.1978.tb02135.x" lang="en">UNIX
+      Time-Sharing System: Foreword</a>, <cite lang="en">Bell System Technical
+      Journal</cite>, vol. 57, n.º 6, julio-agosto de 1978, pp. 1899-1904.
+      <a href="#ref-2">Volver a la referencia 2</a>
       </li>
     </ol>
   </aside>
@@ -186,7 +330,7 @@
     <p><strong><a href="./../licencia.html" rel="license">LICENCIA</a></strong>
     </p>
 
-    <p class="motto">VIVE ET SINE ALIOS VIVERE</p>
+    <p class="motto" lang="la">VIVE ET SINE ALIOS VIVERE</p>
   </footer>
 </body>
 </html>

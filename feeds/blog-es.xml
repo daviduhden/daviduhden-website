@@ -51,9 +51,10 @@
     <item>
       <title>Repensando la filosofía UNIX: más allá de los programas pequeños</title>
       <link>https://uhden.dev/articles/unix-es.html</link>
-      <description>La filosofía UNIX no es solo "programas pequeños"; su fuerza está en la composabilidad y en la integración deliberada, no en una analogía simplista con microservicios.</description>
+      <description>Una cola de impresión ilustra cómo se combinan las herramientas de UNIX, cuándo puede pasar inadvertido un fallo y hasta dónde llega la analogía con los microservicios.</description>
       <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-16T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/unix-pipeline.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/unix-es.html</guid>
     </item>
   </channel>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420">
+  <title>printf · sort · uniq -c</title>
+  <rect width="560" height="420" fill="#f8fbfe"/>
+  <g font-family="sans-serif" fill="#152f49" text-anchor="middle">
+    <rect x="56" y="15" width="448" height="53" rx="11" fill="#152f49"/>
+    <text x="280" y="50" font-size="27" font-family="monospace" font-weight="bold" fill="#ffffff">printf '%s\n' b a b</text>
+    <path d="M280 69v19 M144 88H416" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M144 88v14" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M137 100l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M416 88v14" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M409 100l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="25" y="113" width="238" height="91" rx="11" fill="#fff1d7" stroke="#884414" stroke-width="2"/>
+    <text x="144" y="138" font-size="26" font-family="monospace" font-weight="bold" fill="#884414">b</text>
+    <text x="144" y="166" font-size="26" font-family="monospace" font-weight="bold" fill="#884414">a</text>
+    <text x="144" y="194" font-size="26" font-family="monospace" font-weight="bold" fill="#884414">b</text>
+    <rect x="297" y="113" width="238" height="91" rx="11" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <text x="416" y="147" font-size="25" font-family="monospace" font-weight="bold" fill="#00685c">LC_ALL=C sort</text>
+    <rect x="329" y="160" width="50" height="35" rx="5" fill="#ffffff"/>
+    <text x="354" y="186" font-size="26" font-family="monospace" font-weight="bold" fill="#00685c">a</text>
+    <rect x="391" y="160" width="50" height="35" rx="5" fill="#ffffff"/>
+    <text x="416" y="186" font-size="26" font-family="monospace" font-weight="bold" fill="#00685c">b</text>
+    <rect x="453" y="160" width="50" height="35" rx="5" fill="#ffffff"/>
+    <text x="478" y="186" font-size="26" font-family="monospace" font-weight="bold" fill="#00685c">b</text>
+    <path d="M144 206v15" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M137 219l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="25" y="231" width="238" height="49" rx="11" fill="#884414"/>
+    <text x="144" y="264" font-size="27" font-family="monospace" font-weight="bold" fill="#ffffff">uniq -c</text>
+    <path d="M144 282v14" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M137 294l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="25" y="307" width="238" height="98" rx="11" fill="#fff1d7" stroke="#884414" stroke-width="2"/>
+    <path d="M416 206v15" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M409 219l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="297" y="231" width="238" height="49" rx="11" fill="#00685c"/>
+    <text x="416" y="264" font-size="27" font-family="monospace" font-weight="bold" fill="#ffffff">uniq -c</text>
+    <path d="M416 282v14" fill="none" stroke="#42576b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M409 294l7 10 7-10Z" fill="#42576b" stroke="#42576b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <rect x="297" y="307" width="238" height="98" rx="11" fill="#d9f3ed" stroke="#00685c" stroke-width="2"/>
+    <text x="144" y="335" font-size="27" font-family="monospace" font-weight="bold" fill="#884414">1 b</text>
+    <text x="144" y="364" font-size="27" font-family="monospace" font-weight="bold" fill="#884414">1 a</text>
+    <text x="144" y="393" font-size="27" font-family="monospace" font-weight="bold" fill="#884414">1 b</text>
+    <text x="416" y="349" font-size="28" font-family="monospace" font-weight="bold" fill="#00685c">1 a</text>
+    <text x="416" y="382" font-size="28" font-family="monospace" font-weight="bold" fill="#00685c">2 b</text>
+  </g>
+</svg>

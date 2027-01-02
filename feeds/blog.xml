@@ -51,9 +51,10 @@
     <item>
       <title>Rethinking the UNIX Philosophy: Beyond Small Programs</title>
       <link>https://uhden.dev/articles/unix.html</link>
-      <description>UNIX is more than tiny tools and pipes; its real power lies in composability and thoughtful integration, not in a simplistic blueprint for microservices.</description>
+      <description>A print queue shows how UNIX tools work together, when a pipeline can hide an error, and where the analogy with microservices breaks down.</description>
       <pubDate>Sun, 16 Aug 2026 00:00:00 GMT</pubDate>
-      <atom:updated>2026-08-16T00:00:00Z</atom:updated>
+      <atom:updated>2027-01-02T00:00:00Z</atom:updated>
+      <media:thumbnail url="https://uhden.dev/images/unix-pipeline.png" width="500" height="375"/>
       <guid isPermaLink="false">/articles/unix.html</guid>
     </item>
   </channel>
